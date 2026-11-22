@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis primeras fracciones</title>
+<meta name="theme-color" content="#6c4df6">
+<meta name="description" content="Aplicación visual e interactiva para empezar con las fracciones: qué es una fracción, homogéneas y heterogéneas, fracciones de un conjunto y construir representaciones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#17153b;
+  --muted:#6b7093;
+  --violet:#6c4df6;
+  --violet-d:#4b2fd6;
+  --violet-s:#ece8ff;
+  --mint:#eaf7f0;
+  --melon:#ff8a3d;
+  --melon-d:#d96c22;
+  --pink:#ec4899;
+  --pink-s:#fbd9ea;
+  --ok:#12b76a;
+  --ok-d:#0d8f53;
+  --ok-s:#dcfce7;
+  --err:#f04438;
+  --err-s:#fee4e2;
+  --line:#e4e6f3;
+  --r:22px;
+  --sh:0 10px 26px rgba(23,21,59,.09);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color:var(--ink);
+  font-size:17px;
+  line-height:1.45;
+  min-height:100vh;
+  background:
+    radial-gradient(900px 500px at 105% -8%, #e5dcff 0%, transparent 60%),
+    radial-gradient(700px 480px at -10% 105%, #d9f2e6 0%, transparent 60%),
+    linear-gradient(170deg,#f4f2ff 0%,#eef8f3 100%);
+  background-attachment:fixed;
+  -webkit-text-size-adjust:100%;
+}
+h1,h2,h3,.display{font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-weight:800;line-height:1.15;margin:0}
+button,input,select{font-family:inherit}
+button{touch-action:manipulation}
+
+/* ---------- ESTRUCTURA ---------- */
+.app{max-width:540px;margin:0 auto;min-height:100vh;padding-bottom:26px;position:relative}
+@media(min-width:1000px){ .app{max-width:1000px} }
+.wrap{padding:14px 16px 0}
+.screen{display:none;animation:fadeUp .35s ease both}
+.screen.active{display:block}
+.hidden{display:none !important}
+
+/* ---------- BARRA SUPERIOR ---------- */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  background:rgba(255,255,255,.93);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:2px solid var(--line);
+  padding:8px 12px;
+  box-shadow:0 4px 18px rgba(23,21,59,.06);
+}
+.tb-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tb-id{flex:1;min-width:0}
+.tb-name{font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-grade{font-size:12.5px;color:var(--muted);font-weight:800;letter-spacing:.2px}
+.icon-btn{
+  width:44px;height:44px;flex:0 0 auto;border:none;border-radius:15px;cursor:pointer;
+  background:linear-gradient(180deg,#7d61ff,var(--violet));color:#fff;font-size:21px;
+  box-shadow:0 4px 0 var(--violet-d);display:grid;place-items:center;transition:.12s
+}
+.icon-btn.soft{background:#fff;color:var(--violet);border:2.5px solid var(--violet-s);box-shadow:0 4px 0 var(--violet-s);font-size:19px}
+.icon-btn:active{transform:translateY(4px);box-shadow:none}
+.chips{display:flex;gap:6px;align-items:center;order:5;flex:1 0 100%;justify-content:space-between}
+@media(min-width:560px){ .chips{order:0;flex:0 0 auto;justify-content:flex-end} }
+.chip{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;font-weight:900;font-size:15px;white-space:nowrap}
+.chip.time{background:var(--violet-s);color:var(--violet-d)}
+.chip.good{background:var(--ok-s);color:var(--ok-d)}
+.chip.bad{background:var(--err-s);color:#b42318}
+.chip.bump{animation:bump .45s ease}
+
+/* ---------- BOTONES ---------- */
+.btn{
+  border:none;border-radius:18px;font-weight:900;font-size:18px;padding:16px 18px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:transform .12s,box-shadow .12s;
+  letter-spacing:.2px
+}
+.btn:active{transform:translateY(4px);box-shadow:none !important}
+.btn:focus-visible{outline:4px solid #b9a8ff;outline-offset:2px}
+.btn-primary{background:linear-gradient(180deg,#7d61ff,var(--violet));color:#fff;box-shadow:0 5px 0 var(--violet-d)}
+.btn-ok{background:linear-gradient(180deg,#2ad07f,var(--ok));color:#fff;box-shadow:0 5px 0 var(--ok-d)}
+.btn-warn{background:linear-gradient(180deg,#ffa15a,var(--melon));color:#fff;box-shadow:0 5px 0 var(--melon-d)}
+.btn-ghost{background:#fff;color:var(--violet);border:3px solid var(--violet);box-shadow:0 5px 0 #d6ccff}
+.btn-lg{width:100%;font-size:20px;padding:18px}
+.btn:disabled{opacity:.45;box-shadow:none;transform:none;cursor:not-allowed}
+.btn-mini{
+  background:#fff;border:2.5px solid var(--violet-s);color:var(--violet-d);border-radius:14px;
+  padding:9px 14px;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 3px 0 var(--violet-s)
+}
+.btn-mini:active{transform:translateY(3px);box-shadow:none}
+
+/* ---------- TARJETAS ---------- */
+.card{background:#fff;border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.eyebrow{font-size:13px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- BIENVENIDA ---------- */
+.hero{padding:26px 20px 10px;text-align:center}
+.logo-frac{
+  display:inline-flex;flex-direction:column;align-items:center;gap:6px;
+  background:#fff;border-radius:28px;padding:16px 26px;box-shadow:var(--sh);margin-bottom:14px;
+  animation:floaty 4s ease-in-out infinite
+}
+.logo-frac .lf-n,.logo-frac .lf-d{font-family:'Baloo 2',sans-serif;font-size:40px;font-weight:800;line-height:1}
+.logo-frac .lf-n{color:var(--violet)}
+.logo-frac .lf-d{color:var(--pink)}
+.logo-frac .lf-bar{width:70px;height:7px;border-radius:6px;background:var(--ink)}
+.hero h1{font-size:34px;letter-spacing:-.5px}
+.hero p{color:var(--muted);font-weight:700;margin:8px 0 0}
+.field{margin-bottom:16px}
+.label{font-weight:900;font-size:15px;margin-bottom:8px;display:block}
+.input{
+  width:100%;border:3px solid var(--line);border-radius:16px;padding:15px 16px;font-size:18px;font-weight:800;
+  background:#fff;color:var(--ink);outline:none;transition:.15s
+}
+.input:focus{border-color:var(--violet);box-shadow:0 0 0 5px var(--violet-s)}
+.mini-note{font-size:14px;color:var(--muted);font-weight:700;text-align:center;margin-top:14px}
+
+/* ---------- MENÚS ---------- */
+.section-title{margin:18px 4px 12px}
+.section-title h2{font-size:25px}
+.section-title p{margin:2px 0 0;color:var(--muted);font-weight:700;font-size:15px}
+.menu{display:grid;gap:12px}
+@media(min-width:1000px){ .menu{grid-template-columns:repeat(2,1fr)} }
+.sec-card{
+  display:flex;gap:14px;align-items:center;text-align:left;width:100%;
+  background:#fff;border:none;border-left:9px solid var(--c);border-radius:var(--r);padding:16px;
+  box-shadow:var(--sh);cursor:pointer;transition:transform .16s,box-shadow .16s
+}
+.sec-card:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(23,21,59,.13)}
+.sec-card:active{transform:scale(.985)}
+.sec-ico{width:56px;height:56px;flex:0 0 auto;border-radius:18px;display:grid;place-items:center;font-size:29px;background:var(--cs)}
+.sec-tx{flex:1;min-width:0}
+.sec-tx h3{font-size:19px;margin-bottom:2px}
+.sec-tx p{margin:0;font-size:14px;color:var(--muted);font-weight:700;line-height:1.35}
+.sec-go{font-size:24px;color:var(--c);font-weight:900}
+.badge-n{
+  display:inline-block;background:var(--cs);color:var(--c);font-size:12px;font-weight:900;
+  padding:3px 9px;border-radius:999px;margin-top:6px;letter-spacing:.3px
+}
+.back-btn{
+  background:none;border:none;color:var(--violet);font-weight:900;font-size:16px;cursor:pointer;
+  padding:10px 4px;display:inline-flex;align-items:center;gap:6px
+}
+
+/* ---------- TUTORIAL ---------- */
+.tut-card{background:#fff;border-radius:26px;box-shadow:var(--sh);padding:20px;min-height:330px;display:flex;flex-direction:column}
+.tut-tag{background:var(--violet-s);color:var(--violet-d);font-weight:900;font-size:13px;padding:5px 12px;border-radius:999px;align-self:flex-start;letter-spacing:.6px}
+.tut-card h3{font-size:23px;margin:12px 0 8px}
+.tut-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:6px 0}
+.tut-tx{font-size:16.5px;font-weight:700;color:#3d3b63;margin:0}
+.tut-tx b{color:var(--violet-d)}
+.dots{display:flex;gap:7px;justify-content:center;margin:14px 0 12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line);transition:.25s}
+.dot.on{background:var(--violet);width:26px;border-radius:6px}
+.demo{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.demo-row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.tut-note{background:var(--mint);border-radius:16px;padding:12px 14px;font-weight:800;font-size:15px;color:#1f6b4a}
+.tut-note.warn{background:#fff4e6;color:#9a5b12}
+
+/* ---------- PROGRESO ---------- */
+.lesson-head{display:flex;align-items:center;gap:10px;margin:12px 2px 6px}
+.lesson-head h2{font-size:21px;flex:1}
+.path{display:flex;align-items:center;gap:0;padding:6px 2px 2px}
+.pnode{width:13px;height:13px;border-radius:50%;background:#dfe3f2;flex:0 0 auto;transition:.35s cubic-bezier(.2,.9,.3,1.4)}
+.pnode.done{background:var(--ok);box-shadow:0 0 0 4px var(--ok-s)}
+.pline{flex:1;height:6px;background:#dfe3f2;border-radius:4px;overflow:hidden}
+.pline.done{background:var(--ok)}
+.pnode.mile{width:30px;height:30px;display:grid;place-items:center;background:#fff;border:3px solid #dfe3f2;font-size:15px;box-shadow:none}
+.pnode.mile.done{border-color:var(--ok);background:#fff;animation:pop .5s ease}
+.goal{display:flex;justify-content:space-between;font-size:13.5px;font-weight:800;color:var(--muted);padding:2px 2px 0}
+
+/* ---------- EJERCICIO ---------- */
+.ex{background:#fff;border-radius:26px;box-shadow:var(--sh);padding:20px 16px;margin-top:10px}
+.q-title{font-size:21px;text-align:center;color:var(--violet-d);margin-bottom:6px}
+.q-hint{text-align:center;color:var(--muted);font-weight:700;font-size:15px;margin:0 0 4px;line-height:1.35}
+.q-step{display:block;text-align:center;font-weight:900;color:var(--melon-d);font-size:14px;letter-spacing:.5px;margin-bottom:6px}
+.figs{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin:16px 0}
+.stack{display:flex;flex-direction:column;align-items:center;gap:16px;margin:16px 0}
+@media(min-width:1000px){
+  .ex{padding:26px}
+  .split{display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:center}
+  .split .figs{margin:0}
+}
+
+/* figuras */
+.bar{display:flex;height:88px;width:130px;border:3.5px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.bar.wide{width:250px}
+.seg{flex:1;background:var(--pink-s);border-right:2.5px solid var(--ink);transition:background .2s}
+.seg:last-child{border-right:none}
+.seg.on{background:var(--pink)}
+.seg.tap{cursor:pointer}
+.seg.tap:active{filter:brightness(.92)}
+.fig-circle{width:104px;height:104px;display:block}
+.figbox{display:flex;flex-direction:column;align-items:center;gap:6px}
+
+/* fracción */
+.frac{display:inline-flex;flex-direction:column;align-items:center;gap:5px}
+.frac .fn,.frac .fd{font-family:'Baloo 2',sans-serif;font-size:38px;font-weight:800;line-height:1;color:var(--violet)}
+.frac .fd{color:var(--violet)}
+.frac .fbar{height:6px;width:100%;min-width:56px;background:var(--ink);border-radius:4px}
+.frac.small .fn,.frac.small .fd{font-size:25px}
+.frac.small .fbar{height:4px;min-width:38px}
+.frac.pinkf .fn,.frac.pinkf .fd{color:var(--pink)}
+.mixed{display:inline-flex;align-items:center;gap:10px}
+.mixed .whole{font-family:'Baloo 2',sans-serif;font-size:46px;font-weight:800;color:var(--ink)}
+.eq{font-family:'Baloo 2',sans-serif;font-size:34px;font-weight:800;color:var(--muted)}
+
+/* casillas de respuesta */
+.cell{
+  width:78px;height:74px;border:3.5px solid var(--line);border-radius:16px;text-align:center;
+  font-family:'Baloo 2',sans-serif;font-size:36px;font-weight:800;color:var(--ink);background:#fff;
+  outline:none;transition:.15s;padding:0
+}
+.cell:focus{border-color:var(--violet);box-shadow:0 0 0 5px var(--violet-s);transform:translateY(-2px)}
+.cell.mini{width:62px;height:60px;font-size:29px;border-radius:13px}
+.cell.wrong{border-color:var(--err);animation:shake .45s}
+.frac-in .fbar{background:var(--ink);min-width:78px}
+.ans-group{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ans-label{font-weight:900;font-size:14px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase}
+
+/* opciones */
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.opts.col{grid-template-columns:1fr}
+.opt{
+  background:#fff;border:3.5px solid var(--line);border-radius:18px;padding:12px 10px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:8px;transition:.16s;font-weight:900;font-size:16px;color:var(--ink)
+}
+.opt:hover{border-color:#c9c2ff}
+.opt.sel{border-color:var(--violet);background:var(--violet-s);transform:translateY(-3px);box-shadow:0 6px 0 #d6ccff}
+.opt .cap{font-size:14.5px;font-weight:900;color:var(--violet-d)}
+.opt .bar{width:100%;height:70px}
+.opt-text{text-align:center;font-size:17px;padding:16px 12px}
+
+/* steppers */
+.step-row{
+  display:flex;align-items:center;gap:10px;background:#f4f5fb;border-radius:18px;padding:10px 12px;margin-bottom:10px
+}
+.step-row .st-lb{flex:1;font-weight:800;font-size:15.5px;line-height:1.25}
+.step-row .st-lb i{color:var(--violet);font-style:normal;font-weight:900}
+.stepper{display:flex;align-items:center;gap:8px}
+.sbtn{
+  width:46px;height:46px;border:none;border-radius:14px;font-size:26px;font-weight:900;color:#fff;cursor:pointer;
+  display:grid;place-items:center;line-height:1;padding-bottom:4px
+}
+.sbtn.v{background:linear-gradient(180deg,#7d61ff,var(--violet));box-shadow:0 4px 0 var(--violet-d)}
+.sbtn.o{background:linear-gradient(180deg,#ffa15a,var(--melon));box-shadow:0 4px 0 var(--melon-d)}
+.sbtn:active{transform:translateY(4px);box-shadow:none}
+.sval{min-width:38px;text-align:center;font-family:'Baloo 2',sans-serif;font-size:30px;font-weight:800}
+.nline{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
+.nline-box{background:#fff;border:3px solid var(--line);border-radius:20px;padding:8px 4px;margin-top:6px}
+
+/* amplificar / simplificar */
+.ampbox{position:relative;width:320px;height:250px;margin:6px auto 0}
+.ampbox svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.amp-left{position:absolute;left:6px;top:58px;width:110px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.amp-right{position:absolute;right:6px;top:58px;width:110px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.amp-eq{position:absolute;left:0;right:0;top:104px;text-align:center;font-family:'Baloo 2',sans-serif;font-size:34px;font-weight:800;color:var(--muted)}
+.amp-num{font-family:'Baloo 2',sans-serif;font-size:40px;font-weight:800;color:var(--violet);height:64px;display:grid;place-items:center}
+.amp-bar{height:6px;width:86px;background:var(--ink);border-radius:4px}
+@media(max-width:359px){ .ampbox{transform:scale(.9);transform-origin:top center} }
+
+/* cuadrícula de división (impropia → mixto) */
+.divgrid{display:flex;justify-content:center;align-items:flex-start;margin:16px auto 6px;width:max-content}
+.dg-left{display:flex;flex-direction:column;align-items:flex-end;gap:7px;padding-right:12px}
+.dg-right{border-left:5px solid var(--ink);padding-left:12px;display:flex;flex-direction:column;align-items:center;gap:7px}
+.dg-big{font-family:'Baloo 2',sans-serif;font-size:40px;font-weight:800;line-height:1.05;padding:4px 6px}
+.dg-divisor{border-bottom:5px solid var(--ink);padding-bottom:6px;color:var(--melon-d)}
+.dg-sub{display:flex;align-items:center;gap:8px}
+.dg-minus{font-family:'Baloo 2',sans-serif;font-size:30px;font-weight:800;color:var(--muted)}
+.dg-line{height:5px;background:var(--ink);width:100%;min-width:100px;border-radius:3px}
+.dg-res,.dg-quo{display:flex;flex-direction:column;align-items:center;gap:3px}
+.dg-tag{font-size:11.5px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.dg-fix{min-width:62px;height:60px;display:grid;place-items:center;border-radius:13px;background:var(--violet-s);
+  color:var(--violet-d);font-family:'Baloo 2',sans-serif;font-size:29px;font-weight:800;padding:0 10px}
+.dg-fix.ghost{background:#fff;border:3px dashed var(--line);color:var(--muted)}
+
+/* cuadros de operación (mixto → impropia) */
+.opgrid{display:flex;flex-direction:column;gap:10px;align-items:center;margin:14px 0 6px}
+.og-block{background:#f4f5fb;border-radius:18px;padding:11px 14px;width:100%;max-width:340px;text-align:center}
+.og-step{display:block;font-size:12.5px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.og-row{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+.og-num{font-family:'Baloo 2',sans-serif;font-size:31px;font-weight:800;color:var(--ink)}
+.og-op{font-family:'Baloo 2',sans-serif;font-size:27px;font-weight:800;color:var(--muted)}
+
+/* operaciones y decimales */
+.op-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+.op-sign{font-family:'Baloo 2',sans-serif;font-size:34px;font-weight:800;color:var(--muted)}
+.toolrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.toolrow .btn-mini{font-size:15px;padding:12px 16px}
+.btn-mini.on{background:var(--ok-s);border-color:#9ae6bd;color:var(--ok-d);box-shadow:0 3px 0 #bbf7d0}
+.resbox{margin:14px auto 0;background:var(--mint);border-radius:18px;padding:12px 16px;text-align:center;
+  font-family:'Baloo 2',sans-serif;font-size:23px;font-weight:800;color:#1f6b4a;max-width:340px}
+.resbox .rd{color:var(--violet-d)}
+.cell.dec{width:126px;letter-spacing:1px}
+
+/* acciones */
+.actions{position:sticky;bottom:0;padding:14px 0 6px;background:linear-gradient(180deg,rgba(244,242,255,0) 0%,rgba(243,244,253,.92) 38%,rgba(240,246,246,1) 100%);z-index:40}
+.act-row{display:flex;gap:10px}
+.act-row .btn{flex:1}
+.act-row.small .btn{font-size:16px;padding:13px 10px;border-radius:16px}
+
+/* ---------- MODAL ---------- */
+.modal-wrap{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;background:rgba(23,21,59,.45);animation:fade .18s ease both;padding:0}
+.modal{
+  width:100%;max-width:540px;background:#fff;border-radius:28px 28px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));
+  animation:sheet .34s cubic-bezier(.2,.9,.3,1.15) both;border-top:9px solid var(--violet);max-height:88vh;overflow:auto
+}
+.modal.ok{border-top-color:var(--ok)}
+.modal.bad{border-top-color:var(--melon)}
+.m-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.m-ico{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;font-size:30px;flex:0 0 auto;animation:pop .45s ease}
+.modal.ok .m-ico{background:var(--ok-s);color:var(--ok-d)}
+.modal.bad .m-ico{background:#fff0e0;color:var(--melon-d)}
+.modal.info .m-ico{background:var(--violet-s);color:var(--violet-d)}
+.m-head h3{font-size:24px}
+.m-tx{font-size:16.5px;font-weight:700;color:#3d3b63;margin:0 0 10px;line-height:1.45}
+.m-tx b{color:var(--ink)}
+.m-list{background:#f6f7fc;border-radius:16px;padding:12px 14px;margin:0 0 12px;font-weight:800;font-size:15.5px}
+.m-list div{display:flex;gap:9px;margin:6px 0;align-items:flex-start}
+.m-hint{background:#fff8e6;border:2px solid #ffe1a8;border-radius:16px;padding:12px 14px;font-weight:800;font-size:15.5px;color:#8a5a06;margin-bottom:14px}
+
+/* ---------- LOGRO / VICTORIA ---------- */
+.win-wrap{position:fixed;inset:0;z-index:110;background:rgba(23,21,59,.55);display:flex;align-items:center;justify-content:center;padding:16px;animation:fade .2s both;overflow:auto}
+.win{background:#fff;border-radius:30px;padding:24px 20px;max-width:460px;width:100%;text-align:center;animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both;box-shadow:0 30px 60px rgba(23,21,59,.3)}
+.win .trophy{font-size:64px;animation:floaty 2.4s ease-in-out infinite;display:block}
+.win h2{font-size:29px;margin:6px 0 4px;color:var(--violet-d)}
+.win .who{font-weight:900;font-size:17px}
+.win .who span{color:var(--muted);font-weight:800;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
+.stat{background:#f6f7fc;border-radius:18px;padding:12px 8px}
+.stat .sv{font-family:'Baloo 2',sans-serif;font-size:27px;font-weight:800;line-height:1.1}
+.stat .sl{font-size:12.5px;font-weight:900;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
+.stat.g .sv{color:var(--ok)} .stat.r .sv{color:var(--err)} .stat.v .sv{color:var(--violet)} .stat.o .sv{color:var(--melon-d)}
+.win-msg{background:var(--mint);border-radius:18px;padding:14px;font-weight:800;color:#1f6b4a;margin-bottom:16px;font-size:16px}
+
+/* ---------- TOAST / CONFETI ---------- */
+.toast{
+  position:fixed;left:50%;top:96px;transform:translateX(-50%) translateY(-16px);z-index:120;
+  background:var(--ink);color:#fff;font-weight:900;padding:12px 20px;border-radius:999px;font-size:16px;
+  opacity:0;pointer-events:none;transition:.3s;box-shadow:0 12px 26px rgba(23,21,59,.3);max-width:90vw;text-align:center
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.gold{background:linear-gradient(180deg,#ffb347,#ff8a3d)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:130;overflow:hidden}
+.cf{position:absolute;width:11px;height:16px;border-radius:3px;animation:fall linear forwards}
+
+/* ---------- HERO / PERFIL ---------- */
+.hero-card{
+  position:relative;overflow:hidden;border-radius:28px;padding:18px 18px 16px;color:#fff;
+  background:linear-gradient(135deg,#6c4df6 0%,#8b5cf6 55%,#ec4899 130%);
+  box-shadow:0 16px 34px rgba(108,77,246,.32);display:flex;gap:14px;align-items:center
+}
+.hero-card::before{content:'';position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.14)}
+.hero-card::after{content:'';position:absolute;right:30px;bottom:-70px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.1)}
+.hero-mascot{flex:0 0 auto;width:84px;height:92px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.25));animation:floaty 3.6s ease-in-out infinite;position:relative;z-index:1}
+.hero-info{flex:1;min-width:0;position:relative;z-index:1}
+.hero-hi{font-family:'Baloo 2',sans-serif;font-size:24px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-lvl{font-weight:800;font-size:14px;opacity:.95;margin:2px 0 8px}
+.hero-lvl b{font-size:16px}
+.xpbar{height:12px;border-radius:8px;background:rgba(255,255,255,.28);overflow:hidden}
+.xpfill{height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#ffe29a,#ffb347);transition:width .8s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 0 12px rgba(255,210,100,.8)}
+.xp-lb{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;opacity:.95;margin-top:5px}
+.xp-pop{position:fixed;z-index:140;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:22px;color:#ff8a3d;pointer-events:none;
+  text-shadow:0 2px 0 #fff,0 0 12px rgba(255,138,61,.5);animation:xpfly 1.1s ease-out forwards}
+@keyframes xpfly{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-60px) scale(1)}}
+
+/* tabs del inicio */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#fff;border-radius:18px;padding:6px;box-shadow:var(--sh);margin:14px 0 4px}
+.tabs button{border:none;background:transparent;border-radius:13px;padding:11px 6px;font-weight:900;font-size:14.5px;color:var(--muted);cursor:pointer;transition:.18s}
+.tabs button.on{background:var(--violet);color:#fff;box-shadow:0 4px 0 var(--violet-d)}
+.tabs button:active{transform:translateY(2px)}
+
+/* barra inferior (móvil) */
+.bnav{
+  position:fixed;left:0;right:0;bottom:0;z-index:70;display:none;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-top:2px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 24px rgba(23,21,59,.07)
+}
+.bnav.show{display:block}
+.bnav-in{max-width:540px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.bnav button{border:none;background:transparent;border-radius:14px;padding:7px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;
+  font-weight:900;font-size:12px;color:var(--muted);cursor:pointer;transition:.15s}
+.bnav button span{font-size:22px;line-height:1.1;transition:transform .2s}
+.bnav button.on{color:var(--violet-d);background:var(--violet-s)}
+.bnav button.on span{transform:translateY(-2px) scale(1.12)}
+body.has-bnav .app{padding-bottom:92px}
+
+/* tarjetas de juegos */
+.game-card{
+  position:relative;overflow:hidden;border:none;border-radius:var(--r);padding:18px 16px;text-align:left;width:100%;cursor:pointer;color:#fff;
+  display:flex;align-items:center;gap:14px;box-shadow:0 12px 26px rgba(23,21,59,.16);transition:transform .16s
+}
+.game-card:hover{transform:translateY(-3px)}
+.game-card:active{transform:scale(.985)}
+.game-card .gi{font-size:40px;flex:0 0 auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+.game-card h3{font-size:20px;color:#fff}
+.game-card p{margin:2px 0 0;font-size:14px;font-weight:700;opacity:.95}
+.game-card .best{display:inline-block;margin-top:7px;background:rgba(255,255,255,.22);padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:900}
+.game-card .tag3d{position:absolute;top:12px;right:12px;background:#fff;color:#1d4ed8;font-size:11px;font-weight:900;padding:4px 8px;border-radius:999px;letter-spacing:.8px}
+.g-light{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.g-mem{background:linear-gradient(135deg,#06b6d4,#6366f1)}
+.g-cake{background:linear-gradient(135deg,#2563eb,#7c3aed)}
+
+/* pantalla de juego */
+.g-head{display:flex;align-items:center;gap:8px;margin:10px 0 8px}
+.g-head h2{flex:1;font-size:21px}
+.g-chip{background:#fff;border-radius:999px;padding:7px 12px;font-weight:900;font-size:15px;box-shadow:var(--sh);white-space:nowrap}
+.g-chip.hot{background:linear-gradient(180deg,#ffb347,#ff8a3d);color:#fff}
+.g-area{background:#fff;border-radius:26px;box-shadow:var(--sh);padding:18px 16px;min-height:360px;position:relative;overflow:hidden}
+.g-intro{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 4px}
+.g-intro .big{font-size:64px;animation:floaty 3s ease-in-out infinite}
+.g-intro h3{font-size:24px}
+.g-intro p{margin:0;font-weight:700;color:#3d3b63;font-size:16px}
+.g-rules{display:flex;flex-direction:column;gap:8px;width:100%;max-width:360px;text-align:left}
+.g-rules div{display:flex;gap:10px;align-items:flex-start;background:#f4f5fb;border-radius:14px;padding:10px 12px;font-weight:800;font-size:14.5px}
+.tbar{height:12px;border-radius:8px;background:#eef0f8;overflow:hidden;margin-bottom:14px}
+.tfill{height:100%;background:linear-gradient(90deg,#12b76a,#ffb347,#ef4444);background-size:300% 100%;transition:width .25s linear}
+.q-box{text-align:center;margin:6px 0 14px}
+.q-box .qq{font-family:'Baloo 2',sans-serif;font-size:21px;font-weight:800;color:var(--violet-d);margin-bottom:8px}
+.q-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.q-opt{
+  border:3.5px solid var(--line);background:#fff;border-radius:18px;padding:12px 8px;min-height:72px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:var(--ink);transition:.12s
+}
+.q-opt:active{transform:scale(.97)}
+.q-opt.good{border-color:var(--ok);background:var(--ok-s);animation:pop .35s}
+.q-opt.badd{border-color:var(--err);background:var(--err-s);animation:shake .4s}
+.combo{position:absolute;right:16px;top:14px;background:linear-gradient(180deg,#ffb347,#ff8a3d);color:#fff;font-weight:900;padding:6px 12px;border-radius:999px;font-size:14px;animation:pop .4s;box-shadow:0 4px 12px rgba(255,138,61,.5)}
+
+/* memoria · tarjetas con giro 3D */
+.mem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;perspective:900px}
+@media(min-width:420px){.mem-grid{grid-template-columns:repeat(4,1fr)}}
+.memcard{aspect-ratio:3/4;position:relative;cursor:pointer;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.9,.3,1.1)}
+.memcard.flip{transform:rotateY(180deg)}
+.memcard.done{animation:pop .5s;cursor:default}
+.memcard .f,.memcard .b{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;padding:6px}
+.memcard .f{background:linear-gradient(135deg,#6c4df6,#8b5cf6);color:#fff;font-family:'Baloo 2',sans-serif;font-size:30px;font-weight:800;box-shadow:0 6px 0 var(--violet-d)}
+.memcard .f::after{content:'';position:absolute;inset:7px;border-radius:11px;border:2px dashed rgba(255,255,255,.45)}
+.memcard .b{background:#fff;border:3px solid var(--violet-s);transform:rotateY(180deg)}
+.memcard.done .b{border-color:var(--ok);background:var(--ok-s)}
+.memcard .b .frac .fn,.memcard .b .frac .fd{font-size:26px}
+.memcard .b .frac .fbar{min-width:34px;height:4px}
+.memcard .b .bar{width:100%;height:46px;border-width:2.5px}
+.memcard .b .fig-circle{width:64px;height:64px}
+
+/* pastelería 3D */
+.cake-wrap{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#f5f1ff,#dcd6ff 75%);touch-action:none;min-height:280px}
+.cake-wrap canvas{display:block;width:100% !important;height:auto !important}
+.cake-tip{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12.5px;font-weight:900;color:#4b2fd6;pointer-events:none;opacity:.85}
+.order{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff8e6;border:2.5px solid #ffe1a8;border-radius:18px;padding:10px 14px;margin-bottom:10px}
+.order .ot{font-weight:900;font-size:15px;color:#8a5a06}
+.order .frac .fn,.order .frac .fd{font-size:28px;color:#d97706}
+.order .frac .fbar{min-width:40px;height:4px}
+.served{display:flex;justify-content:center;gap:8px;margin:10px 0 4px;font-weight:900;font-size:15px;color:var(--muted)}
+.served b{color:var(--pink);font-size:20px}
+
+/* progreso */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.prog-sec{background:#fff;border-radius:20px;box-shadow:var(--sh);padding:14px 16px;margin-bottom:10px}
+.prog-sec h4{margin:0 0 8px;font-family:'Baloo 2',sans-serif;font-size:17px;display:flex;gap:8px;align-items:center}
+.prog-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1.5px solid var(--line);font-weight:800;font-size:14.5px}
+.prog-row span:first-child{flex:1}
+.stars{color:#f59e0b;letter-spacing:1px;font-size:17px}
+.stars .off{color:#dfe3f2}
+.stars-big{font-size:46px;letter-spacing:4px;color:#f59e0b;margin:4px 0;line-height:1}
+.stars-big .off{color:#e4e6f3}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(min-width:420px){.badges{grid-template-columns:repeat(4,1fr)}}
+.badge{background:#fff;border-radius:18px;padding:12px 6px;text-align:center;box-shadow:var(--sh);font-weight:900;font-size:12px;line-height:1.2;color:var(--ink)}
+.badge .bi{width:54px;height:54px;border-radius:50%;margin:0 auto 7px;display:grid;place-items:center;font-size:26px;
+  background:conic-gradient(from 200deg,#ffd166,#ff8a3d,#ec4899,#ffd166);box-shadow:0 6px 14px rgba(255,138,61,.35)}
+.badge.lock{opacity:.55;filter:grayscale(1)}
+.badge.lock .bi{background:#e4e6f3;box-shadow:none}
+.profiles{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pchip{border:2.5px solid var(--violet-s);background:#fff;color:var(--violet-d);font-weight:900;font-size:14.5px;border-radius:999px;padding:8px 14px;cursor:pointer}
+.pchip:active{transform:scale(.96)}
+
+/* glosario */
+.glos{display:grid;grid-template-columns:1fr 1fr;gap:10px;perspective:900px}
+.glos .memcard{aspect-ratio:auto;min-height:150px}
+.glos .memcard .f{font-size:19px;text-align:center;flex-direction:column;gap:6px;padding:12px}
+.glos .memcard .f small{font-size:11.5px;opacity:.85;font-family:'Nunito',sans-serif}
+.glos .memcard .b{flex-direction:column;gap:6px;text-align:center;font-weight:800;font-size:13.5px;color:#3d3b63;padding:10px}
+.glos .memcard .b b{color:var(--violet-d)}
+
+/* mascota en ventanas */
+.m-ico svg{width:46px;height:50px}
+
+/* ---------- ANIMACIONES ---------- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{10%,90%{transform:translateX(-3px)}20%,80%{transform:translateX(5px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+@keyframes jin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.jump{animation:jin .3s ease both}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.05ms !important}
+}
+
+/* ---------- NUEVOS COMPONENTES ---------- */
+.learn-card{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:none;border-radius:var(--r);padding:18px 16px;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,var(--c),#8b5cf6 140%);box-shadow:0 12px 26px rgba(23,21,59,.16);transition:transform .16s}
+.learn-card:hover{transform:translateY(-3px)}
+.learn-card:active{transform:scale(.985)}
+.learn-card .gi{font-size:40px;flex:0 0 auto}
+.learn-card h3{color:#fff;font-size:20px}
+.learn-card p{margin:2px 0 0;font-weight:700;font-size:14px;opacity:.95}
+.learn-card .best{display:inline-block;margin-top:7px;background:rgba(255,255,255,.24);padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:900}
+.sec-tx .eyebrow{font-size:11.5px;display:block;margin-bottom:1px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 12px}
+.ctl button{border:2.5px solid var(--line);background:#fff;border-radius:14px;padding:9px 12px;font-weight:900;font-size:14.5px;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:6px;transition:.15s}
+.ctl button.on{border-color:var(--violet);background:var(--violet-s);color:var(--violet-d)}
+.form-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:400px){.form-pick{grid-template-columns:repeat(2,1fr)}}
+.form-pick button{border:3px solid var(--line);background:#fff;border-radius:16px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:14px;color:var(--ink);min-height:96px;transition:.15s}
+.form-pick button.on{border-color:var(--violet);background:var(--violet-s);transform:translateY(-2px);box-shadow:0 5px 0 #d6ccff}
+.blk{background:#f6f7fc;border-radius:18px;padding:12px;margin:12px 0}
+.blk-t{display:block;font-weight:900;font-size:14.5px;color:var(--violet-d);margin-bottom:8px}
+.sq-grid,.dots-grid,.set-grid{display:grid;justify-content:center}
+.sq-grid{gap:4px}
+.sq{width:var(--s);height:var(--s);border:clamp(2px,calc(var(--s) * .065),3px) solid var(--ink);border-radius:calc(var(--s) * .14);background:var(--pink-s);transition:background .15s,transform .12s}
+.sq.on{background:var(--pink)}
+.dots-grid{gap:8px}
+.dotc{width:var(--s);height:var(--s);border-radius:50%;border:clamp(2px,calc(var(--s) * .07),3px) solid var(--ink);background:var(--pink-s);transition:background .15s,transform .12s}
+.dotc.on{background:var(--pink)}
+.tp{cursor:pointer}
+div.tp:active{transform:scale(.9)}
+path.tp:hover,circle.tp:hover{filter:brightness(.94)}
+.set-grid{gap:6px;margin:6px auto}
+.obj{width:var(--s);height:var(--s);border-radius:14px;display:grid;place-items:center;position:relative;transition:transform .15s,background .15s}
+.obj svg{width:86%;height:86%}
+.obj.tp{background:#f6f7fc}
+.obj.on{background:#fff4d6;transform:scale(1.06)}
+.obj.on::after{content:'✓';position:absolute;right:-3px;top:-4px;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center}
+.counter{text-align:center;font-weight:900;color:var(--muted);margin:8px 0 0}
+.counter b{color:var(--pink);font-size:22px}
+.anat{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px}
+.anat-l{display:flex;flex-direction:column;gap:20px;font-weight:900;font-size:13.5px;text-align:left;line-height:1.25}
+.anat-l .an{color:var(--violet-d)} .anat-l .ad{color:var(--pink)}
+.readline{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-family:'Baloo 2',sans-serif;font-size:23px;font-weight:800;color:var(--violet-d);margin-top:8px}
+.speak{border:none;background:var(--violet-s);color:var(--violet-d);width:42px;height:42px;border-radius:50%;font-size:19px;cursor:pointer;flex:0 0 auto;vertical-align:middle;margin-left:4px}
+.speak:active{transform:scale(.9)}
+.verdict{display:inline-block;padding:8px 14px;border-radius:999px;font-weight:900;font-size:15px;animation:pop .35s}
+.verdict.h{background:var(--ok-s);color:var(--ok-d)} .verdict.x{background:#fff0e0;color:var(--melon-d)}
+.fcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.fcard{border:3.5px solid var(--line);background:#fff;border-radius:18px;padding:12px 6px;cursor:pointer;display:flex;justify-content:center;transition:.15s}
+.fcard.sel{border-color:var(--violet);background:var(--violet-s);transform:translateY(-3px);box-shadow:0 6px 0 #d6ccff}
+.guide{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff8e6;border:2.5px solid #ffe1a8;border-radius:18px;padding:10px 14px}
+.guide span{font-weight:900;color:#8a5a06}
+.cmp{display:flex;gap:16px;justify-content:center;align-items:flex-end;flex-wrap:wrap;margin:6px 0}
+.cmp>div{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:900;font-size:14px}
+.toolrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.op-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.op-sign{font-family:'Baloo 2',sans-serif;font-size:30px;font-weight:800;color:var(--muted)}
+.opt .fig-circle{width:92px;height:92px}
+.memcard .b .sq-grid{--s:16px !important;gap:3px}
+.memcard .b .dots-grid{gap:4px}
+.tut-card{min-height:auto}
+.learn-card .sec-tx p,.game-card .sec-tx p{color:#fff;opacity:.95}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ====== BIENVENIDA ====== -->
+  <section id="scr-welcome" class="screen active">
+    <div class="hero">
+      <div class="logo-frac"><div class="lf-n">1</div><div class="lf-bar"></div><div class="lf-d">2</div></div>
+      <h1>Mis primeras fracciones</h1>
+      <p>Mira, toca y descubre qué es una fracción.</p>
+    </div>
+    <div class="wrap">
+      <div class="card">
+        <div class="field">
+          <label class="label" for="in-name">¿Cómo te llamas?</label>
+          <input id="in-name" class="input" type="text" placeholder="Escribe tu nombre" autocomplete="name" maxlength="28">
+        </div>
+        <div class="field">
+          <label class="label" for="in-grade">¿En qué grado estás?</label>
+          <input id="in-grade" class="input" type="text" placeholder="Escríbelo (ejemplo: 7° o Sexto B)" maxlength="26">
+        </div>
+        <button class="btn btn-primary btn-lg" id="btn-start">Comenzar 🚀</button>
+        <div id="saved-profiles" class="hidden"><p class="label" style="margin:16px 0 0">¿Ya jugaste antes? Toca tu nombre</p><div class="profiles" id="profiles"></div></div>
+        <p class="mini-note">Tu progreso, XP y medallas se guardan en este dispositivo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== BARRA SUPERIOR ====== -->
+  <header class="topbar hidden" id="topbar">
+    <div class="tb-row">
+      <div class="tb-id">
+        <div class="tb-name" id="tb-name">Estudiante</div>
+        <div class="tb-grade" id="tb-grade">Grado</div>
+      </div>
+      <div class="chips">
+        <span class="chip time" id="chip-time">⏱ 00:00</span>
+        <span class="chip good" id="chip-ok">✔ 0</span>
+        <span class="chip bad" id="chip-bad">✖ 0</span>
+      </div>
+      <button class="icon-btn soft" id="btn-sound" title="Activar o desactivar sonido" aria-label="Sonido">🔊</button>
+      <button class="icon-btn" id="btn-home" title="Ir al menú principal" aria-label="Inicio">🏠</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ====== MENÚ PRINCIPAL ====== -->
+    <section id="scr-home" class="screen">
+      <div class="wrap">
+        <div class="hero-card">
+          <div class="hero-mascot" id="home-mascot"></div>
+          <div class="hero-info">
+            <div class="hero-hi" id="hello">¡Hola!</div>
+            <div class="hero-lvl"><span id="lvl-title">Aprendiz</span> · Nivel <b id="lvl-n">1</b></div>
+            <div class="xpbar"><div class="xpfill" id="xpfill"></div></div>
+            <div class="xp-lb"><span id="xp-txt">0 XP</span><span id="xp-next"></span></div>
+          </div>
+        </div>
+        <div class="tabs" id="home-tabs">
+          <button data-tab="learn" class="on">📚 Aprender</button>
+          <button data-tab="play">🎮 Jugar</button>
+          <button data-tab="prog">🏅 Progreso</button>
+        </div>
+
+        <div id="tab-learn">
+          <div class="section-title"><h2>Secciones</h2><p>En cada una: primero <b>aprendes</b> con dibujos y después <b>practicas</b>.</p></div>
+          <div class="menu" id="menu-sections"></div>
+          <div class="section-title" style="margin-top:20px"><h2>Repaso rápido</h2><p>Toca cada tarjeta para ver su significado.</p></div>
+          <div class="glos" id="glos"></div>
+        </div>
+
+        <div id="tab-play" class="hidden">
+          <div class="section-title"><h2>Zona de juego</h2><p>Gana XP jugando con lo que ya aprendiste.</p></div>
+          <div class="menu" id="menu-games"></div>
+        </div>
+
+        <div id="tab-prog" class="hidden">
+          <div class="section-title"><h2>Mi progreso</h2><p id="prog-sub"></p></div>
+          <div id="prog-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== JUEGO ====== -->
+    <section id="scr-game" class="screen">
+      <div class="wrap">
+        <div class="g-head">
+          <button class="back-btn" id="g-back" style="padding-left:0">←</button>
+          <h2 id="g-title">Juego</h2>
+          <span class="g-chip" id="g-chip1"></span>
+          <span class="g-chip" id="g-chip2"></span>
+        </div>
+        <div class="g-area" id="g-area"></div>
+        <div class="actions" id="g-actions"></div>
+      </div>
+    </section>
+
+    <!-- ====== MODOS DE UNA SECCIÓN ====== -->
+    <section id="scr-modes" class="screen">
+      <div class="wrap">
+        <button class="back-btn" data-back="scr-home">← Volver</button>
+        <div class="section-title">
+          <span class="eyebrow" id="modes-eyebrow">Sección</span>
+          <h2 id="modes-title">Sección</h2>
+          <p id="modes-desc"></p>
+        </div>
+        <div class="menu" id="menu-modes"></div>
+      </div>
+    </section>
+
+    <!-- ====== TUTORIAL ====== -->
+    <section id="scr-tutorial" class="screen">
+      <div class="wrap">
+        <button class="back-btn" id="tut-back">← Volver</button>
+        <div class="tut-card">
+          <span class="tut-tag" id="tut-tag">CÓMO SE HACE</span>
+          <h3 id="tut-title">Título</h3>
+          <div class="tut-body" id="tut-body"></div>
+        </div>
+        <div class="dots" id="tut-dots"></div>
+        <div class="act-row">
+          <button class="btn btn-ghost" id="tut-prev">← Atrás</button>
+          <button class="btn btn-primary" id="tut-next">Siguiente →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== ACTIVIDAD ====== -->
+    <section id="scr-activity" class="screen">
+      <div class="wrap">
+        <div class="lesson-head">
+          <button class="back-btn" data-back="scr-modes" style="padding-left:0">←</button>
+          <h2 id="act-title">Lección</h2>
+          <button class="btn-mini" id="btn-tut">💡 Ayuda</button>
+        </div>
+        <div class="path" id="path"></div>
+        <div class="goal"><span id="goal-left">Meta: 12 correctas</span><span id="goal-right">0 / 12</span></div>
+        <div class="ex" id="ex-area"></div>
+        <div class="actions">
+          <div class="act-row" style="margin-bottom:10px">
+            <button class="btn btn-ok btn-lg" id="btn-check">✅ Comprobar respuesta</button>
+          </div>
+          <div class="act-row small">
+            <button class="btn btn-ghost" id="btn-clear">🗑 Borrar</button>
+            <button class="btn btn-ghost" id="btn-other">🔄 Otro ejercicio</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bnav" id="bnav"><div class="bnav-in">
+  <button data-go="learn" class="on"><span>📚</span>Aprender</button>
+  <button data-go="play"><span>🎮</span>Jugar</button>
+  <button data-go="prog"><span>🏅</span>Progreso</button>
+</div></nav>
+
+<div class="modal-wrap hidden" id="modal-wrap">
+  <div class="modal" id="modal">
+    <div class="m-head"><div class="m-ico" id="m-ico">✔</div><h3 id="m-title">Título</h3></div>
+    <div id="m-content"></div>
+    <button class="btn btn-lg" id="m-btn">Continuar</button>
+  </div>
+</div>
+
+<div class="win-wrap hidden" id="win-wrap">
+  <div class="win" id="win"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="confetti"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" async crossorigin="anonymous"></script>
+<script>
+/* =========================================================
+   ESTADO GENERAL
+   ========================================================= */
+const S = {
+  name:'', grade:'',
+  correct:0, wrong:0,
+  t0:0, timer:null,
+  sec:null, mode:null, ex:null,
+  lesson:{ok:0, bad:0, t0:0},
+  streak:0, sound:true, tutIdx:0, tutFrom:'modes'
+};
+const GOAL = 12;
+
+/* =========================================================
+   UTILIDADES
+   ========================================================= */
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+const rnd = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick = a=>a[Math.floor(Math.random()*a.length)];
+const shuffle = a=>{const c=a.slice();for(let i=c.length-1;i>0;i--){const j=rnd(0,i);[c[i],c[j]]=[c[j],c[i]];}return c;};
+const fmtTime = ms=>{const t=Math.floor(ms/1000);const m=String(Math.floor(t/60)).padStart(2,'0');const s=String(t%60).padStart(2,'0');return m+':'+s;};
+
+function show(id){
+  $$('.screen').forEach(s=>s.classList.remove('active'));
+  $('#'+id).classList.add('active');
+  window.scrollTo({top:0,behavior:'auto'});
+  if(typeof updateNav==='function') updateNav(id);
+  if(id!=='scr-game' && typeof stopGame==='function') stopGame();
+}
+
+/* ---------- sonido simple (sin archivos) ---------- */
+let AC=null;
+function tone(freq,dur,type='sine',vol=.12,delay=0){
+  if(!S.sound) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain();
+    o.type=type; o.frequency.value=freq;
+    o.connect(g); g.connect(AC.destination);
+    const t=AC.currentTime+delay;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.start(t); o.stop(t+dur+.02);
+  }catch(e){}
+}
+const sndOk   = ()=>{tone(660,.13,'sine',.11,0); tone(880,.22,'sine',.11,.1);};
+const sndBad  = ()=>{tone(260,.2,'triangle',.09,0);};
+const sndTap  = ()=>{tone(520,.06,'sine',.05,0);};
+const sndWin  = ()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.3,'sine',.1,i*.11));};
+
+/* =========================================================
+   BARRA SUPERIOR
+   ========================================================= */
+function startTimer(){
+  S.t0 = Date.now();
+  clearInterval(S.timer);
+  S.timer = setInterval(()=>{ $('#chip-time').textContent = '⏱ ' + fmtTime(Date.now()-S.t0); },500);
+}
+function bump(el){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+function updateChips(){
+  const a=$('#chip-ok'), b=$('#chip-bad');
+  a.textContent='✔ '+S.correct; b.textContent='✖ '+S.wrong;
+}
+
+/* =========================================================
+   COMPONENTES VISUALES
+   ========================================================= */
+function barHTML(den, painted, o={}){
+  let segs='';
+  for(let i=0;i<den;i++){
+    const on = Array.isArray(painted) ? painted[i] : i<painted;
+    segs += `<div class="seg${on?' on':''}${o.tap?' tap':''}" data-i="${(o.off||0)+i}"></div>`;
+  }
+  return `<div class="bar ${o.cls||''}">${segs}</div>`;
+}
+function circleHTML(den, painted, size=104, o={}){
+  const r=size/2-5, cx=size/2, cy=size/2;
+  let p='';
+  for(let i=0;i<den;i++){
+    const a0=-Math.PI/2 + i*2*Math.PI/den, a1=-Math.PI/2 + (i+1)*2*Math.PI/den;
+    const x0=(cx+r*Math.cos(a0)).toFixed(2), y0=(cy+r*Math.sin(a0)).toFixed(2);
+    const x1=(cx+r*Math.cos(a1)).toFixed(2), y1=(cy+r*Math.sin(a1)).toFixed(2);
+    const big = (2*Math.PI/den)>Math.PI ? 1 : 0;
+    const on = Array.isArray(painted) ? painted[i] : i<painted;
+    p += `<path d="M${cx},${cy} L${x0},${y0} A${r},${r} 0 ${big},1 ${x1},${y1} Z" fill="${on?'var(--pink)':'var(--pink-s)'}" stroke="#17153b" stroke-width="3" ${o.tap?`class="seg tap" data-i="${(o.off||0)+i}"`:''}/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" class="fig-circle">${p}</svg>`;
+}
+function figsHTML(shape, den, total, figs, o={}){
+  let out='', left=total;
+  for(let f=0;f<figs;f++){
+    const p = Math.max(0, Math.min(den,left)); left-=p;
+    out += shape==='bar' ? barHTML(den,p,o) : `<div class="figbox">${circleHTML(den,p,104,o)}</div>`;
+  }
+  return out;
+}
+const fracHTML = (n,d,cls='')=>`<div class="frac ${cls}"><div class="fn">${n}</div><div class="fbar"></div><div class="fd">${d}</div></div>`;
+const cellHTML = (cls,ph='')=>`<input class="cell ${cls}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="${ph}" aria-label="respuesta">`;
+const fracInHTML = (nc='c-num', dc='c-den')=>`<div class="frac frac-in">${cellHTML(nc)}<div class="fbar"></div>${cellHTML(dc)}</div>`;
+
+function getCell(root, sel){
+  const el = root.querySelector(sel);
+  if(!el) return null;
+  const v = el.value.trim();
+  return v==='' ? null : parseInt(v,10);
+}
+function clearCells(root){ $$('.cell',root).forEach(c=>{c.value=''; c.classList.remove('wrong');}); }
+function markWrong(root, sels){ sels.forEach(s=>{const e=root.querySelector(s); if(e){e.classList.add('wrong');}}); }
+const MISSING = {missing:true, title:'Faltan casillas', msg:'Escribe un número en todas las casillas y vuelve a tocar <b>Comprobar respuesta</b>.'};
+
+
+/* =========================================================
+   VENTANAS: retroalimentación, toast, confeti
+   ========================================================= */
+let modalAction = null;
+function openModal({kind, icon, title, html, btn, btnCls, action}){
+  const m = $('#modal');
+  m.className = 'modal ' + kind;
+  $('#m-ico').innerHTML = icon;
+  $('#m-title').textContent = title;
+  $('#m-content').innerHTML = html;
+  const b = $('#m-btn');
+  b.textContent = btn;
+  b.className = 'btn btn-lg ' + (btnCls||'btn-primary');
+  modalAction = action || null;
+  $('#modal-wrap').classList.remove('hidden');
+}
+function closeModal(){
+  $('#modal-wrap').classList.add('hidden');
+  const act = modalAction; modalAction=null;
+  if(act) act();
+}
+function toast(msg, gold){
+  const t=$('#toast');
+  t.textContent=msg;
+  t.className='toast show'+(gold?' gold':'');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.className='toast'+(gold?' gold':''),2200);
+}
+function confetti(n=70){
+  const box=$('#confetti');
+  const cols=['#6c4df6','#ec4899','#12b76a','#ff8a3d','#ffd166','#38bdf8'];
+  for(let i=0;i<n;i++){
+    const d=document.createElement('div');
+    d.className='cf';
+    d.style.left = Math.random()*100+'vw';
+    d.style.top = '-20px';
+    d.style.background = pick(cols);
+    d.style.animationDuration = (1.6+Math.random()*1.4)+'s';
+    d.style.animationDelay = (Math.random()*.5)+'s';
+    box.appendChild(d);
+    setTimeout(()=>d.remove(),3600);
+  }
+}
+
+
+/* =========================================================
+   LECTURA DE FRACCIONES (hasta 20)
+   ========================================================= */
+const NUMW=['cero','un','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte'];
+const DEN1={2:'medio',3:'tercio',4:'cuarto',5:'quinto',6:'sexto',7:'séptimo',8:'octavo',9:'noveno',10:'décimo',11:'onceavo',12:'doceavo',13:'treceavo',14:'catorceavo',15:'quinceavo',16:'dieciseisavo',17:'diecisieteavo',18:'dieciochoavo',19:'diecinueveavo',20:'veinteavo'};
+const leer=(n,d)=> !DEN1[d] ? `${n} de ${d}` : (n===1 ? `un ${DEN1[d]}` : `${NUMW[n]} ${DEN1[d]}s`);
+function speak(text){
+  try{
+    if(!('speechSynthesis' in window)) { toast('Tu navegador no puede leer en voz alta'); return; }
+    const u=new SpeechSynthesisUtterance(text); u.lang='es-ES'; u.rate=.9;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+const speakBtn = (n,d)=>`<button class="speak" data-say="${leer(n,d)}" aria-label="Escuchar">🔊</button>`;
+function wireSpeak(root){ $$('[data-say]',root).forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); speak(b.dataset.say); })); }
+
+/* =========================================================
+   FIGURAS: círculo, barra, cuadritos, bolitas
+   ========================================================= */
+const arrOf = (den,n)=>Array.from({length:den},(_,i)=>i<n);
+const arrRand = (den,n)=>{ const idx=shuffle(Array.from({length:den},(_,i)=>i)).slice(0,n); return Array.from({length:den},(_,i)=>idx.includes(i)); };
+const colsFor = n => ({1:1,2:2,3:3,4:2,5:5,6:3,7:4,8:4,9:3,10:5,11:4,12:4}[n] || 5);
+const PINK='var(--pink)', PINKS='var(--pink-s)';
+
+function pieSVG(den, arr, size=120, tap=false){
+  const r=size/2-4, c=size/2;
+  const st=`style="width:${size}px;height:${size}px"`;
+  if(den===1){
+    return `<svg viewBox="0 0 ${size} ${size}" class="fig-circle" ${st}><circle cx="${c}" cy="${c}" r="${r}" fill="${arr[0]?PINK:PINKS}" stroke="#17153b" stroke-width="3" ${tap?'class="tp" data-i="0"':''}/></svg>`;
+  }
+  let p='';
+  for(let i=0;i<den;i++){
+    const a0=-Math.PI/2+i*2*Math.PI/den, a1=-Math.PI/2+(i+1)*2*Math.PI/den;
+    const x0=(c+r*Math.cos(a0)).toFixed(2), y0=(c+r*Math.sin(a0)).toFixed(2);
+    const x1=(c+r*Math.cos(a1)).toFixed(2), y1=(c+r*Math.sin(a1)).toFixed(2);
+    p+=`<path d="M${c},${c} L${x0},${y0} A${r},${r} 0 0,1 ${x1},${y1} Z" fill="${arr[i]?PINK:PINKS}" stroke="#17153b" stroke-width="3" stroke-linejoin="round" ${tap?`class="tp" data-i="${i}"`:''}/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" class="fig-circle" ${st}>${p}</svg>`;
+}
+function barFig(den, arr, tap=false, wide=true){
+  let s='';
+  for(let i=0;i<den;i++) s+=`<div class="seg${arr[i]?' on':''}${tap?' tp':''}" data-i="${i}"></div>`;
+  return `<div class="bar${wide?' wide':''}">${s}</div>`;
+}
+function squaresHTML(den, arr, tap=false, size=46){
+  const cols=colsFor(den);
+  let s='';
+  for(let i=0;i<den;i++) s+=`<div class="sq${arr[i]?' on':''}${tap?' tp':''}" data-i="${i}"></div>`;
+  return `<div class="sq-grid" style="--s:${size}px;grid-template-columns:repeat(${cols},${size}px)">${s}</div>`;
+}
+function dotsHTML(den, arr, tap=false, size=42){
+  const cols=colsFor(den);
+  let s='';
+  for(let i=0;i<den;i++) s+=`<div class="dotc${arr[i]?' on':''}${tap?' tp':''}" data-i="${i}"></div>`;
+  return `<div class="dots-grid" style="--s:${size}px;grid-template-columns:repeat(${cols},${size}px)">${s}</div>`;
+}
+const FORMS = {
+  circle:{name:'Círculo'}, squares:{name:'Cuadritos'}, bar:{name:'Barra'}, dots:{name:'Bolitas'}
+};
+function figHTML(form, den, arr, o={}){
+  if(form==='circle')  return pieSVG(den, arr, o.mini?50:(o.size||130), o.tap);
+  if(form==='bar')     return o.mini ? `<div class="bar" style="width:64px;height:34px;border-width:2.5px">${arr.map(x=>`<div class="seg${x?' on':''}"></div>`).join('')}</div>` : barFig(den, arr, o.tap, true);
+  if(form==='squares') return squaresHTML(den, arr, o.tap, o.mini?18:(o.size||46));
+  return dotsHTML(den, arr, o.tap, o.mini?16:(o.size||42));
+}
+/* figuras con partes desiguales (para "partes iguales") */
+function unequalHTML(form, den){
+  let w;
+  do{ w=Array.from({length:den},()=>rnd(1,5)); }while(Math.max(...w)/Math.min(...w)<2);
+  if(form==='bar') return `<div class="bar">${w.map(x=>`<div class="seg" style="flex:${x}"></div>`).join('')}</div>`;
+  const tot=w.reduce((a,b)=>a+b,0), size=92, r=size/2-4, c=size/2;
+  let acc=0, p='';
+  w.forEach(x=>{
+    const a0=-Math.PI/2+acc/tot*2*Math.PI; acc+=x; const a1=-Math.PI/2+acc/tot*2*Math.PI;
+    const big=(a1-a0)>Math.PI?1:0;
+    p+=`<path d="M${c},${c} L${(c+r*Math.cos(a0)).toFixed(2)},${(c+r*Math.sin(a0)).toFixed(2)} A${r},${r} 0 ${big},1 ${(c+r*Math.cos(a1)).toFixed(2)},${(c+r*Math.sin(a1)).toFixed(2)} Z" fill="${PINKS}" stroke="#17153b" stroke-width="3" stroke-linejoin="round"/>`;
+  });
+  return `<svg viewBox="0 0 ${size} ${size}" class="fig-circle" style="width:${size}px;height:${size}px">${p}</svg>`;
+}
+
+/* =========================================================
+   OBJETOS PARA CONJUNTOS
+   ========================================================= */
+const OBJ = {
+  estrella: f=>`<path d="M24 4 L29.6 17.2 L44 18.4 L33 27.8 L36.4 42 L24 34.4 L11.6 42 L15 27.8 L4 18.4 L18.4 17.2Z" fill="${f}" stroke="#17153b" stroke-width="2.5" stroke-linejoin="round"/>`,
+  flor:     f=>`${[0,72,144,216,288].map(a=>{const r=a*Math.PI/180;return `<circle cx="${(24+11*Math.cos(r-Math.PI/2)).toFixed(1)}" cy="${(24+11*Math.sin(r-Math.PI/2)).toFixed(1)}" r="8.5" fill="${f}" stroke="#17153b" stroke-width="2.5"/>`;}).join('')}<circle cx="24" cy="24" r="6.5" fill="${f===OBJ_OFF?'#f4f3fb':'#fde68a'}" stroke="#17153b" stroke-width="2.5"/>`,
+  bola:     f=>`<circle cx="24" cy="25" r="18" fill="${f}" stroke="#17153b" stroke-width="2.5"/><circle cx="17.5" cy="18.5" r="4.5" fill="#fff" opacity=".6"/>`,
+  manzana:  f=>`<path d="M24 15 C18 10 6 11 6 25 C6 37 14 44 20 44 C22 44 23 43 24 43 C25 43 26 44 28 44 C34 44 42 37 42 25 C42 11 30 10 24 15Z" fill="${f}" stroke="#17153b" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 15 C24 10 26 7 29 5" stroke="#5b3a1a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M27 10 C31 5 37 6 38 8 C35 12 30 12 27 10Z" fill="#22c55e" stroke="#17153b" stroke-width="1.5"/>`
+};
+const OBJ_NAME  = {estrella:['estrella','estrellas'], flor:['flor','flores'], bola:['bolita','bolitas'], manzana:['manzana','manzanas']};
+const OBJ_COLOR = {estrella:'#fbbf24', flor:'#ec4899', bola:'#6c4df6', manzana:'#ef4444'};
+const OBJ_OFF   = '#e8e6f4';
+const KINDS = Object.keys(OBJ);
+const objSVG = (kind, fill)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${OBJ[kind](fill)}</svg>`;
+const colsSet = N => N<=5 ? N : (N%4===0 && N%5!==0 && N<=16) ? 4 : 5;
+function setHTML(kind, N, sel, o={}){
+  const cols=colsSet(N), size=o.size||52;
+  let s='';
+  for(let i=0;i<N;i++){
+    const on = sel[i];
+    const fill = o.colors ? o.colors[i] : (on?OBJ_COLOR[kind]:OBJ_OFF);
+    s+=`<div class="obj${on&&!o.colors?' on':''}${o.tap?' tp':''}" data-i="${i}">${objSVG(kind,fill)}</div>`;
+  }
+  return `<div class="set-grid" style="--s:${size}px;grid-template-columns:repeat(${cols},${size}px)">${s}</div>`;
+}
+/* delegación de toques: el contenedor .tapzone se vuelve a crear en cada pintado */
+function onTap(zone, fn){ if(!zone) return; zone.addEventListener('click',e=>{ const t=e.target.closest('[data-i]'); if(!t||!zone.contains(t)) return; fn(+t.dataset.i, t); }); }
+
+/* retroalimentación común para «escribe la fracción del dibujo» */
+function checkWritten(root, n, den, ctx){
+  const a=getCell(root,'.c-num'), b=getCell(root,'.c-den');
+  if(a===null||b===null) return MISSING;
+  const total = ctx.total || 'partes iguales';
+  if(a===n && b===den) return {ok:true, title:pick(['¡Excelente!','¡Muy bien!','¡Correcto!']), msg:ctx.ok};
+  if(a===den && b===n) return {ok:false, cells:['.c-num','.c-den'],
+    where:'Los números quedaron al revés.',
+    review:'Arriba va el numerador y abajo el denominador.',
+    hint:`Numerador = ${ctx.numWhat}. Denominador = ${ctx.denWhat}.`};
+  if(b===den-n && den-n!==n) return {ok:false, cells:['.c-den'],
+    where:'Revisa el denominador.',
+    review:`Contaste solo ${ctx.unpainted}.`,
+    hint:`El denominador cuenta <b>todo</b>: ${ctx.denWhat}. Son <b>${den}</b> en total.`};
+  if(b!==den) return {ok:false, cells:['.c-den'],
+    where:'Revisa el denominador.',
+    review:`Cuenta ${ctx.denWhat}.`,
+    hint:'Ve tocando cada una con el dedo mientras cuentas, sin saltarte ninguna.'};
+  return {ok:false, cells:['.c-num'],
+    where:'Revisa el numerador.',
+    review:`Cuenta solo ${ctx.numWhat}.`,
+    hint:'Cuenta despacio y señala cada una.'};
+}
+
+/* =========================================================
+   SECCIÓN 1 · A — ¿Partes iguales?
+   ========================================================= */
+function buildEqualParts(){
+  const form=pick(['bar','circle']), ask=pick(['iguales','desiguales']);
+  const target=rnd(0,2), den=rnd(2,6);
+  const figs=[0,1,2].map(i=>{
+    const isEqual = ask==='iguales' ? i===target : i!==target;
+    const d = (ask==='desiguales' && isEqual) ? rnd(2,6) : den;
+    if(isEqual) return form==='bar' ? barFig(d,[],false,false) : pieSVG(d,[],92);
+    return unequalHTML(form,d);
+  });
+  const st={sel:null};
+  return { st,
+    render(){
+      return `<h2 class="q-title">${ask==='iguales'?'¿Cuál figura está dividida en partes iguales?':'¿Cuál figura <u>NO</u> está dividida en partes iguales?'}</h2>
+      <p class="q-hint">Para que haya fracción, todas las partes deben ser del <b>mismo tamaño</b>.</p>
+      <div class="opts">${figs.map((f,i)=>`<div class="opt${st.sel===i?' sel':''}" data-k="${i}"><span class="cap">${'ABC'[i]}</span>${f}</div>`).join('')}</div>`;
+    },
+    mount(root){ $$('.opt',root).forEach(o=>o.addEventListener('click',()=>{ st.sel=+o.dataset.k; sndTap(); $$('.opt',root).forEach(x=>x.classList.toggle('sel',x===o)); })); },
+    clear(){ st.sel=null; paintEx(); },
+    check(){
+      if(st.sel===null) return {missing:true,title:'Elige una figura',msg:'Toca una de las tres figuras y después <b>Comprobar respuesta</b>.'};
+      if(st.sel===target) return {ok:true,title:'¡Bien observado!',
+        msg: ask==='iguales' ? `En la figura <b>${'ABC'[target]}</b> todas las partes tienen el mismo tamaño. Solo así podemos hablar de fracciones.`
+                             : `La figura <b>${'ABC'[target]}</b> tiene partes grandes y pequeñas: sus partes <b>no</b> son iguales, así que no representa una fracción.`};
+      return {ok:false,
+        where: ask==='iguales' ? `La figura ${'ABC'[st.sel]} tiene partes de distinto tamaño.` : `La figura ${'ABC'[st.sel]} sí tiene todas sus partes iguales.`,
+        review:'Compara el tamaño de cada parte con las demás.',
+        hint: ask==='iguales' ? 'Busca la figura donde ninguna parte sea más grande ni más pequeña que otra.' : 'Busca la figura que tenga una parte más grande que las otras.'};
+    }
+  };
+}
+
+/* =========================================================
+   SECCIÓN 1 · B — Numerador y denominador
+   ========================================================= */
+function buildParts(){
+  const form=pick(['circle','bar','squares']);
+  const den = form==='squares'?rnd(2,10):rnd(2,8);
+  const n=rnd(1,den-1);
+  const arr = form==='squares'? arrRand(den,n) : arrOf(den,n);
+  const type = Math.random()<.65 ? 'write':'read';
+  let opts=[];
+  if(type==='read'){
+    const c=[leer(n,den)];
+    [[den-n,den],[n,den+1],[n,den-1],[n+1,den],[n-1,den],[n,den+2]].forEach(([a,b])=>{
+      if(a>=1 && a<b && b<=12){ const t=leer(a,b); if(!c.includes(t)) c.push(t); }
+    });
+    opts=shuffle(c.slice(0,4));
+  }
+  const st={sel:null};
+  return { st,
+    render(){
+      const fig=`<div class="figs">${figHTML(form,den,arr)}</div>`;
+      if(type==='write') return `<h2 class="q-title">¿Qué fracción representa la figura?</h2>
+        <p class="q-hint"><b>Numerador:</b> partes pintadas · <b>Denominador:</b> partes iguales en total.</p>
+        <div class="split">${fig}<div class="ans-group"><span class="ans-label">Escribe la fracción</span>${fracInHTML()}</div></div>`;
+      return `<h2 class="q-title">¿Cómo se lee la parte pintada?</h2>${fig}
+        <div class="opts col">${opts.map((o,i)=>`<div class="opt opt-text${st.sel===i?' sel':''}" data-i="${i}">${o}</div>`).join('')}</div>`;
+    },
+    mount(root){ $$('.opt',root).forEach(o=>o.addEventListener('click',()=>{ st.sel=+o.dataset.i; sndTap(); $$('.opt',root).forEach(x=>x.classList.toggle('sel',x===o)); })); },
+    clear(root){ if(type==='write') clearCells(root); else { st.sel=null; paintEx(); } },
+    check(root){
+      if(type==='write') return checkWritten(root,n,den,{
+        ok:`La figura está dividida en <b>${den}</b> partes iguales (denominador) y hay <b>${n}</b> pintadas (numerador): <b>${n}/${den}</b>, se lee «${leer(n,den)}».`,
+        numWhat:'las partes pintadas', denWhat:'todas las partes de la figura', unpainted:'las partes sin pintar'});
+      if(st.sel===null) return {missing:true,title:'Elige una opción',msg:'Toca la lectura correcta y después <b>Comprobar respuesta</b>.'};
+      if(opts[st.sel]===leer(n,den)) return {ok:true,title:'¡Muy bien leído!',msg:`Hay <b>${n}</b> partes pintadas de <b>${den}</b>: <b>${n}/${den}</b> se lee «<b>${leer(n,den)}</b>».`};
+      return {ok:false, where:`Elegiste «${opts[st.sel]}».`,
+        review:`Cuenta las partes: hay ${den} en total. El denominador ${den} da el nombre de las partes.`,
+        hint:'Primero se dice cuántas están pintadas y después el nombre de las partes (medios, tercios, cuartos…).'};
+    }
+  };
+}
+
+/* =========================================================
+   SECCIÓN 2 · A — ¿Homogéneas o heterogéneas?
+   ========================================================= */
+function pairHH(){
+  const homog=Math.random()<.5;
+  let b,a,c,d;
+  if(homog){ b=rnd(3,9); a=rnd(1,b-1); d=b; do{ c=rnd(1,b-1); }while(c===a); }
+  else { b=rnd(2,9); a=rnd(1,b-1); do{ d=rnd(2,9); }while(d===b); c=rnd(1,d-1); }
+  return {homog,a,b,c,d};
+}
+function buildClassify(){
+  const {homog,a,b,c,d}=pairHH();
+  const bars=Math.random()<.5;
+  const st={sel:null};
+  return { st,
+    render(){
+      const pair = bars
+        ? `<div class="stack"><div class="demo-row">${barFig(b,arrOf(b,a))}${fracHTML(a,b,'small')}</div><div class="demo-row">${barFig(d,arrOf(d,c))}${fracHTML(c,d,'small')}</div></div>`
+        : `<div class="op-row">${fracHTML(a,b)}<span class="op-sign">y</span>${fracHTML(c,d)}</div>`;
+      return `<h2 class="q-title">¿Estas fracciones son homogéneas o heterogéneas?</h2>
+      <p class="q-hint">Fíjate en los <b>denominadores</b>.</p>${pair}
+      <div class="opts" style="grid-template-columns:1fr 1fr">
+        <div class="opt opt-text${st.sel==='h'?' sel':''}" data-k="h">🟰 Homogéneas</div>
+        <div class="opt opt-text${st.sel==='x'?' sel':''}" data-k="x">🔀 Heterogéneas</div>
+      </div>`;
+    },
+    mount(root){ $$('.opt',root).forEach(o=>o.addEventListener('click',()=>{ st.sel=o.dataset.k; sndTap(); $$('.opt',root).forEach(x=>x.classList.toggle('sel',x===o)); })); },
+    clear(){ st.sel=null; paintEx(); },
+    check(){
+      if(st.sel===null) return {missing:true,title:'Elige una opción',msg:'Toca <b>Homogéneas</b> o <b>Heterogéneas</b>.'};
+      const good = homog ? 'h':'x';
+      if(st.sel===good) return {ok:true,title:'¡Correcto!',
+        msg: homog ? `Las dos tienen denominador <b>${b}</b>: sus partes son del mismo tamaño. Son <b>homogéneas</b>.`
+                   : `Los denominadores son <b>${b}</b> y <b>${d}</b>, distintos: sus partes son de diferente tamaño. Son <b>heterogéneas</b>.`};
+      return {ok:false, where:`Elegiste ${st.sel==='h'?'homogéneas':'heterogéneas'}.`,
+        review:`Compara los denominadores: ${b} y ${d}.`,
+        hint:'Mismo denominador → <b>homogéneas</b>. Distinto denominador → <b>heterogéneas</b>.'};
+    }
+  };
+}
+
+/* =========================================================
+   SECCIÓN 2 · B — Encuentra las homogéneas
+   ========================================================= */
+function buildFindHomog(){
+  const b=rnd(4,9), a=rnd(1,b-1);
+  const k=Math.min(rnd(2,3), b-2);
+  const nums=shuffle(Array.from({length:b-1},(_,i)=>i+1).filter(x=>x!==a)).slice(0,k);
+  const cards=nums.map(n=>({n,d:b,good:true}));
+  const seen=new Set(cards.map(x=>x.n+'/'+x.d));
+  while(cards.length<6){
+    const d=rnd(2,9); if(d===b) continue; const n=rnd(1,d-1);
+    if(seen.has(n+'/'+d)) continue; seen.add(n+'/'+d); cards.push({n,d,good:false});
+  }
+  const list=shuffle(cards);
+  const st={sel:new Set()};
+  return { st,
+    render(){
+      return `<h2 class="q-title">Encuentra las fracciones homogéneas</h2>
+      <div class="guide"><span>Fracción guía:</span>${fracHTML(a,b,'small')}</div>
+      <p class="q-hint" style="margin-top:10px">Toca <b>todas</b> las fracciones que son homogéneas con ${a}/${b}.</p>
+      <div class="fcards">${list.map((c,i)=>`<div class="fcard${st.sel.has(i)?' sel':''}" data-i="${i}">${fracHTML(c.n,c.d,'small')}</div>`).join('')}</div>`;
+    },
+    mount(root){ $$('.fcard',root).forEach(o=>o.addEventListener('click',()=>{ const i=+o.dataset.i; st.sel.has(i)?st.sel.delete(i):st.sel.add(i); o.classList.toggle('sel'); sndTap(); })); },
+    clear(){ st.sel.clear(); paintEx(); },
+    check(){
+      if(st.sel.size===0) return {missing:true,title:'Toca las fracciones',msg:`Elige todas las que tengan el mismo denominador que <b>${a}/${b}</b>.`};
+      const wrong=[...st.sel].map(i=>list[i]).find(c=>!c.good);
+      if(wrong) return {ok:false, where:`Elegiste ${wrong.n}/${wrong.d}.`,
+        review:`Su denominador es ${wrong.d}, distinto de ${b}.`,
+        hint:`Solo sirven las fracciones que tienen <b>${b}</b> abajo. Toca ${wrong.n}/${wrong.d} otra vez para quitarla.`};
+      const miss=list.filter((c,i)=>c.good&&!st.sel.has(i)).length;
+      if(miss) return {ok:false, where:`Te ${miss===1?'falta 1 fracción':`faltan ${miss} fracciones`}.`,
+        review:'Las que elegiste están bien, pero hay más.',
+        hint:`Busca todas las que tengan <b>${b}</b> en el denominador.`};
+      return {ok:true,title:'¡Las encontraste todas!',
+        msg:`${list.filter(c=>c.good).map(c=>`<b>${c.n}/${c.d}</b>`).join(', ')} tienen denominador <b>${b}</b>, igual que ${a}/${b}: son homogéneas.`};
+    }
+  };
+}
+
+/* =========================================================
+   SECCIÓN 2 · C — Crea una fracción homogénea
+   ========================================================= */
+function buildMakeHomog(){
+  const b=rnd(3,9), a=rnd(1,b-1);
+  return {
+    render(){
+      return `<h2 class="q-title">Escribe una fracción homogénea</h2>
+      <p class="q-hint">Escribe <b>otra</b> fracción que sea homogénea con la que ves. Debe ser menor que el todo.</p>
+      <div class="op-row">${fracHTML(a,b)}<span class="op-sign">y</span>${fracInHTML()}</div>
+      <div class="figs">${barFig(b,arrOf(b,a))}</div>`;
+    },
+    clear(root){ clearCells(root); },
+    check(root){
+      const n=getCell(root,'.c-num'), d=getCell(root,'.c-den');
+      if(n===null||d===null) return MISSING;
+      if(d!==b) return {ok:false,cells:['.c-den'],where:'Revisa el denominador.',
+        review:`Para ser homogéneas, las dos fracciones necesitan el mismo denominador.`,hint:`El denominador debe ser <b>${b}</b>.`};
+      if(n===0) return {ok:false,cells:['.c-num'],where:'El numerador no puede ser 0.',review:'Debes tomar al menos una parte.',hint:`Prueba con un número entre 1 y ${b-1}.`};
+      if(n>=d) return {ok:false,cells:['.c-num'],where:'El numerador es demasiado grande.',
+        review:`Si tomas ${n} partes de ${d}, ya llegas o pasas el todo.`,hint:`Usa un numerador <b>menor que ${b}</b>.`};
+      if(n===a) return {ok:false,cells:['.c-num'],where:'Esa es la misma fracción.',review:'Te pedimos otra diferente.',hint:'Cambia el numerador y deja el mismo denominador.'};
+      return {ok:true,title:'¡Muy bien!',msg:`<b>${a}/${b}</b> y <b>${n}/${d}</b> tienen el mismo denominador (${b}): son homogéneas.`};
+    }
+  };
+}
+
+/* =========================================================
+   SECCIÓN 3 · A — Selecciona la fracción del conjunto
+   ========================================================= */
+function buildSetSelect(){
+  const kind=pick(KINDS);
+  const N = Math.random()<.5 ? rnd(4,10) : rnd(11,20);
+  const k=rnd(1,N-1);
+  const st={sel:Array(N).fill(false)};
+  const pl=OBJ_NAME[kind][1];
+  return { st,
+    render(){
+      const c=st.sel.filter(Boolean).length;
+      return `<h2 class="q-title">Selecciona la fracción</h2>
+      <div class="figs" style="margin:8px 0">${fracHTML(k,N)}<div style="font-weight:900;color:var(--muted);max-width:150px">de las <b style="color:var(--ink)">${N} ${pl}</b>${speakBtn(k,N)}</div></div>
+      <p class="q-hint">Toca <b>${k}</b> ${k===1?OBJ_NAME[kind][0]:pl} para seleccionarla${k===1?'':'s'}.</p>
+      <div class="tapzone">${setHTML(kind,N,st.sel,{tap:true})}</div>
+      <p class="counter" id="cnt">Seleccionadas: <b>${c}</b> de ${N}</p>`;
+    },
+    mount(root){
+      wireSpeak(root);
+      const z=$('.tapzone',root);
+      onTap(z,(i)=>{ st.sel[i]=!st.sel[i]; sndTap(); buzz(8);
+        z.innerHTML=setHTML(kind,N,st.sel,{tap:true});
+        $('#cnt',root).innerHTML=`Seleccionadas: <b>${st.sel.filter(Boolean).length}</b> de ${N}`; });
+    },
+    clear(){ st.sel.fill(false); paintEx(); },
+    check(){
+      const c=st.sel.filter(Boolean).length;
+      if(c===0) return {missing:true,title:'Aún no seleccionas',msg:`Toca ${k} ${pl} para formar ${k}/${N}.`};
+      if(c===k) return {ok:true,title:'¡Perfecto!',
+        msg:`Hay <b>${N}</b> ${pl} en total (denominador) y seleccionaste <b>${k}</b> (numerador): <b>${k}/${N}</b>, «${leer(k,N)}».`};
+      return {ok:false, where:`Seleccionaste ${c}.`,
+        review:`El numerador de ${k}/${N} indica cuántas seleccionar: ${k}.`,
+        hint: c<k ? `Te ${k-c===1?'falta 1':`faltan ${k-c}`}.` : `Tienes ${c-k} de más: toca una seleccionada para quitarla.`};
+    }
+  };
+}
+
+/* =========================================================
+   SECCIÓN 3 · B — Escribe la fracción del conjunto
+   ========================================================= */
+function buildSetWrite(){
+  const kind=pick(KINDS);
+  const N = Math.random()<.5 ? rnd(3,10) : rnd(11,20);
+  const k=rnd(1,N-1);
+  const sel=arrRand(N,k);
+  const [s1,pl]=OBJ_NAME[kind];
+  return {
+    render(){
+      return `<h2 class="q-title">¿Qué fracción de las ${pl} está coloreada?</h2>
+      <p class="q-hint">Denominador: <b>todas</b> las ${pl}. Numerador: las <b>coloreadas</b>.</p>
+      <div class="figs">${setHTML(kind,N,sel,{size:N>12?44:50})}</div>
+      <div class="ans-group"><span class="ans-label">Escribe la fracción</span>${fracInHTML()}</div>`;
+    },
+    clear(root){ clearCells(root); },
+    check(root){
+      return checkWritten(root,k,N,{
+        ok:`Hay <b>${N}</b> ${pl} en total y <b>${k}</b> coloreadas: <b>${k}/${N}</b>, «${leer(k,N)}».`,
+        numWhat:`las ${pl} coloreadas`, denWhat:`todas las ${pl}, coloreadas y grises`, unpainted:`las ${pl} grises`});
+    }
+  };
+}
+
+/* =========================================================
+   SECCIÓN 3 · C — Conjunto de dos colores
+   ========================================================= */
+const COLORS2=[{n:'azules',h:'#3b82f6'},{n:'rojas',h:'#ef4444'},{n:'amarillas',h:'#fbbf24'},{n:'verdes',h:'#22c55e'}];
+function buildSetTwo(){
+  const kind=pick(['bola','estrella','manzana']);
+  const [A,B]=shuffle(COLORS2).slice(0,2);
+  const ca=rnd(1,9), cb=rnd(1,9), N=ca+cb;
+  const colors=shuffle([...Array(ca).fill(A.h),...Array(cb).fill(B.h)]);
+  const askA=Math.random()<.5, X=askA?A:B, Y=askA?B:A, cx=askA?ca:cb, cy=askA?cb:ca;
+  const pl=OBJ_NAME[kind][1];
+  return {
+    render(){
+      return `<h2 class="q-title">¿Qué fracción de las ${pl} son ${X.n}?</h2>
+      <div class="figs">${setHTML(kind,N,Array(N).fill(false),{colors,size:N>12?44:50})}</div>
+      <div class="ans-group"><span class="ans-label">Fracción de ${pl} ${X.n}</span>${fracInHTML()}</div>`;
+    },
+    clear(root){ clearCells(root); },
+    check(root){
+      const n=getCell(root,'.c-num'), d=getCell(root,'.c-den');
+      if(n===null||d===null) return MISSING;
+      if(n===cx&&d===N) return {ok:true,title:'¡Excelente!',
+        msg:`Hay ${ca} ${A.n} y ${cb} ${B.n}: <b>${N}</b> ${pl} en total. De ellas, <b>${cx}</b> son ${X.n}: <b>${cx}/${N}</b>.`};
+      if(d===cy) return {ok:false,cells:['.c-den'],where:'Revisa el denominador.',
+        review:`Escribiste como denominador solo las ${Y.n}.`,
+        hint:`El denominador es el <b>total</b>: las ${X.n} más las ${Y.n}.`};
+      if(d!==N) return {ok:false,cells:['.c-den'],where:'Revisa el denominador.',
+        review:`Cuenta todas las ${pl}, sin importar el color.`,hint:`${cx} ${X.n} + ${cy} ${Y.n} = ?`};
+      if(n===cy) return {ok:false,cells:['.c-num'],where:'Revisa el numerador.',
+        review:`Contaste las ${Y.n}, pero la pregunta es por las ${X.n}.`,hint:`Cuenta solo las ${X.n}.`};
+      return {ok:false,cells:['.c-num'],where:'Revisa el numerador.',review:`Cuenta solo las ${pl} ${X.n}.`,hint:'Señala cada una con el dedo mientras cuentas.'};
+    }
+  };
+}
+
+/* =========================================================
+   SECCIÓN 4 · A — Del número al dibujo (construir)
+   ========================================================= */
+function buildConstruct(){
+  const den=rnd(2,8), num=rnd(1,den-1);
+  const st={form:null, parts:1, painted:new Set()};
+  const arrNow=()=>Array.from({length:st.parts},(_,i)=>st.painted.has(i));
+  return { st,
+    render(){
+      let h=`<span class="q-step">CONSTRUYE LA FRACCIÓN</span>
+      <div class="figs" style="margin:6px 0">${fracHTML(num,den)}<div style="font-weight:900;color:var(--muted)">«${leer(num,den)}»${speakBtn(num,den)}</div></div>
+      <div class="blk"><span class="blk-t">1 · Elige cómo dibujarla</span>
+        <div class="form-pick">${Object.keys(FORMS).map(f=>`<button data-f="${f}" class="${st.form===f?'on':''}">${figHTML(f,4,[1,1,0,0],{mini:true})}<span>${FORMS[f].name}</span></button>`).join('')}</div>
+      </div>`;
+      if(st.form){
+        h+=`<div class="blk"><span class="blk-t">2 · ${st.form==='dots'?'¿Cuántas bolitas pones?':'Divide en partes iguales'}</span>
+          <div class="step-row" style="margin:0;background:#fff">
+            <div class="st-lb">${st.form==='dots'?'Bolitas:':'Partes:'} <i>usa el denominador</i></div>
+            <div class="stepper"><button class="sbtn v" data-act="-" aria-label="menos">−</button><span class="sval">${st.parts}</span><button class="sbtn v" data-act="+" aria-label="más">+</button></div>
+          </div></div>
+        <div class="blk"><span class="blk-t">3 · Toca para pintar</span>
+          <div class="tapzone figs" style="margin:4px 0">${figHTML(st.form,st.parts,arrNow(),{tap:true})}</div>
+          <div class="counter">Tu dibujo: <b>${st.painted.size}</b> pintadas de ${st.parts}</div>
+        </div>`;
+      }
+      return h;
+    },
+    mount(root){
+      wireSpeak(root);
+      $$('[data-f]',root).forEach(b=>b.addEventListener('click',()=>{ st.form=b.dataset.f; st.painted.clear(); sndTap(); paintEx(); }));
+      $$('[data-act]',root).forEach(b=>b.addEventListener('click',()=>{
+        st.parts = b.dataset.act==='+' ? Math.min(12,st.parts+1) : Math.max(1,st.parts-1);
+        [...st.painted].forEach(i=>{ if(i>=st.parts) st.painted.delete(i); });
+        sndTap(); paintEx();
+      }));
+      onTap($('.tapzone',root),(i)=>{
+        if(st.parts===1){ toast('Primero divide la figura con el botón +'); return; }
+        st.painted.has(i)?st.painted.delete(i):st.painted.add(i); sndTap(); buzz(8); paintEx();
+      });
+    },
+    clear(){ st.form=null; st.parts=1; st.painted.clear(); paintEx(); },
+    check(){
+      if(!st.form) return {missing:true,title:'Elige una forma',msg:'Primero toca <b>Círculo</b>, <b>Cuadritos</b>, <b>Barra</b> o <b>Bolitas</b>.'};
+      if(st.parts===1) return {missing:true,title:'Divide la figura',msg:`Usa el botón <b>+</b> hasta tener las partes que indica el denominador.`};
+      if(st.parts!==den) return {ok:false,
+        where:`Tu figura tiene ${st.parts} ${st.form==='dots'?'bolitas':'partes'}.`,
+        review:`El denominador de ${num}/${den} indica <b>${den}</b> ${st.form==='dots'?'bolitas en total':'partes iguales'}.`,
+        hint: st.parts<den ? `Toca <b>+</b> ${den-st.parts===1?'una vez más':`${den-st.parts} veces más`}.` : `Toca <b>−</b> ${st.parts-den===1?'una vez':`${st.parts-den} veces`}.`};
+      if(st.painted.size===0) return {missing:true,title:'Ahora pinta',msg:`Toca las partes de la figura para pintar <b>${num}</b>.`};
+      if(st.painted.size!==num) return {ok:false,
+        where:`Pintaste ${st.painted.size}.`,
+        review:`El numerador de ${num}/${den} indica cuántas pintar: ${num}.`,
+        hint: st.painted.size<num ? `Te ${num-st.painted.size===1?'falta 1':`faltan ${num-st.painted.size}`} por pintar.` : `Pintaste ${st.painted.size-num} de más: toca una pintada para borrarla.`};
+      return {ok:true,title:'¡Lo construiste!',
+        msg:`Dividiste en <b>${den}</b> ${st.form==='dots'?'bolitas':'partes iguales'} (denominador) y pintaste <b>${num}</b> (numerador). Así se dibuja <b>${num}/${den}</b>.`};
+    }
+  };
+}
+
+/* =========================================================
+   SECCIÓN 4 · B — Del dibujo al número
+   ========================================================= */
+function buildDrawToNum(){
+  const form=pick(Object.keys(FORMS));
+  const den = (form==='squares'||form==='dots') ? rnd(2,10) : rnd(2,8);
+  const n=rnd(1,den-1);
+  const arr = (form==='squares'||form==='dots') ? arrRand(den,n) : arrOf(den,n);
+  const what = form==='dots' ? ['las bolitas pintadas','todas las bolitas','las bolitas sin pintar']
+             : form==='squares' ? ['los cuadritos pintados','todos los cuadritos','los cuadritos sin pintar']
+             : ['las partes pintadas','todas las partes de la figura','las partes sin pintar'];
+  return {
+    render(){
+      return `<h2 class="q-title">Escribe la fracción del dibujo</h2>
+      <p class="q-hint">Forma: <b>${FORMS[form].name}</b>. Cuenta y escribe.</p>
+      <div class="split"><div class="figs">${figHTML(form,den,arr)}</div>
+      <div class="ans-group"><span class="ans-label">Fracción</span>${fracInHTML()}</div></div>`;
+    },
+    clear(root){ clearCells(root); },
+    check(root){
+      return checkWritten(root,n,den,{
+        ok:`Hay <b>${den}</b> en total (denominador) y <b>${n}</b> pintad${form==='squares'?'o':'a'}s (numerador): <b>${n}/${den}</b>, «${leer(n,den)}».`,
+        numWhat:what[0], denWhat:what[1], unpainted:what[2]});
+    }
+  };
+}
+
+/* =========================================================
+   LABORATORIOS INTERACTIVOS (para las explicaciones)
+   ========================================================= */
+function labWhole(root){
+  const st={parts:1};
+  const draw=()=>{
+    $('#lw',root).innerHTML=`<div class="figs">${pieSVG(st.parts,[],150)}</div>
+      <p class="tut-tx" style="text-align:center">${st.parts===1?'Un pastel entero: <b>el todo</b>.':`El todo partido en <b>${st.parts} partes iguales</b>.`}</p>`;
+  };
+  root.insertAdjacentHTML('beforeend',`<div id="lw"></div><div class="toolrow"><button class="btn-mini" data-a="cut">✂ Partir en más partes</button><button class="btn-mini" data-a="reset">↺ Volver al entero</button></div>`);
+  $$('[data-a]',root).forEach(b=>b.addEventListener('click',()=>{ st.parts = b.dataset.a==='cut' ? Math.min(10,st.parts+1) : 1; sndTap(); draw(); }));
+  draw();
+}
+function labAnatomy(root){
+  const st={form:'circle', den:4, painted:new Set([0,1,2])};
+  root.insertAdjacentHTML('beforeend',`<div class="ctl" id="la-f">${['circle','bar','squares'].map(f=>`<button data-f="${f}" class="${f===st.form?'on':''}">${FORMS[f].name}</button>`).join('')}</div>
+    <div class="step-row"><div class="st-lb">Partes iguales:</div><div class="stepper"><button class="sbtn v" data-d="-">−</button><span class="sval" id="la-d">4</span><button class="sbtn v" data-d="+">+</button></div></div>
+    <div class="tapzone figs" id="la-fig"></div><div id="la-out"></div>`);
+  const draw=()=>{
+    const n=st.painted.size, arr=Array.from({length:st.den},(_,i)=>st.painted.has(i));
+    $('#la-d',root).textContent=st.den;
+    $('#la-fig',root).innerHTML=figHTML(st.form,st.den,arr,{tap:true,size:st.form==='circle'?150:46});
+    $('#la-out',root).innerHTML=`<div class="anat">${fracHTML(n,st.den)}
+      <div class="anat-l"><div class="an">← numerador:<br><span style="font-weight:700">partes pintadas (${n})</span></div><div class="ad">← denominador:<br><span style="font-weight:700">partes iguales (${st.den})</span></div></div></div>
+      ${n>0&&n<st.den?`<div class="readline">«${leer(n,st.den)}» ${speakBtn(n,st.den)}</div>`:`<p class="tut-tx" style="text-align:center;font-size:15px">${n===0?'Toca las partes para pintarlas.':'¡Pintaste el todo completo!'}</p>`}`;
+    wireSpeak(root);
+  };
+  $$('#la-f button',root).forEach(b=>b.addEventListener('click',()=>{ st.form=b.dataset.f; $$('#la-f button',root).forEach(x=>x.classList.toggle('on',x===b)); sndTap(); draw(); }));
+  $$('[data-d]',root).forEach(b=>b.addEventListener('click',()=>{ st.den = b.dataset.d==='+'?Math.min(10,st.den+1):Math.max(2,st.den-1); [...st.painted].forEach(i=>{if(i>=st.den) st.painted.delete(i);}); sndTap(); draw(); }));
+  onTap($('#la-fig',root),i=>{ st.painted.has(i)?st.painted.delete(i):st.painted.add(i); sndTap(); draw(); });
+  draw();
+}
+function labHomog(root){
+  const st={a:2,b:5,c:3,d:5};
+  const row=(k,n,d)=>`<div class="step-row" style="flex-wrap:wrap">
+     <div class="st-lb">Fracción ${k==='1'?'A':'B'} · denominador</div>
+     <div class="stepper"><button class="sbtn v" data-k="${k}" data-op="-">−</button><span class="sval">${d}</span><button class="sbtn v" data-k="${k}" data-op="+">+</button></div></div>`;
+  const draw=()=>{
+    const homog=st.b===st.d;
+    $('#lh',root).innerHTML=`${row('1',st.a,st.b)}
+      <div class="demo-row" style="margin:6px 0 12px">${barFig(st.b,arrOf(st.b,st.a))}${fracHTML(st.a,st.b,'small')}</div>
+      ${row('2',st.c,st.d)}
+      <div class="demo-row" style="margin:6px 0 12px">${barFig(st.d,arrOf(st.d,st.c))}${fracHTML(st.c,st.d,'small')}</div>
+      <div style="text-align:center"><span class="verdict ${homog?'h':'x'}">${homog?'🟰 ¡HOMOGÉNEAS! Mismo denominador':'🔀 HETEROGÉNEAS · Denominadores distintos'}</span></div>
+      <p class="tut-tx" style="text-align:center;font-size:15px;margin-top:8px">${homog?'Las partes de las dos barras tienen el mismo tamaño.':'Mira: las partes de cada barra tienen distinto tamaño.'}</p>`;
+    $$('[data-k]',root).forEach(b=>b.addEventListener('click',()=>{
+      const up=b.dataset.op==='+';
+      if(b.dataset.k==='1'){ st.b=Math.max(2,Math.min(10,st.b+(up?1:-1))); st.a=Math.min(st.a,st.b-1); }
+      else { st.d=Math.max(2,Math.min(10,st.d+(up?1:-1))); st.c=Math.min(st.c,st.d-1); }
+      sndTap(); if(st.b===st.d) sndOk(); draw();
+    }));
+  };
+  root.insertAdjacentHTML('beforeend','<div id="lh"></div>');
+  draw();
+}
+function labSet(root){
+  const st={kind:'manzana', N:20, sel:Array(20).fill(false)};
+  st.sel[0]=st.sel[1]=true;
+  root.insertAdjacentHTML('beforeend',`<div class="ctl" id="ls-k">${KINDS.map(k=>`<button data-k="${k}" class="${k===st.kind?'on':''}">${objSVG(k,OBJ_COLOR[k]).replace('<svg','<svg style="width:22px;height:22px"')}${OBJ_NAME[k][1]}</button>`).join('')}</div>
+    <div class="step-row"><div class="st-lb">Total de objetos:</div><div class="stepper"><button class="sbtn v" data-n="-">−</button><span class="sval" id="ls-n">20</span><button class="sbtn v" data-n="+">+</button></div></div>
+    <div class="tapzone" id="ls-set"></div><div id="ls-out"></div>`);
+  const draw=()=>{
+    const k=st.sel.filter(Boolean).length;
+    $('#ls-n',root).textContent=st.N;
+    $('#ls-set',root).innerHTML=setHTML(st.kind,st.N,st.sel,{tap:true,size:st.N>12?46:52});
+    $('#ls-out',root).innerHTML=`<div class="anat">${fracHTML(k,st.N)}
+      <div class="anat-l"><div class="an">← ${OBJ_NAME[st.kind][1]} seleccionadas (${k})</div><div class="ad">← total de ${OBJ_NAME[st.kind][1]} (${st.N})</div></div></div>
+      ${k>0&&k<st.N?`<div class="readline">«${leer(k,st.N)}» ${speakBtn(k,st.N)}</div>`:''}`;
+    wireSpeak(root);
+  };
+  $$('#ls-k button',root).forEach(b=>b.addEventListener('click',()=>{ st.kind=b.dataset.k; $$('#ls-k button',root).forEach(x=>x.classList.toggle('on',x===b)); sndTap(); draw(); }));
+  $$('[data-n]',root).forEach(b=>b.addEventListener('click',()=>{
+    st.N = b.dataset.n==='+'?Math.min(20,st.N+1):Math.max(2,st.N-1);
+    st.sel = Array.from({length:st.N},(_,i)=>!!st.sel[i]); sndTap(); draw(); }));
+  onTap($('#ls-set',root),i=>{ st.sel[i]=!st.sel[i]; sndTap(); draw(); });
+  draw();
+}
+function labSameFraction(root){
+  root.insertAdjacentHTML('beforeend',`<div class="cmp">${['circle','squares','bar','dots'].map(f=>`<div>${figHTML(f,4,f==='squares'||f==='dots'?[1,0,1,1]:[1,1,1,0],{size:f==='circle'?96:f==='squares'?40:f==='dots'?34:undefined})}<span>${FORMS[f].name}</span></div>`).join('')}</div>
+   <div class="figs">${fracHTML(3,4)}<div class="readline" style="margin:0">«tres cuartos» ${speakBtn(3,4)}</div></div>`);
+  wireSpeak(root);
+}
+
+/* =========================================================
+   MASCOTA «FRACTI»
+   ========================================================= */
+function mascotSVG(mood='happy'){
+  const mouth = {
+    happy:`<path d="M24 50 Q32 58 40 50" stroke="#17153b" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    wow:`<ellipse cx="32" cy="52" rx="5" ry="6" fill="#17153b"/><ellipse cx="32" cy="50" rx="3" ry="2.5" fill="#ff8a9a"/>`,
+    think:`<path d="M26 53 Q32 49 38 53" stroke="#17153b" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    party:`<path d="M22 49 Q32 62 42 49 Z" fill="#17153b"/><path d="M26 52 Q32 57 38 52" fill="#ff8a9a"/>`
+  }[mood]||'';
+  const brows = mood==='think' ? `<path d="M20 26 L28 29" stroke="#17153b" stroke-width="3" stroke-linecap="round"/><path d="M44 26 L36 29" stroke="#17153b" stroke-width="3" stroke-linecap="round"/>` : '';
+  const extra = mood==='party' ? `<g fill="#ffd166"><circle cx="8" cy="10" r="3"/><circle cx="58" cy="14" r="2.5"/><circle cx="52" cy="4" r="2"/></g><g fill="#ec4899"><circle cx="4" cy="22" r="2"/><circle cx="62" cy="28" r="2.5"/></g>` :
+                mood==='wow' ? `<path d="M50 8 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#ffd166"/>` : '';
+  const pupilY = mood==='think' ? 36 : 35;
+  return `<svg viewBox="0 0 64 72" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    ${extra}
+    <rect x="2" y="60" width="60" height="6" rx="3" fill="rgba(23,21,59,.12)"/>
+    <path d="M10 44 Q2 40 4 32" stroke="#6c4df6" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M54 44 Q62 40 60 32" stroke="#ec4899" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <rect x="10" y="8" width="44" height="56" rx="14" fill="#ec4899"/>
+    <path d="M10 22 Q10 8 24 8 H40 Q54 8 54 22 V40 H10 Z" fill="#6c4df6"/>
+    <rect x="12" y="38" width="40" height="4" rx="2" fill="#fff"/>
+    <circle cx="24" cy="30" r="6.5" fill="#fff"/><circle cx="40" cy="30" r="6.5" fill="#fff"/>
+    <circle cx="25.5" cy="${pupilY-4}" r="3" fill="#17153b"/><circle cx="41.5" cy="${pupilY-4}" r="3" fill="#17153b"/>
+    <circle cx="26.5" cy="${pupilY-5.5}" r="1" fill="#fff"/><circle cx="42.5" cy="${pupilY-5.5}" r="1" fill="#fff"/>
+    ${brows}${mouth}
+    <circle cx="18" cy="48" r="3" fill="#ff8a9a" opacity=".7"/><circle cx="46" cy="48" r="3" fill="#ff8a9a" opacity=".7"/>
+  </svg>`;
+}
+function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+/* =========================================================
+   PERFIL, XP, NIVELES Y MEDALLAS (guardado en el dispositivo)
+   ========================================================= */
+const PKEY='primeras-fracciones:perfiles';
+const LEVEL_XP=150;
+const TITLES=['Aprendiz','Explorador','Constructor','Experto','Maestro','Leyenda'];
+const P = { xp:0, stars:{}, badges:[], best:{light:0, mem:0, cake:0}, ok:0, bad:0, lessons:0 };
+function allProfiles(){ try{ return JSON.parse(localStorage.getItem(PKEY)||'{}'); }catch(e){ return {}; } }
+function loadProfile(){
+  const all=allProfiles(), k=S.name.trim().toLowerCase();
+  const saved=all[k];
+  Object.assign(P,{xp:0,stars:{},badges:[],best:{light:0,mem:0,cake:0},ok:0,bad:0,lessons:0,learned:{},maxStreak:0});
+  if(saved){ Object.assign(P, saved); P.best=Object.assign({light:0,mem:0,cake:0},saved.best||{}); if(!S.grade&&saved.grade) S.grade=saved.grade; }
+  return !!saved;
+}
+function saveProfile(){
+  try{
+    const all=allProfiles();
+    all[S.name.trim().toLowerCase()] = Object.assign({}, P, {name:S.name, grade:S.grade, seen:Date.now()});
+    localStorage.setItem(PKEY, JSON.stringify(all));
+  }catch(e){}
+}
+const levelOf = xp => Math.floor(xp/LEVEL_XP)+1;
+const titleOf = lv => TITLES[Math.min(TITLES.length-1, Math.floor((lv-1)/2))];
+function addXP(n, anchorEl){
+  const before=levelOf(P.xp);
+  P.xp+=n; saveProfile();
+  if(anchorEl){
+    const r=anchorEl.getBoundingClientRect();
+    const d=document.createElement('div'); d.className='xp-pop'; d.textContent='+'+n+' XP';
+    d.style.left=(r.left+r.width/2)+'px'; d.style.top=(r.top-6)+'px';
+    document.body.appendChild(d); setTimeout(()=>d.remove(),1200);
+  }
+  if(levelOf(P.xp)>before){ setTimeout(()=>{ sndWin(); confetti(50); toast(`⬆ ¡Subiste al nivel ${levelOf(P.xp)}: ${titleOf(levelOf(P.xp))}!`, true); },350); }
+}
+function renderHero(){
+  const lv=levelOf(P.xp), inLv=P.xp-(lv-1)*LEVEL_XP;
+  $('#lvl-n').textContent=lv; $('#lvl-title').textContent=titleOf(lv);
+  $('#xp-txt').textContent=P.xp+' XP';
+  $('#xp-next').textContent=(LEVEL_XP-inLv)+' XP para el nivel '+(lv+1);
+  requestAnimationFrame(()=>{ $('#xpfill').style.width=Math.round(inLv*100/LEVEL_XP)+'%'; });
+  $('#home-mascot').innerHTML=mascotSVG(lv>=5?'party':'happy');
+}
+const starsHTML = (n,big)=>`<span class="${big?'stars-big':'stars'}">${[1,2,3].map(i=>`<span class="${i<=n?'':'off'}">★</span>`).join('')}</span>`;
+const totalLessons = ()=>SECTIONS.reduce((a,s)=>a+s.modes.length,0);
+const lessonsDone = ()=>Object.keys(P.stars).length;
+
+
+/* =========================================================
+   ACTIVIDAD
+   ========================================================= */
+function startPractice(){
+  S.lesson = {ok:0, bad:0, t0:Date.now()};
+  S.streak = 0;
+  $('#act-title').textContent = S.mode.title;
+  renderPath();
+  newEx();
+  show('scr-activity');
+}
+function renderPath(){
+  let h='';
+  for(let i=1;i<=GOAL;i++){
+    const done = i<=S.lesson.ok;
+    if(i>1) h+=`<div class="pline${i-1<=S.lesson.ok?' done':''}"></div>`;
+    const mile = i%4===0;
+    h+=`<div class="pnode${mile?' mile':''}${done?' done':''}">${mile?(done?'⭐':'☆'):''}</div>`;
+  }
+  $('#path').innerHTML=h;
+  $('#goal-right').textContent = `${S.lesson.ok} / ${GOAL}`;
+}
+function paintEx(){
+  const a=$('#ex-area');
+  a.innerHTML = S.ex.render();
+  if(S.ex.mount) S.ex.mount(a);
+}
+function newEx(){ S.ex = S.mode.build(); paintEx(); }
+
+function doCheck(){
+  if(!S.ex) return;
+  const root=$('#ex-area');
+  const r=S.ex.check(root);
+
+  if(r.missing){
+    openModal({kind:'info',icon:mascotSVG('wow'),title:r.title||'Faltan datos',html:`<p class="m-tx">${r.msg}</p>`,btn:'Entendido',btnCls:'btn-primary'});
+    return;
+  }
+  if(r.ok && r.partial){
+    sndOk();
+    openModal({kind:'ok',icon:mascotSVG('happy'),title:r.title,html:`<p class="m-tx">${r.msg}</p>`,btn:'Continuar →',btnCls:'btn-ok',action:()=>paintEx()});
+    return;
+  }
+  if(r.ok){
+    sndOk();
+    S.correct++; S.lesson.ok++; S.streak++; P.ok++;
+    P.maxStreak=Math.max(P.maxStreak||0,S.streak);
+    addXP(S.streak>=3?15:10, $('#chip-ok')); buzz(20);
+    updateChips(); bump($('#chip-ok')); renderPath();
+    const done=S.lesson.ok;
+    let extra='';
+    if(S.streak>=3 && done<GOAL) extra=`<div class="m-hint" style="background:var(--ok-s);border-color:#bbf7d0;color:var(--ok-d)">🔥 ${pick(MOTIV)} Llevas <b>${S.streak}</b> seguidas.</div>`;
+    let action;
+    if(done>=GOAL) action=()=>winLesson();
+    else if(done%4===0) action=()=>{ celebrate(done); newEx(); };
+    else action=()=>newEx();
+    openModal({kind:'ok',icon:mascotSVG(done%4===0?'party':'happy'),title:r.title||'¡Correcto!',
+      html:`<p class="m-tx">${r.msg}</p>${extra}`,
+      btn: done>=GOAL ? 'Ver resultados 🎉' : 'Siguiente ejercicio →', btnCls:'btn-ok', action});
+    return;
+  }
+  // incorrecto
+  sndBad(); buzz([40,30,40]);
+  S.wrong++; S.lesson.bad++; S.streak=0; P.bad++;
+  updateChips(); bump($('#chip-bad'));
+  if(r.cells) markWrong(root, r.cells);
+  openModal({kind:'bad',icon:mascotSVG('think'),title:'Inténtalo nuevamente',
+    html:`<p class="m-tx">${r.where}</p>
+      <div class="m-list"><div><span>🔎</span><span>${r.review}</span></div></div>
+      <div class="m-hint">💡 <b>Pista:</b> ${r.hint}</div>
+      <p class="m-tx" style="font-size:15px;color:var(--muted)">Vuelve al mismo ejercicio y corrígelo. Equivocarse también es aprender.</p>`,
+    btn:'Volver a intentarlo', btnCls:'btn-warn'});
+}
+function celebrate(n){
+  sndWin(); confetti(60); toast(MILE[n]||'¡Sigue así!', true);
+}
+function winLesson(){
+  sndWin(); confetti(140);
+  const t = fmtTime(Date.now()-S.lesson.t0);
+  const total = S.lesson.ok + S.lesson.bad;
+  const pct = total ? Math.round(S.lesson.ok*100/total) : 100;
+  const stars = S.lesson.bad<=2 ? 3 : S.lesson.bad<=5 ? 2 : 1;
+  const key = S.sec+'-'+S.modeIdx;
+  P.stars[key] = Math.max(P.stars[key]||0, stars); P.lessons = lessonsDone();
+  const bonus = 40 + stars*20; addXP(bonus); checkBadges();
+  $('#win').innerHTML = `
+    <span class="trophy">🏆</span>
+    <h2>🎉 ¡Lección completada!</h2>
+    ${starsHTML(stars,true)}
+    <div style="font-weight:900;color:var(--melon-d);font-size:15px">+${bonus} XP${stars<3?' · Con 2 errores o menos ganas 3 estrellas':''}</div>
+    <div class="who">${S.name} <span>· ${S.grade}</span></div>
+    <div style="font-weight:800;color:var(--muted);font-size:14.5px;margin-top:3px">${S.mode.title}</div>
+    <div class="stats">
+      <div class="stat v"><div class="sv">${t}</div><div class="sl">Tiempo</div></div>
+      <div class="stat g"><div class="sv">✔ ${S.lesson.ok}</div><div class="sl">Aciertos</div></div>
+      <div class="stat r"><div class="sv">✖ ${S.lesson.bad}</div><div class="sl">Errores</div></div>
+      <div class="stat o"><div class="sv">${pct}%</div><div class="sl">Porcentaje</div></div>
+    </div>
+    <div class="win-msg">${pick(FINAL)}</div>
+    <button class="btn btn-primary btn-lg" id="w-next">Siguiente lección →</button>
+    <button class="btn btn-ghost btn-lg" id="w-home" style="margin-top:10px">🏠 Menú principal</button>`;
+  $('#win-wrap').classList.remove('hidden');
+  $('#w-next').addEventListener('click',()=>{ $('#win-wrap').classList.add('hidden'); nextLesson(); });
+  $('#w-home').addEventListener('click',()=>{ $('#win-wrap').classList.add('hidden'); renderHero(); show('scr-home'); });
+}
+function nextLesson(){
+  const sec = SECTIONS[S.sec];
+  if(S.modeIdx < sec.modes.length-1){ openMode(S.sec, S.modeIdx+1); }
+  else if(S.sec < SECTIONS.length-1){ toast('¡Sección terminada! Vamos con la siguiente.', true); openMode(S.sec+1, 0); }
+  else { toast('¡Completaste todas las lecciones! 🎓', true); show('scr-home'); }
+}
+
+
+/* =========================================================
+   CONTENIDO: SECCIONES, EXPLICACIONES Y LECCIONES
+   ========================================================= */
+const T = (title, body, note, noteCls, mount) => ({title, body, note, noteCls, mount});
+
+const SECTIONS = [
+  {
+    id:'s1', icon:'🍕', color:'#6c4df6', soft:'#ece8ff',
+    title:'¿Qué es una fracción?',
+    desc:'El todo, las partes iguales, el numerador y el denominador.',
+    learn:[
+      T('El todo',
+        `<p class="tut-tx">Imagina un pastel entero. Ese pastel completo es <b>el todo</b>. Toca <b>✂ Partir</b> y mira cómo se divide.</p>`,
+        null,null, labWhole),
+      T('Las partes deben ser iguales',
+        `<div class="cmp">
+           <div>${pieSVG(4,[],100)}<span style="color:var(--ok-d)">✔ Partes iguales</span></div>
+           <div>${unequalHTML('circle',4)}<span style="color:var(--err)">✖ Partes distintas</span></div>
+         </div>
+         <p class="tut-tx">Una <b>fracción</b> representa una o varias partes de un todo dividido en <b>partes iguales</b>. Si las partes no son del mismo tamaño, no es una fracción.</p>`),
+      T('Numerador y denominador',
+        `<p class="tut-tx">Cambia la forma, el número de partes y <b>toca para pintar</b>. Mira cómo cambia la fracción.</p>`,
+        'El denominador (abajo) cuenta las partes iguales. El numerador (arriba) cuenta las pintadas.',null, labAnatomy),
+      T('¿Cómo se leen?',
+        `<p class="tut-tx">Primero se dice el <b>numerador</b> y después el nombre que da el <b>denominador</b>:</p>
+         <div class="m-list" style="display:grid;grid-template-columns:1fr 1fr;gap:2px 14px">
+           <div><span>2</span><span>medios</span></div><div><span>3</span><span>tercios</span></div>
+           <div><span>4</span><span>cuartos</span></div><div><span>5</span><span>quintos</span></div>
+           <div><span>6</span><span>sextos</span></div><div><span>7</span><span>séptimos</span></div>
+           <div><span>8</span><span>octavos</span></div><div><span>9</span><span>novenos</span></div>
+           <div><span>10</span><span>décimos</span></div><div><span>11+</span><span>…avos</span></div>
+         </div>
+         <div class="readline">${fracHTML(2,5,'small')} «dos quintos» ${speakBtn(2,5)}</div>`,
+        'Con numerador 1 se dice «un»: 1/4 es «un cuarto».',null, r=>wireSpeak(r))
+    ],
+    modes:[
+      { icon:'⚖️', title:'¿Partes iguales?', desc:'Reconoce cuándo una figura sí representa fracciones.',
+        build: buildEqualParts,
+        tut:[ T('Cómo se hace',
+          `<div class="cmp"><div>${barFig(4,[],false,false)}<span style="color:var(--ok-d)">✔</span></div><div>${unequalHTML('bar',4)}<span style="color:var(--err)">✖</span></div></div>
+           <p class="tut-tx">Te mostraremos tres figuras. Compara el tamaño de sus partes y toca la que te pidan. Después pulsa <b>Comprobar respuesta</b>.</p>`) ]},
+      { icon:'🔍', title:'Numerador y denominador', desc:'Mira el dibujo, escribe la fracción y léela.',
+        build: buildParts,
+        tut:[ T('Cómo se hace',
+          `<div class="demo"><div class="demo-row">${pieSVG(5,arrOf(5,2),110)}${fracHTML(2,5)}</div></div>
+           <div class="m-list"><div><span>1️⃣</span><span>Cuenta <b>todas</b> las partes → denominador (5).</span></div><div><span>2️⃣</span><span>Cuenta las <b>pintadas</b> → numerador (2).</span></div></div>`,
+          'Toca cada casilla y escribe el número. Si te equivocas, solo escribe encima.') ]}
+    ]
+  },
+  {
+    id:'s2', icon:'🟰', color:'#0ea5a4', soft:'#d6f5f2',
+    title:'Homogéneas y heterogéneas',
+    desc:'Compara denominadores: ¿partes del mismo tamaño o distinto?',
+    learn:[
+      T('Fracciones homogéneas',
+        `<div class="stack"><div class="demo-row">${barFig(5,arrOf(5,2))}${fracHTML(2,5,'small')}</div>
+         <div class="demo-row">${barFig(5,arrOf(5,4))}${fracHTML(4,5,'small')}</div></div>
+         <p class="tut-tx">Tienen el <b>mismo denominador</b>. Sus partes son del mismo tamaño.</p>`,
+        '«Homo» significa igual: mismo denominador.'),
+      T('Fracciones heterogéneas',
+        `<div class="stack"><div class="demo-row">${barFig(3,arrOf(3,1))}${fracHTML(1,3,'small')}</div>
+         <div class="demo-row">${barFig(5,arrOf(5,2))}${fracHTML(2,5,'small')}</div></div>
+         <p class="tut-tx">Tienen <b>distinto denominador</b>. Sus partes son de diferente tamaño.</p>`,
+        '«Hetero» significa diferente: distinto denominador.','warn'),
+      T('Pruébalo tú',
+        `<p class="tut-tx">Cambia los denominadores con <b>+</b> y <b>−</b>. Cuando sean iguales, ¡serán homogéneas!</p>`,
+        null,null, labHomog)
+    ],
+    modes:[
+      { icon:'🏷️', title:'¿Homogéneas o heterogéneas?', desc:'Clasifica cada pareja de fracciones.',
+        build: buildClassify,
+        tut:[ T('Cómo se hace',
+          `<div class="op-row">${fracHTML(3,7,'small')}<span class="op-sign">y</span>${fracHTML(5,7,'small')}<span class="op-sign">→</span><span class="verdict h">🟰 Homogéneas</span></div>
+           <div class="op-row">${fracHTML(1,4,'small')}<span class="op-sign">y</span>${fracHTML(1,6,'small')}<span class="op-sign">→</span><span class="verdict x">🔀 Heterogéneas</span></div>
+           <p class="tut-tx">Mira solo los números de <b>abajo</b>. Toca una opción y comprueba.</p>`) ]},
+      { icon:'🎯', title:'Encuentra las homogéneas', desc:'Toca todas las que tienen el mismo denominador.',
+        build: buildFindHomog,
+        tut:[ T('Cómo se hace',
+          `<div class="guide"><span>Fracción guía:</span>${fracHTML(2,6,'small')}</div>
+           <p class="tut-tx" style="margin-top:12px">Toca <b>todas</b> las tarjetas con denominador <b>6</b>. Si te equivocas, tócala otra vez para quitarla.</p>`) ]},
+      { icon:'✍️', title:'Crea una homogénea', desc:'Escribe otra fracción con el mismo denominador.',
+        build: buildMakeHomog,
+        tut:[ T('Cómo se hace',
+          `<div class="op-row">${fracHTML(2,7,'small')}<span class="op-sign">y</span>${fracHTML(5,7,'small pinkf')}</div>
+           <p class="tut-tx">Copia el mismo <b>denominador</b> y escribe un numerador diferente, más pequeño que el denominador.</p>`) ]}
+    ]
+  },
+  {
+    id:'s3', icon:'🍎', color:'#ef4444', soft:'#fee2e2',
+    title:'Fracciones de un conjunto',
+    desc:'Cuando el todo es un grupo de objetos.',
+    learn:[
+      T('Un grupo también es un todo',
+        `<div class="figs">${setHTML('manzana',20,arrOf(20,2),{size:44})}</div>
+         <p class="tut-tx">Aquí hay <b>20 manzanas</b>: ese es el todo. Hay <b>2</b> coloreadas, así que son <b>2/20</b> de las manzanas.</p>`,
+        'Denominador = total de objetos. Numerador = los que cumplen lo que buscamos.'),
+      T('Pruébalo tú',
+        `<p class="tut-tx">Elige el objeto, cambia cuántos hay y <b>toca para seleccionar</b>.</p>`,
+        null,null, labSet),
+      T('Grupos de dos colores',
+        `<div class="figs">${setHTML('bola',8,Array(8).fill(false),{colors:['#3b82f6','#ef4444','#3b82f6','#3b82f6','#ef4444','#3b82f6','#ef4444','#3b82f6'],size:46})}</div>
+         <p class="tut-tx">Hay 5 azules y 3 rojas: <b>8</b> en total. Las azules son <b>5/8</b> y las rojas son <b>3/8</b>.</p>`,
+        'El denominador siempre es el total: las azules más las rojas.','warn')
+    ],
+    modes:[
+      { icon:'👆', title:'Selecciona la fracción', desc:'Toca los objetos que indica la fracción.',
+        build: buildSetSelect,
+        tut:[ T('Cómo se hace',
+          `<div class="figs">${fracHTML(3,10,'small')}${setHTML('estrella',10,arrOf(10,3),{size:40})}</div>
+           <p class="tut-tx">3/10 significa: de <b>10</b> estrellas, selecciona <b>3</b>. Tócalas una por una; si te equivocas, tócala otra vez.</p>`) ]},
+      { icon:'🔢', title:'Escribe la fracción', desc:'Cuenta los objetos coloreados y el total.',
+        build: buildSetWrite,
+        tut:[ T('Cómo se hace',
+          `<div class="figs">${setHTML('flor',6,[1,0,1,0,0,0],{size:42})}${fracHTML(2,6,'small')}</div>
+           <p class="tut-tx">Cuenta <b>todas</b> las flores (6) y escríbelo abajo. Cuenta las <b>coloreadas</b> (2) y escríbelo arriba.</p>`) ]},
+      { icon:'🎨', title:'Dos colores', desc:'¿Qué parte del grupo es de cada color?',
+        build: buildSetTwo,
+        tut:[ T('Cómo se hace',
+          `<div class="figs">${setHTML('estrella',5,Array(5).fill(false),{colors:['#fbbf24','#22c55e','#fbbf24','#22c55e','#22c55e'],size:42})}</div>
+           <p class="tut-tx">¿Qué fracción son verdes? Hay <b>3</b> verdes de <b>5</b> estrellas: <b>3/5</b>.</p>`) ]}
+    ]
+  },
+  {
+    id:'s4', icon:'🧩', color:'#f59e0b', soft:'#fef3c7',
+    title:'Construye la fracción',
+    desc:'Del número al dibujo y del dibujo al número.',
+    learn:[
+      T('Una fracción, muchas formas',
+        `<p class="tut-tx">La misma fracción se puede dibujar de varias maneras. Todas estas son <b>3/4</b>:</p>`,
+        null,null, labSameFraction),
+      T('Del número al dibujo',
+        `<div class="m-list">
+           <div><span>1️⃣</span><span>Elige una forma: círculo, cuadritos, barra o bolitas.</span></div>
+           <div><span>2️⃣</span><span>Divídela en las partes que dice el <b>denominador</b>.</span></div>
+           <div><span>3️⃣</span><span>Pinta las partes que dice el <b>numerador</b>.</span></div>
+         </div>
+         <div class="demo-row">${fracHTML(2,3,'small')}<span class="op-sign">→</span>${pieSVG(3,arrOf(3,2),90)}</div>`),
+      T('Del dibujo al número',
+        `<div class="demo-row">${squaresHTML(6,[1,0,1,1,0,0],false,40)}<span class="op-sign">→</span>${fracHTML(3,6,'small')}</div>
+         <div class="m-list"><div><span>1️⃣</span><span>Cuenta <b>todos</b> los cuadritos → abajo.</span></div><div><span>2️⃣</span><span>Cuenta los <b>pintados</b> → arriba.</span></div></div>`,
+        'No importa dónde estén los pintados: solo cuántos hay.')
+    ],
+    modes:[
+      { icon:'🖌️', title:'Del número al dibujo', desc:'Elige círculo, cuadritos, barra o bolitas y dibuja.',
+        build: buildConstruct,
+        tut:[ T('Cómo se hace',
+          `<div class="demo-row">${fracHTML(3,5,'small')}<span class="op-sign">→</span>${dotsHTML(5,arrOf(5,3),false,34)}</div>
+           <div class="m-list"><div><span>1️⃣</span><span>Toca una forma.</span></div><div><span>2️⃣</span><span>Usa <b>+</b> y <b>−</b> hasta tener el denominador.</span></div><div><span>3️⃣</span><span>Toca las partes para pintar el numerador.</span></div></div>`) ]},
+      { icon:'🔎', title:'Del dibujo al número', desc:'Mira la figura y escribe su fracción.',
+        build: buildDrawToNum,
+        tut:[ T('Cómo se hace',
+          `<div class="demo-row">${dotsHTML(7,[1,0,0,1,0,1,0],false,32)}<span class="op-sign">→</span>${fracHTML(3,7,'small')}</div>
+           <p class="tut-tx">Cuenta todas las bolitas (7) y las pintadas (3). Escribe la fracción en las casillas.</p>`) ]}
+    ]
+  }
+];
+
+/* =========================================================
+   MENSAJES
+   ========================================================= */
+const MOTIV = ['¡Excelente!','¡Sigue así!','Cada vez eres mejor.','¡Buen trabajo!','¡No te rindas!','Ya casi completas esta lección.'];
+const MILE = {
+  4:'⭐ ¡Primer logro! Ya llevas 4 de 12 correctas.',
+  8:'🌟 ¡Increíble! Solo te faltan 4 para terminar.'
+};
+const FINAL = [
+  'Excelente trabajo. Cada día mejoras más en matemáticas.',
+  'Lo lograste con esfuerzo. Los errores también te enseñaron.',
+  'Muy bien. Ya entiendes mejor las fracciones que al empezar.',
+  '¡Gran trabajo! Practicar es la mejor forma de aprender.'
+];
+
+/* =========================================================
+   MENÚS
+   ========================================================= */
+function renderSections(){
+  $('#menu-sections').innerHTML = SECTIONS.map((s,i)=>{
+    const done=s.modes.filter((_,mi)=>P.stars[i+'-'+mi]).length;
+    return `<button class="sec-card" style="--c:${s.color};--cs:${s.soft}" data-sec="${i}">
+      <div class="sec-ico">${s.icon}</div>
+      <div class="sec-tx"><span class="eyebrow">Sección ${i+1}</span><h3>${s.title}</h3><p>${s.desc}</p>
+        <span class="badge-n">${done}/${s.modes.length} lecciones${P.learned&&P.learned[i]?' · 📘 vista':''}</span></div>
+      <div class="sec-go">›</div>
+    </button>`;}).join('');
+  $$('#menu-sections .sec-card').forEach(b=>b.addEventListener('click',()=>openSection(+b.dataset.sec)));
+}
+function openSection(i){
+  S.sec = i;
+  const s = SECTIONS[i];
+  $('#modes-eyebrow').textContent = 'Sección ' + (i+1);
+  $('#modes-title').textContent = s.title;
+  $('#modes-desc').textContent = s.desc;
+  const seen = P.learned && P.learned[i];
+  $('#menu-modes').innerHTML = `
+    <button class="learn-card" style="--c:${s.color}" id="open-learn">
+      <div class="gi">📘</div>
+      <div class="sec-tx"><h3>${seen?'Repasar la explicación':'Empieza aquí: aprende'}</h3><p>${s.learn.length} pasos con dibujos que puedes tocar.</p>
+      <span class="best">${seen?'✔ Ya la viste':'Recomendado antes de practicar'}</span></div>
+    </button>
+    <div class="eyebrow" style="margin:8px 4px 2px">Practica</div>` +
+    s.modes.map((m,j)=>`
+    <button class="sec-card" style="--c:${s.color};--cs:${s.soft}" data-mode="${j}">
+      <div class="sec-ico">${m.icon}</div>
+      <div class="sec-tx"><h3>${m.title}</h3><p>${m.desc}</p><span class="badge-n">Meta: ${GOAL} correctas</span> ${starsHTML(P.stars[i+'-'+j]||0)}</div>
+      <div class="sec-go">›</div>
+    </button>`).join('');
+  $('#open-learn').addEventListener('click',()=>openLearn(i));
+  $$('#menu-modes .sec-card').forEach(b=>b.addEventListener('click',()=>openMode(i,+b.dataset.mode)));
+  show('scr-modes');
+}
+function openLearn(i){
+  S.sec=i; S.tut=SECTIONS[i].learn; S.tutIdx=0; S.tutFrom='learn';
+  renderTut(); show('scr-tutorial');
+}
+function openMode(si,mi){
+  S.sec=si; S.mode=SECTIONS[si].modes[mi]; S.modeIdx=mi;
+  S.tut=S.mode.tut; S.tutIdx=0; S.tutFrom='modes';
+  renderTut(); show('scr-tutorial');
+}
+
+/* =========================================================
+   EXPLICACIÓN / TUTORIAL (con diapositivas interactivas)
+   ========================================================= */
+function renderTut(){
+  const tut = S.tut, s = tut[S.tutIdx];
+  $('#tut-tag').textContent = (S.tutFrom==='learn' ? `APRENDE · ${SECTIONS[S.sec].title}` : 'CÓMO SE HACE') + ` · ${S.tutIdx+1}/${tut.length}`;
+  $('#tut-title').textContent = s.title;
+  const body=$('#tut-body');
+  body.innerHTML = s.body;
+  if(s.mount) s.mount(body);
+  if(s.note) body.insertAdjacentHTML('beforeend',`<div class="tut-note ${s.noteCls||''}">${s.noteCls==='warn'?'⚠️':'✅'} ${s.note}</div>`);
+  wireSpeak(body);
+  $('#tut-dots').innerHTML = tut.map((_,i)=>`<div class="dot${i===S.tutIdx?' on':''}"></div>`).join('');
+  $('#tut-prev').style.visibility = S.tutIdx===0 ? 'hidden':'visible';
+  const last = S.tutIdx===tut.length-1;
+  $('#tut-next').textContent = !last ? 'Siguiente →' : S.tutFrom==='learn' ? '¡Entendido! Ir a practicar ✔' : S.tutFrom==='activity' ? 'Volver al ejercicio ✔' : '¡A practicar! 🚀';
+}
+function tutNext(){
+  if(S.tutIdx < S.tut.length-1){ S.tutIdx++; renderTut(); sndTap(); return; }
+  if(S.tutFrom==='activity'){ show('scr-activity'); return; }
+  if(S.tutFrom==='learn'){
+    P.learned = P.learned || {};
+    const first=!P.learned[S.sec]; P.learned[S.sec]=true;
+    if(first){ addXP(20); toast('📘 ¡Explicación completada! +20 XP', true); }
+    saveProfile(); checkBadges(); openSection(S.sec); return;
+  }
+  startPractice();
+}
+
+/* =========================================================
+   INICIO, PROGRESO, MEDALLAS Y GLOSARIO
+   ========================================================= */
+const BADGES=[
+  {id:'learn', ico:'📘', name:'Buen lector', test:()=>P.learned&&Object.keys(P.learned).length>=1},
+  {id:'first', ico:'🌱', name:'Primera lección', test:()=>lessonsDone()>=1},
+  {id:'three', ico:'⭐', name:'Lección perfecta', test:()=>Object.values(P.stars).some(v=>v===3)},
+  {id:'streak', ico:'🔥', name:'Racha de 10', test:()=>P.maxStreak>=10},
+  {id:'sec0', ico:'🍕', name:'¿Qué es?', test:()=>secDone(0)},
+  {id:'sec1', ico:'🟰', name:'Homogéneas', test:()=>secDone(1)},
+  {id:'sec2', ico:'🍎', name:'Conjuntos', test:()=>secDone(2)},
+  {id:'sec3', ico:'🧩', name:'Constructor', test:()=>secDone(3)},
+  {id:'light', ico:'⚡', name:'Relámpago 100+', test:()=>P.best.light>=100},
+  {id:'mem', ico:'🧠', name:'Memoria ágil', test:()=>P.best.mem>0&&P.best.mem<=9},
+  {id:'cake', ico:'🎂', name:'Chef perfecto', test:()=>P.best.cake>=5},
+  {id:'master', ico:'🏆', name:'Maestro total', test:()=>lessonsDone()>=totalLessons()}
+];
+const secDone = si => SECTIONS[si].modes.every((_,mi)=>P.stars[si+'-'+mi]);
+function checkBadges(){
+  const news=BADGES.filter(b=>!P.badges.includes(b.id)&&b.test());
+  if(news.length){ news.forEach(b=>P.badges.push(b.id)); saveProfile();
+    news.forEach((b,i)=>setTimeout(()=>{ toast(`${b.ico} ¡Nueva medalla: ${b.name}!`, true); sndWin(); buzz([30,40,30]); }, 900+i*1500)); }
+}
+function setTab(t){
+  ['learn','play','prog'].forEach(x=>$('#tab-'+x).classList.toggle('hidden',x!==t));
+  $$('#home-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  $$('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.go===t));
+  if(t==='prog') renderProgress();
+  if(t==='play') renderGames();
+  if(t==='learn') renderSections();
+}
+function renderHome(){ renderHero(); renderSections(); renderGames(); renderGlossary(); }
+
+const GAMES=[
+  {id:'light', ico:'⚡', cls:'g-light', title:'Reto relámpago', desc:'60 segundos de preguntas rápidas. ¡Haz combos!', best:()=>P.best.light?`Récord: ${P.best.light} pts`:'Sin récord aún'},
+  {id:'mem', ico:'🃏', cls:'g-mem', title:'Memoria de fracciones', desc:'Encuentra cada fracción con su dibujo.', best:()=>P.best.mem?`Mejor: ${P.best.mem} jugadas`:'Sin récord aún'},
+  {id:'cake', ico:'🎂', cls:'g-cake', title:'Pastelería 3D', desc:'Gira el pastel y sirve exactamente la fracción del pedido.', best:()=>P.best.cake?`Récord: ${P.best.cake}/5 pedidos`:'Sin récord aún', tag:'3D'}
+];
+function renderGames(){
+  $('#menu-games').innerHTML=GAMES.map(g=>`<button class="game-card ${g.cls}" data-game="${g.id}">
+    ${g.tag?`<span class="tag3d">${g.tag}</span>`:''}<div class="gi">${g.ico}</div>
+    <div class="sec-tx"><h3>${g.title}</h3><p>${g.desc}</p><span class="best">${g.best()}</span></div></button>`).join('');
+  $$('#menu-games .game-card').forEach(b=>b.addEventListener('click',()=>openGame(b.dataset.game)));
+}
+function renderProgress(){
+  const tot=totalLessons(), done=lessonsDone(), st=Object.values(P.stars).reduce((a,b)=>a+b,0);
+  $('#prog-sub').textContent=`${S.name} · ${S.grade}`;
+  let html=`<div class="stat-row">
+    <div class="stat v"><div class="sv">${P.xp}</div><div class="sl">XP total</div></div>
+    <div class="stat g"><div class="sv">${done}/${tot}</div><div class="sl">Lecciones</div></div>
+    <div class="stat o"><div class="sv">${st}/${tot*3}</div><div class="sl">Estrellas</div></div>
+  </div>`;
+  SECTIONS.forEach((s,si)=>{
+    html+=`<div class="prog-sec"><h4><span>${s.icon}</span>${s.title}</h4>
+      <div class="prog-row"><span>📘 Explicación</span><span style="color:${P.learned&&P.learned[si]?'var(--ok-d)':'var(--muted)'}">${P.learned&&P.learned[si]?'✔ Vista':'Pendiente'}</span></div>`+
+      s.modes.map((m,mi)=>`<div class="prog-row"><span>${m.title}</span>${starsHTML(P.stars[si+'-'+mi]||0)}</div>`).join('')+`</div>`;
+  });
+  html+=`<div class="section-title" style="margin-top:18px"><h2>Medallas</h2><p>${P.badges.length} de ${BADGES.length} conseguidas</p></div>
+  <div class="badges">${BADGES.map(b=>`<div class="badge ${P.badges.includes(b.id)?'':'lock'}"><div class="bi">${b.ico}</div>${b.name}</div>`).join('')}</div>`;
+  $('#prog-body').innerHTML=html;
+}
+const GLOS=[
+  ['Fracción','partes de un todo',`Indica cuántas partes iguales se toman de un todo.`+pieSVG(4,arrOf(4,1),64)],
+  ['Numerador','el número de arriba',`Indica <b>cuántas partes se toman</b>.`+fracHTML(3,4,'small')],
+  ['Denominador','el número de abajo',`Indica en <b>cuántas partes iguales</b> se divide el todo.`+barFig(4,arrOf(4,3),false,false)],
+  ['Partes iguales','todas del mismo tamaño',`Sin partes iguales <b>no</b> hay fracción.`+pieSVG(3,[],60)],
+  ['Homogéneas','mismo denominador',`2/7 y 5/7 son homogéneas: las dos tienen <b>7</b> abajo.`],
+  ['Heterogéneas','distinto denominador',`1/3 y 1/5 son heterogéneas: tienen <b>3</b> y <b>5</b> abajo.`],
+  ['Conjunto','un grupo es un todo',`De <b>5</b> bolitas, <b>2</b> azules son 2/5.`+setHTML('bola',5,[1,1,0,0,0],{size:24})],
+  ['Fracción propia','menor que el todo',`El numerador es <b>menor</b> que el denominador: 3/8, 1/2, 4/5…`]
+];
+function renderGlossary(){
+  $('#glos').innerHTML=GLOS.map(g=>`<div class="memcard"><div class="f">${g[0]}<small>${g[1]}</small></div><div class="b">${g[2]}</div></div>`).join('');
+  $$('#glos .memcard').forEach(c=>c.addEventListener('click',()=>{ c.classList.toggle('flip'); sndTap(); }));
+}
+function updateNav(id){
+  const on = id==='scr-home'||id==='scr-modes';
+  $('#bnav').classList.toggle('show',on); document.body.classList.toggle('has-bnav',on);
+}
+function renderSavedProfiles(){
+  const all=allProfiles(); const list=Object.values(all).sort((a,b)=>(b.seen||0)-(a.seen||0)).slice(0,6);
+  if(!list.length) return;
+  $('#saved-profiles').classList.remove('hidden');
+  const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  $('#profiles').innerHTML=list.map(p=>`<button class="pchip" data-n="${esc(p.name)}" data-g="${esc(p.grade)}">👤 ${esc(p.name)} · Nv ${levelOf(p.xp||0)}</button>`).join('');
+  $$('#profiles .pchip').forEach(b=>b.addEventListener('click',()=>{ $('#in-name').value=b.dataset.n; $('#in-grade').value=b.dataset.g.replace(/^Grado /,''); startApp(); }));
+}
+
+/* ---------- ⚡ preguntas del reto relámpago (solo fracciones propias) ---------- */
+const uniqF = arr => arr.filter((x,i)=>arr.findIndex(y=>y[0]===x[0]&&y[1]===x[1])===i);
+function nearProper(n,d){
+  return shuffle(uniqF([[d-n,d],[n,d+1],[n+1,d],[n-1,d],[n,d-1],[n+1,d+1],[n,d+2]]
+    .filter(([a,b])=>a>=1&&a<b&&!(a===n&&b===d)))).slice(0,3);
+}
+function lightQuestion(){
+  const t=pick(['fig','fig','set','hh','den','read']);
+  if(t==='fig'){
+    const form=pick(['circle','bar','squares']), d=rnd(2,8), n=rnd(1,d-1);
+    const arr=form==='squares'?arrRand(d,n):arrOf(d,n);
+    const opts=shuffle([[n,d],...nearProper(n,d)]);
+    return {q:`¿Qué fracción está pintada?<div class="figs" style="margin:8px 0 0">${figHTML(form,d,arr,{size:form==='circle'?100:36})}</div>`,
+      opts:opts.map(o=>fracHTML(o[0],o[1],'small')), ans:opts.findIndex(o=>o[0]===n&&o[1]===d)};
+  }
+  if(t==='set'){
+    const kind=pick(KINDS), d=rnd(3,10), n=rnd(1,d-1);
+    const opts=shuffle([[n,d],...nearProper(n,d)]);
+    return {q:`¿Qué fracción de las ${OBJ_NAME[kind][1]} está coloreada?<div class="figs" style="margin:8px 0 0">${setHTML(kind,d,arrRand(d,n),{size:34})}</div>`,
+      opts:opts.map(o=>fracHTML(o[0],o[1],'small')), ans:opts.findIndex(o=>o[0]===n&&o[1]===d)};
+  }
+  if(t==='hh'){
+    const {homog,a,b,c,d}=pairHH();
+    return {q:`<div class="op-row" style="margin:0">${fracHTML(a,b,'small')}<span class="op-sign">y</span>${fracHTML(c,d,'small')}</div>`,
+      opts:['🟰 Homogéneas','🔀 Heterogéneas'], ans: homog?0:1};
+  }
+  if(t==='den'){
+    const d=rnd(3,9), n=rnd(1,d-1), askDen=Math.random()<.5;
+    const good=askDen?d:n;
+    const vals=[...new Set([good, askDen?n:d, d+n, good+1, Math.max(1,good-1)])].filter(v=>v>=1).slice(0,4);
+    const opts=shuffle(vals);
+    return {q:`¿Cuál es el <b>${askDen?'denominador':'numerador'}</b> de ${fracHTML(n,d,'small')}?`,
+      opts:opts.map(v=>`<span style="font-family:'Baloo 2';font-size:30px">${v}</span>`), ans:opts.indexOf(good)};
+  }
+  const d=rnd(2,10), n=rnd(1,d-1);
+  const cand=[leer(n,d),...nearProper(n,d).map(o=>leer(o[0],o[1]))];
+  const opts=shuffle([...new Set(cand)].slice(0,4));
+  return {q:`¿Cómo se lee ${fracHTML(n,d,'small')}?`, opts:opts.map(o=>`<span style="font-size:17px">${o}</span>`), ans:opts.indexOf(leer(n,d))};
+}
+
+/* =========================================================
+   JUEGOS
+   ========================================================= */
+const G = { id:null, timer:null, raf:null, cleanup:null };
+function stopGame(){
+  clearInterval(G.timer); G.timer=null;
+  if(G.raf) cancelAnimationFrame(G.raf); G.raf=null;
+  if(G.cleanup){ try{G.cleanup();}catch(e){} G.cleanup=null; }
+}
+function openGame(id){
+  stopGame(); G.id=id;
+  const g=GAMES.find(x=>x.id===id);
+  $('#g-title').textContent=g.title; $('#g-chip1').textContent=''; $('#g-chip2').textContent='';
+  $('#g-actions').innerHTML='';
+  show('scr-game');
+  ({light:introLight, mem:introMem, cake:introCake})[id]();
+}
+function gIntro(ico,title,desc,rules,btn,action){
+  $('#g-area').innerHTML=`<div class="g-intro"><div class="big">${ico}</div><h3>${title}</h3><p>${desc}</p>
+    <div class="g-rules">${rules.map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>
+    <button class="btn btn-primary btn-lg" id="g-start">${btn}</button></div>`;
+  $('#g-start').addEventListener('click',()=>{ sndTap(); action(); });
+}
+function gResult({ico,title,lines,xp,action}){
+  stopGame();
+  if(xp>0) addXP(xp);
+  checkBadges(); renderGames();
+  openModal({kind:'ok',icon:mascotSVG('party'),title,
+    html:`<div style="text-align:center;font-size:44px;margin-bottom:6px">${ico}</div>
+      <div class="m-list">${lines.map(l=>`<div><span>${l[0]}</span><span>${l[1]}</span></div>`).join('')}</div>
+      ${xp>0?`<div class="m-hint" style="text-align:center">🎁 Ganaste <b>+${xp} XP</b></div>`:''}`,
+    btn:'Jugar otra vez', btnCls:'btn-ok', action});
+  sndWin(); confetti(90);
+}
+
+/* ---------- ⚡ Reto relámpago ---------- */
+function introLight(){
+  gIntro('⚡','Reto relámpago','Responde la mayor cantidad de preguntas en 60 segundos.',
+    [['⏱','Cada acierto suma 10 puntos.'],['🔥','3 aciertos seguidos activan el combo: 15 puntos.'],['💡','Si fallas, verás la respuesta correcta y sigues.']],
+    '¡Empezar!', startLight);
+}
+function startLight(){
+  const st={score:0,streak:0,left:60,ok:0,bad:0,lock:false};
+  const total=60;
+  const chips=()=>{ $('#g-chip1').textContent='⏱ '+st.left+'s'; $('#g-chip2').textContent='🏆 '+st.score; $('#g-chip2').classList.toggle('hot',st.streak>=3); };
+  const next=()=>{
+    const q=lightQuestion(); st.lock=false;
+    $('#g-area').innerHTML=`<div class="tbar"><div class="tfill" id="tfill" style="width:${st.left*100/total}%"></div></div>
+      ${st.streak>=3?`<div class="combo">🔥 Combo ×${st.streak}</div>`:''}
+      <div class="q-box"><div class="qq">${q.q}</div></div>
+      <div class="q-opts" style="${q.opts.length===2?'grid-template-columns:1fr 1fr':''}">${q.opts.map((o,i)=>`<button class="q-opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+    $$('.q-opt').forEach(b=>b.addEventListener('click',()=>{
+      if(st.lock) return; st.lock=true;
+      const i=+b.dataset.i;
+      if(i===q.ans){ st.streak++; st.ok++; st.score+= st.streak>=3?15:10; b.classList.add('good'); sndOk(); buzz(20); }
+      else { st.streak=0; st.bad++; b.classList.add('badd'); $$('.q-opt')[q.ans].classList.add('good'); sndBad(); buzz([40,30,40]); }
+      chips(); setTimeout(next, i===q.ans?450:1100);
+    }));
+  };
+  chips(); next();
+  G.timer=setInterval(()=>{
+    st.left--; chips(); const f=$('#tfill'); if(f) f.style.width=(st.left*100/total)+'%';
+    if(st.left<=0){
+      clearInterval(G.timer);
+      const rec = st.score>(P.best.light||0); if(rec) P.best.light=st.score; P.ok+=st.ok; P.bad+=st.bad; saveProfile();
+      gResult({ico: rec?'🥇':'⚡', title: rec?'¡Nuevo récord!':'¡Tiempo!',
+        lines:[['🏆',`Puntaje: <b>${st.score}</b>`],['✔',`Aciertos: ${st.ok}`],['✖',`Errores: ${st.bad}`],['📈',`Récord: ${P.best.light}`]],
+        xp: Math.round(st.score/2), action: introLight});
+    }
+  },1000);
+}
+
+/* ---------- 🃏 Memoria ---------- */
+function introMem(){
+  gIntro('🃏','Memoria de fracciones','Voltea las cartas y encuentra las 6 parejas.',
+    [['🖼','Cada fracción tiene una pareja: su dibujo en círculo, barra, cuadritos o bolitas.'],['🧠','Menos jugadas = más estrellas.'],['⏱','El tiempo también cuenta para tu récord.']],
+    '¡Jugar!', startMem);
+}
+function startMem(){
+  const used=new Set(), pairs=[];
+  while(pairs.length<6){
+    const d=rnd(2,8), n=rnd(1,d-1); const key=n+'/'+d; if(used.has(key)) continue; used.add(key);
+    const kind=pick(['bar','circle','squares','dots']); let b;
+    if(kind==='bar') b=barHTML(d,n); else if(kind==='circle') b=pieSVG(d,arrOf(d,n),64);
+    else if(kind==='squares') b=squaresHTML(d,arrRand(d,n),false,16); else b=dotsHTML(d,arrRand(d,n),false,13);
+    pairs.push({id:pairs.length, a:fracHTML(n,d,'small'), b});
+  }
+  const cards=shuffle(pairs.flatMap(p=>[{p:p.id,html:p.a},{p:p.id,html:p.b}]));
+  const st={open:[],moves:0,found:0,lock:false,t0:Date.now()};
+  $('#g-area').innerHTML=`<div class="mem-grid">${cards.map((c,i)=>`<div class="memcard" data-i="${i}" data-p="${c.p}"><div class="f">?</div><div class="b">${c.html}</div></div>`).join('')}</div>`;
+  const chips=()=>{ $('#g-chip1').textContent='🔁 '+st.moves; $('#g-chip2').textContent='✔ '+st.found+'/6'; };
+  chips();
+  G.timer=setInterval(()=>{},1000);
+  $$('.memcard').forEach(c=>c.addEventListener('click',()=>{
+    if(st.lock||c.classList.contains('flip')) return;
+    c.classList.add('flip'); sndTap(); st.open.push(c);
+    if(st.open.length===2){
+      st.moves++; chips(); st.lock=true;
+      const [x,y]=st.open;
+      if(x.dataset.p===y.dataset.p){
+        setTimeout(()=>{ x.classList.add('done'); y.classList.add('done'); st.found++; chips(); st.open=[]; st.lock=false; sndOk(); buzz(20);
+          if(st.found===6){
+            const secs=Math.round((Date.now()-st.t0)/1000);
+            const stars= st.moves<=9?3: st.moves<=13?2:1;
+            const rec = !P.best.mem || st.moves<P.best.mem; if(rec) P.best.mem=st.moves; saveProfile();
+            gResult({ico:starsHTML(stars,true), title: rec?'¡Nuevo récord!':'¡Parejas completas!',
+              lines:[['🔁',`Jugadas: <b>${st.moves}</b>`],['⏱',`Tiempo: ${fmtTime(secs*1000)}`],['📈',`Mejor marca: ${P.best.mem} jugadas`]],
+              xp: stars*12, action: introMem});
+          }
+        },350);
+      } else {
+        sndBad(); setTimeout(()=>{ x.classList.remove('flip'); y.classList.remove('flip'); st.open=[]; st.lock=false; },800);
+      }
+    }
+  }));
+}
+
+/* ---------- 🎂 Pastelería 3D ---------- */
+function introCake(){
+  gIntro('🎂','Pastelería 3D','Sirve exactamente la fracción que pide cada cliente.',
+    [['👆','Toca una porción para servirla (se levanta y cambia de color).'],['🔄','Arrastra para girar el pastel y verlo por todos lados.'],['🧾','El denominador dice en cuántas porciones está el pastel; el numerador, cuántas servir.']],
+    '¡Abrir la pastelería!', ()=>waitThree(startCake));
+}
+function waitThree(cb,tries=0){
+  if(window.THREE) return cb();
+  if(tries>20){ openModal({kind:'info',icon:mascotSVG('think'),title:'Sin conexión 3D',
+      html:`<p class="m-tx">No se pudo cargar el motor 3D (se necesita internet la primera vez). Puedes jugar la versión plana mientras tanto.</p>`,
+      btn:'Jugar en 2D',btnCls:'btn-primary',action:()=>startCake(true)}); return; }
+  $('#g-area').innerHTML=`<div class="g-intro"><div class="big">🎂</div><p>Preparando la pastelería 3D…</p></div>`;
+  setTimeout(()=>waitThree(cb,tries+1),250);
+}
+function startCake(flat){
+  const st={order:0, ok:0, errors:0, served:new Set(), den:4, num:1, cakes:1};
+  const newOrder=()=>{
+    st.den=rnd(2,8); const imp=false;
+    st.num= imp? rnd(st.den+1, st.den*2-1) : rnd(1,st.den-1);
+    st.cakes= imp?2:1; st.served.clear();
+  };
+  let three=null;
+  const chips=()=>{ $('#g-chip1').textContent='🧾 '+(st.order+1)+'/5'; $('#g-chip2').textContent='⭐ '+st.ok; };
+  const servedLbl=()=>{ const e=$('#srv'); if(e) e.innerHTML=`Porciones servidas: <b>${st.served.size}</b> de ${st.num}`; };
+  const draw=()=>{
+    chips();
+    $('#g-area').innerHTML=`<div class="order"><span class="ot">Pedido ${st.order+1}: sirve</span>${fracHTML(st.num,st.den)}<span class="ot">del pastel</span></div>
+      <div class="cake-wrap" id="cake"></div>
+      <div class="served" id="srv"></div>`;
+    servedLbl();
+    $('#g-actions').innerHTML=`<div class="act-row"><button class="btn btn-ok btn-lg" id="cake-check">✅ Entregar pedido</button></div>
+      <div class="act-row small" style="margin-top:10px"><button class="btn btn-ghost" id="cake-reset">🗑 Quitar todo</button></div>`;
+    $('#cake-check').addEventListener('click',checkOrder);
+    $('#cake-reset').addEventListener('click',()=>{ st.served.clear(); servedLbl(); if(three) three.refresh(); else drawFlat(); sndTap(); });
+    if(flat) drawFlat(); else three=mountThree();
+  };
+  const toggle=i=>{ if(st.served.has(i)) st.served.delete(i); else st.served.add(i); sndTap(); buzz(12); servedLbl(); };
+  const drawFlat=()=>{
+    const box=$('#cake'); let s='<div class="figs" style="padding:22px 8px">';
+    for(let c=0;c<st.cakes;c++){ const arr=[]; for(let i=0;i<st.den;i++) arr.push(st.served.has(c*st.den+i)); s+=circleHTML(st.den,arr,130,{tap:true,off:c*st.den}); }
+    box.innerHTML=s+'</div><div class="cake-tip">Toca las porciones</div>';
+    $$('.seg.tap',box).forEach(sg=>sg.addEventListener('click',()=>{ toggle(+sg.dataset.i); drawFlat(); }));
+  };
+  function checkOrder(){
+    const n=st.served.size;
+    if(n===st.num){
+      st.ok++; sndOk(); buzz([20,30,20]); confetti(30);
+      const msg = st.cakes>1 ? `Un pastel entero son ${st.den}/${st.den}, y con ${st.num-st.den} porciones más llegas a <b>${st.num}/${st.den}</b>. ¡Cliente feliz!`
+                             : `Cada pastel tiene <b>${st.den}</b> porciones iguales y serviste <b>${st.num}</b>: eso es <b>${st.num}/${st.den}</b>. ¡Cliente feliz!`;
+      openModal({kind:'ok',icon:mascotSVG('party'),title:'¡Pedido perfecto!',html:`<p class="m-tx">${msg}</p>`,btn:'Siguiente cliente →',btnCls:'btn-ok',action:advance});
+    } else {
+      st.errors++; sndBad(); buzz([50,30,50]);
+      const hint = n<st.num ? `Te faltan <b>${st.num-n}</b> porciones.` : `Serviste <b>${n-st.num}</b> de más: toca una porción servida para devolverla.`;
+      openModal({kind:'bad',icon:mascotSVG('think'),title:'El cliente revisa el pedido…',
+        html:`<p class="m-tx">Pidió <b>${st.num}/${st.den}</b>: el denominador <b>${st.den}</b> es el número de porciones de cada pastel y el numerador <b>${st.num}</b> cuántas debes servir.</p><div class="m-hint">💡 ${hint}</div>`,
+        btn:'Corregir',btnCls:'btn-warn'});
+    }
+  }
+  function advance(){
+    st.order++;
+    if(st.order>=5){
+      if(three) three.dispose(); three=null;
+      const perfect = st.errors===0;
+      if(st.ok>(P.best.cake||0)) P.best.cake=st.ok; saveProfile();
+      gResult({ico: perfect?'👨‍🍳':'🎂', title: perfect?'¡Chef perfecto!':'¡Turno terminado!',
+        lines:[['🧾',`Pedidos correctos: <b>${st.ok}/5</b>`],['✖',`Intentos fallidos: ${st.errors}`],['📈',`Récord: ${P.best.cake}/5`]],
+        xp: st.ok*12 + (perfect?20:0), action: introCake});
+      return;
+    }
+    newOrder(); if(three){ three.dispose(); three=null; } draw();
+  }
+  function mountThree(){
+    const box=$('#cake'); const W=box.clientWidth||340, H=Math.round(Math.min(360, Math.max(260, W*0.82)));
+    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); renderer.setSize(W,H);
+    renderer.domElement.style.touchAction='none'; box.appendChild(renderer.domElement);
+    const tip=document.createElement('div'); tip.className='cake-tip'; tip.textContent='Toca una porción · arrastra para girar'; box.appendChild(tip);
+    const scene=new THREE.Scene();
+    const camera=new THREE.PerspectiveCamera(36,W/H,.1,100); camera.position.set(0,4.6,6.4); camera.lookAt(0,-.2,0);
+    scene.add(new THREE.HemisphereLight(0xffffff,0xd9d4ff,1.0));
+    const sun=new THREE.DirectionalLight(0xffffff,.75); sun.position.set(3,7,4); scene.add(sun);
+    const group=new THREE.Group(); scene.add(group); group.rotation.x=.08;
+    const slices=[];
+    const R = st.cakes>1?1.35:1.9, HH=.55;
+    const matTop=(on)=>new THREE.MeshLambertMaterial({color:on?0xec4899:0xfff1d6});
+    const matSide=(on)=>new THREE.MeshLambertMaterial({color:on?0xf9a8d4:0xf3c98b});
+    for(let c=0;c<st.cakes;c++){
+      const ox = st.cakes>1 ? (c===0?-1.75:1.75) : 0;
+      const plate=new THREE.Mesh(new THREE.CylinderGeometry(R+.35,R+.35,.1,48),new THREE.MeshLambertMaterial({color:0xffffff}));
+      plate.position.set(ox,-.08,0); group.add(plate);
+      for(let i=0;i<st.den;i++){
+        const a0=i*2*Math.PI/st.den, a1=(i+1)*2*Math.PI/st.den, gap=.025;
+        const sh=new THREE.Shape(); sh.moveTo(0,0); sh.absarc(0,0,R,a0+gap,a1-gap,false); sh.lineTo(0,0);
+        const geo=new THREE.ExtrudeGeometry(sh,{depth:HH,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:2,curveSegments:14});
+        const idx=c*st.den+i, on=st.served.has(idx);
+        const m=new THREE.Mesh(geo,[matTop(on),matSide(on)]);
+        m.rotation.x=-Math.PI/2; m.userData.idx=idx; m.userData.mid=(a0+a1)/2; m.userData.ox=ox;
+        group.add(m); slices.push(m);
+      }
+    }
+    const place=m=>{ const on=st.served.has(m.userData.idx), k=on?.22:0;
+      m.position.set(m.userData.ox+Math.cos(m.userData.mid)*k, on?.35:0, -Math.sin(m.userData.mid)*k);
+      m.material[0].color.setHex(on?0xec4899:0xfff1d6); m.material[1].color.setHex(on?0xf9a8d4:0xf3c98b); };
+    slices.forEach(place);
+    const ray=new THREE.Raycaster(), v2=new THREE.Vector2();
+    let down=null, idle=0;
+    const el=renderer.domElement;
+    el.addEventListener('pointerdown',e=>{ down={x:e.clientX,y:e.clientY,moved:false,rx:group.rotation.y}; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove',e=>{ if(!down) return; const dx=e.clientX-down.x, dy=e.clientY-down.y;
+      if(Math.abs(dx)>5||Math.abs(dy)>5) down.moved=true;
+      group.rotation.y=down.rx+dx*.012; group.rotation.x=Math.max(-.15,Math.min(.6,group.rotation.x+dy*.0008)); idle=0; });
+    el.addEventListener('pointerup',e=>{
+      if(down&&!down.moved){
+        const r=el.getBoundingClientRect(); v2.x=((e.clientX-r.left)/r.width)*2-1; v2.y=-((e.clientY-r.top)/r.height)*2+1;
+        ray.setFromCamera(v2,camera); const hit=ray.intersectObjects(slices,false)[0];
+        if(hit){ toggle(hit.object.userData.idx); place(hit.object); }
+      }
+      down=null; });
+    el.addEventListener('pointercancel',()=>down=null);
+    let alive=true;
+    const loop=()=>{ if(!alive) return; if(!down){ idle++; if(idle>40) group.rotation.y+=.004; } renderer.render(scene,camera); G.raf=requestAnimationFrame(loop); };
+    loop();
+    const onResize=()=>{ const w=box.clientWidth||W, hh=Math.round(Math.min(360,Math.max(260,w*0.82))); renderer.setSize(w,hh); camera.aspect=w/hh; camera.updateProjectionMatrix(); };
+    window.addEventListener('resize',onResize);
+    const api={ refresh:()=>slices.forEach(place),
+      dispose:()=>{ alive=false; window.removeEventListener('resize',onResize); try{ slices.forEach(m=>{m.geometry.dispose(); m.material.forEach(x=>x.dispose());}); renderer.dispose(); }catch(e){} } };
+    G.cleanup=api.dispose;
+    return api;
+  }
+  newOrder(); draw();
+}
+
+
+/* =========================================================
+   ARRANQUE Y EVENTOS
+   ========================================================= */
+function flag(sel,msg){
+  const i=$(sel); i.style.borderColor='var(--err)'; i.focus();
+  toast(msg); setTimeout(()=>i.style.borderColor='',1500);
+}
+function startApp(){
+  const n=$('#in-name').value.trim();
+  const g=$('#in-grade').value.trim();
+  if(!n){ flag('#in-name','Escribe tu nombre para comenzar'); return; }
+  if(!g){ flag('#in-grade','Escribe tu grado para comenzar'); return; }
+  S.name = n;
+  S.grade = /^grado\b/i.test(g) ? g : 'Grado ' + g;
+  const back = loadProfile(); saveProfile();
+  $('#tb-name').textContent = S.name;
+  $('#tb-grade').textContent = S.grade;
+  $('#hello').textContent = `¡Hola, ${S.name.split(' ')[0]}!`;
+  $('#topbar').classList.remove('hidden');
+  updateChips(); startTimer(); renderHome(); setTab('learn');
+  sndWin(); show('scr-home');
+  if(back) setTimeout(()=>toast(`👋 ¡Qué bueno verte de nuevo, ${S.name.split(' ')[0]}!`, true), 400);
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  try{ if(localStorage.getItem('fracciones:sonido')==='0'){ S.sound=false; $('#btn-sound').textContent='🔇'; } }catch(e){}
+  $('#btn-start').addEventListener('click',startApp);
+  $('#in-name').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#in-grade').focus(); });
+  $('#in-grade').addEventListener('keydown',e=>{ if(e.key==='Enter') startApp(); });
+
+  $('#btn-home').addEventListener('click',()=>{ sndTap(); renderHero(); show('scr-home'); });
+  $$('#home-tabs button').forEach(b=>b.addEventListener('click',()=>{ sndTap(); setTab(b.dataset.tab); }));
+  $$('#bnav button').forEach(b=>b.addEventListener('click',()=>{ sndTap(); setTab(b.dataset.go); renderHero(); show('scr-home'); }));
+  $('#g-back').addEventListener('click',()=>{ stopGame(); renderHero(); show('scr-home'); setTab('play'); });
+  renderSavedProfiles();
+  $('#btn-sound').addEventListener('click',()=>{
+    S.sound=!S.sound; $('#btn-sound').textContent = S.sound?'🔊':'🔇'; try{localStorage.setItem('fracciones:sonido',S.sound?'1':'0');}catch(e){}
+    if(S.sound) sndTap();
+  });
+  $$('[data-back]').forEach(b=>b.addEventListener('click',()=>{
+    const t=b.dataset.back;
+    if(t==='scr-modes' && S.sec!==null) openSection(S.sec); else show(t);
+  }));
+  $('#tut-back').addEventListener('click',()=>{
+    if(S.tutFrom==='activity') show('scr-activity'); else openSection(S.sec);
+  });
+  $('#tut-next').addEventListener('click',tutNext);
+  $('#tut-prev').addEventListener('click',()=>{ if(S.tutIdx>0){S.tutIdx--; renderTut(); sndTap();} });
+  $('#btn-tut').addEventListener('click',()=>{ S.tut=S.mode.tut; S.tutIdx=0; S.tutFrom='activity'; renderTut(); show('scr-tutorial'); });
+
+  $('#btn-check').addEventListener('click',doCheck);
+  $('#btn-clear').addEventListener('click',()=>{ if(S.ex&&S.ex.clear){ S.ex.clear($('#ex-area')); sndTap(); } });
+  $('#btn-other').addEventListener('click',()=>{ newEx(); sndTap(); });
+  $('#m-btn').addEventListener('click',closeModal);
+
+  // casillas: solo números, seleccionar al enfocar, Enter comprueba
+  document.addEventListener('focusin',e=>{ if(e.target.classList&&e.target.classList.contains('cell')) setTimeout(()=>e.target.select(),0); });
+  document.addEventListener('input',e=>{
+    const t=e.target;
+    if(t.classList&&t.classList.contains('cell')){
+      t.value = t.classList.contains('dec')
+        ? t.value.replace(/[^0-9.,]/g,'').replace(/\./g,',').slice(0,6)
+        : t.value.replace(/[^0-9]/g,'').slice(0,2);
+      t.classList.remove('wrong');
+    }
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){
+      if(!$('#modal-wrap').classList.contains('hidden')){ closeModal(); return; }
+      if($('#scr-activity').classList.contains('active')){ e.preventDefault(); doCheck(); }
+    }
+  });
+});
+</script>
+</body>
+</html>
