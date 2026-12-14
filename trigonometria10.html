@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5B4BDB">
+<title>TrigoAventura · Razones trigonométricas</title>
+<meta name="claude:search" content="Aplicación educativa interactiva para aprender razones trigonométricas en el triángulo rectángulo: identificar hipotenusa y catetos, teorema de Pitágoras, la regla SOCATOA y seno, coseno y tangente. El estudiante resuelve ejercicios paso a paso y problemas ilustrados (escaleras, árboles, edificios, rampas), con tutoriales, pistas y un camino de progreso gamificado. Estilo app móvil con tarjetas, botones grandes y animaciones suaves.">
+<meta name="description" content="Aplicación interactiva para aprender razones trigonométricas: seno, coseno y tangente en el triángulo rectángulo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#F3F4FF;--card:#fff;--ink:#1D2142;--muted:#555B80;--line:#E2E5F4;
+  --pri:#5B4BDB;--pri-d:#3F31B0;--pri-soft:#EEEBFF;
+  --ok:#15803D;--ok2:#22C55E;--ok-d:#16A34A;--ok-soft:#E8F9EE;
+  --bad:#B91C1C;--bad2:#EF4444;--bad-d:#C81E1E;--bad-soft:#FDECEC;
+  --gold:#F59E0B;--H:#9333EA;--O:#EA580C;--A:#2563EB;--ang:#DB2777;
+  --r:24px;--sh:0 10px 30px rgba(52,46,140,.10),0 2px 6px rgba(52,46,140,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:var(--ink);font-size:18px;line-height:1.45;min-height:100vh;overflow-x:clip;
+  background:radial-gradient(900px 500px at -10% -10%,#E4DFFF 0,transparent 60%),radial-gradient(700px 500px at 110% 20%,#D9F1FF 0,transparent 60%),radial-gradient(700px 500px at 50% 120%,#FFE9F3 0,transparent 60%),var(--bg);background-attachment:fixed}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit;background:none;font-size:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.2}
+b{font-weight:900}
+.cH{color:var(--H)}.cO{color:var(--O)}.cA{color:var(--A)}.cang{color:var(--ang)}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:20px}
+.muted{color:var(--muted)}
+.small{font-size:15px;color:var(--muted);font-weight:700}
+:focus-visible{outline:3px solid #A99EFF;outline-offset:3px}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:60px;padding:12px 22px;border-radius:18px;font-size:19px;font-weight:900;transition:transform .12s ease,box-shadow .12s ease,filter .2s;user-select:none;text-align:center;line-height:1.15}
+.btn:hover{filter:brightness(1.05)}
+.btn:active{transform:translateY(4px)}
+.btn.primary{background:var(--pri);color:#fff;box-shadow:0 5px 0 var(--pri-d)}
+.btn.primary:active{box-shadow:0 1px 0 var(--pri-d)}
+.btn.ok{background:var(--ok2);color:#fff;box-shadow:0 5px 0 var(--ok-d)}
+.btn.ok:active{box-shadow:0 1px 0 var(--ok-d)}
+.btn.bad{background:var(--bad2);color:#fff;box-shadow:0 5px 0 var(--bad-d)}
+.btn.bad:active{box-shadow:0 1px 0 var(--bad-d)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.btn.ghost:active{box-shadow:0 1px 0 var(--line)}
+.btn.block{width:100%}
+.btn.sm{min-height:48px;padding:8px 14px;font-size:16px;border-radius:14px}
+
+/* Bienvenida */
+#welcome{min-height:100vh;display:grid;place-items:center;padding:20px 16px}
+.wwrap{width:100%;max-width:1060px;display:grid;gap:28px;align-items:center}
+.whero{display:none}
+@media(min-width:900px){.wwrap{grid-template-columns:1.15fr 1fr}.whero{display:block}}
+.wcard{max-width:480px;width:100%;margin:0 auto;padding:28px 24px;animation:pop .5s ease both}
+.wmascot{width:110px;margin:0 auto 4px;animation:float 3s ease-in-out infinite}
+.wtitle{text-align:center;font-size:38px;font-weight:900;letter-spacing:-.5px}
+.wtitle span{color:var(--pri)}
+.wsub{text-align:center;color:var(--muted);margin:6px 0 22px;font-weight:700}
+.field{display:block;margin:0 0 16px}
+.field>span{display:block;font-weight:900;margin-bottom:8px}
+.inp{width:100%;height:60px;border:3px solid var(--line);border-radius:18px;padding:0 18px;font-size:20px;font-family:inherit;font-weight:800;color:var(--ink);outline:none;transition:.2s;background:#fff}
+.inp:focus{border-color:var(--pri);box-shadow:0 0 0 5px rgba(91,75,219,.15)}
+.grades{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gbtn{height:58px;border-radius:16px;border:3px solid var(--line);background:#fff;font-size:22px;font-weight:900;box-shadow:0 4px 0 var(--line);transition:.15s}
+.gbtn.sel{border-color:var(--pri);background:var(--pri-soft);color:var(--pri);box-shadow:0 4px 0 var(--pri);transform:translateY(-2px)}
+.werr{min-height:26px;color:var(--bad);font-weight:800;text-align:center;margin:4px 0 8px}
+.hero-card{padding:28px}
+.hero-card h2{font-size:34px;margin:8px 0 6px;line-height:1.1}
+.hero-tri svg{width:100%;max-height:250px;display:block}
+.feat{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px;font-weight:800}
+.feat li{background:#F6F7FC;border-radius:14px;padding:10px 14px}
+
+/* Barra superior */
+#topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 2px 14px rgba(40,40,100,.08);padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
+.tb{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.home{width:50px;height:50px;border-radius:15px;background:var(--pri-soft);color:var(--pri);display:grid;place-items:center;flex:none;transition:.15s}
+.home:hover{background:#E2DDFF}.home:active{transform:scale(.94)}
+.who{flex:1;min-width:0}
+.who .nm{font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .gr{font-size:14px;color:var(--muted);font-weight:800}
+.chips{display:flex;gap:6px;flex:none}
+.chip{display:flex;align-items:center;gap:4px;padding:8px 11px;border-radius:13px;font-weight:900;font-size:17px;background:#F1F2FA;font-variant-numeric:tabular-nums}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.bump{animation:bump .5s ease}
+@media(max-width:400px){.chip{padding:7px 7px;font-size:15px}.home{width:44px;height:44px}.who .nm{font-size:15px}.chip .ti{display:none}}
+
+/* Vistas */
+#view{max-width:1100px;margin:0 auto;padding:calc(84px + env(safe-area-inset-top)) 14px 24px}
+.view-in{animation:fadeUp .4s ease both}
+
+/* Menú */
+.hello{display:flex;gap:20px;align-items:center;margin-bottom:22px}
+.hello-m{width:100px;flex:none;animation:float 3s ease-in-out infinite}
+.hello-t{flex:1}
+.hello h1{font-size:28px}
+.hello p{margin:6px 0 12px;color:var(--muted);font-weight:700}
+.bigbar{height:14px;border-radius:8px;background:#ECEEF8;overflow:hidden}
+.bigbar>div{height:100%;background:linear-gradient(90deg,var(--pri),#9B8CFF);border-radius:8px;transition:width .6s}
+.hello .btn{margin-top:14px}
+@media(max-width:560px){.hello{flex-direction:column;text-align:center}.hello .btn{width:100%}}
+.sec-t{font-size:22px;margin:8px 4px 14px}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:680px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid.two{margin-top:18px}
+.lcard{position:relative;display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:#fff;border-radius:22px;padding:16px;box-shadow:var(--sh);border:3px solid transparent;transition:transform .18s,border-color .18s;animation:fadeUp .45s ease both}
+.lcard:hover{transform:translateY(-4px);border-color:var(--c)}
+.lcard:active{transform:translateY(0)}
+.lnum{position:absolute;top:10px;right:14px;font-weight:900;color:#C5C9E2;font-size:15px}
+.lic{width:64px;height:64px;flex:none;border-radius:20px;display:grid;place-items:center;font-size:32px;background:var(--cs)}
+.lbody{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.lbody b{font-size:18px;padding-right:18px}
+.lbody small{color:var(--muted);font-weight:700;font-size:14.5px;line-height:1.3}
+.lbar{display:block;height:8px;border-radius:5px;background:#ECEEF8;overflow:hidden;margin-top:4px}
+.lbar i{display:block;height:100%;background:var(--c,var(--pri));border-radius:5px;transition:width .5s}
+.pill{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;padding:4px 11px;border-radius:999px;background:#F0F1FA;font-size:14px;font-weight:900;color:var(--muted);font-variant-numeric:tabular-nums}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.new{background:var(--pri-soft);color:var(--pri)}
+.mini{display:flex;gap:14px;align-items:center;text-align:left;width:100%;border:3px solid transparent;transition:.18s}
+.mini:hover{border-color:var(--pri-soft);transform:translateY(-3px)}
+.mi{font-size:30px;width:58px;height:58px;border-radius:18px;background:var(--pri-soft);display:grid;place-items:center;flex:none}
+.mini b{font-size:18px}
+.mini small{display:block;color:var(--muted);font-weight:700;font-size:14.5px}
+
+/* Tutorial */
+.tut{max-width:1000px;margin:0 auto}
+.tut-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.kicker{font-size:14px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--pri)}
+.tut-body{display:grid;gap:18px;align-items:center;animation:slideIn .4s ease both}
+@media(min-width:820px){.tut-body{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.tut-vis{background:linear-gradient(180deg,#FAFAFF,#F1F2FF);border:2px solid var(--line);border-radius:20px;padding:14px;min-height:200px;display:grid;place-items:center}
+.tut-vis svg{width:100%;max-height:290px;display:block}
+.tut-txt h2{font-size:28px;margin-bottom:10px}
+.tut-p{font-size:19px;font-weight:600}
+.tut-p p{margin:0 0 10px}
+.dots{display:flex;justify-content:center;gap:8px;margin:20px 0 16px}
+.dots i{width:10px;height:10px;border-radius:6px;background:#D9DCEE;transition:.3s}
+.dots i.on{width:28px;background:var(--pri)}
+.tut-nav{display:grid;grid-template-columns:1fr 1.6fr;gap:12px}
+.skip{display:block;margin:14px auto 0;font-weight:800;color:var(--muted);font-size:16px;padding:10px;text-decoration:underline;min-height:44px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.duo>div{text-align:center;font-weight:800;font-size:15px;color:var(--muted)}
+.worked{display:grid;gap:10px;width:100%;align-items:center}
+@media(min-width:520px){.worked{grid-template-columns:1fr 1fr}}
+.wk{margin:0;padding:0;list-style:none;display:grid;gap:8px;width:100%}
+.wk li{background:#fff;border:2px solid var(--line);border-radius:14px;padding:9px 14px;font-weight:800;font-size:19px}
+.wk li b{color:var(--ok)}
+.rtable{width:100%;border-collapse:separate;border-spacing:0 8px;font-weight:800}
+.rtable td{background:#fff;padding:10px 12px;font-size:18px}
+.rtable td:first-child{border-radius:12px 0 0 12px}.rtable td:last-child{border-radius:0 12px 12px 0}
+.sqgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;font-size:14px}
+.sqgrid span{background:#fff;border-radius:10px;padding:6px 2px;text-align:center;font-weight:700;border:1px solid var(--line)}
+.howlist{display:grid;gap:10px;width:100%}
+.hrow{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:12px;border:2px solid var(--line);text-align:left}
+.hic{font-size:26px;width:50px;height:50px;border-radius:14px;background:var(--pri-soft);display:grid;place-items:center;flex:none}
+.hrow small{display:block;color:var(--muted);font-weight:700;font-size:15px}
+.rcards{display:grid;gap:10px;width:100%}
+.rc{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-size:24px;font-weight:900;display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
+.cols-vis{display:grid;gap:12px;width:100%;justify-items:center}
+
+/* Lección */
+.lhead{margin-bottom:14px;padding:16px 18px}
+.lh-top{display:flex;align-items:center;gap:12px}
+.lh-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;flex:none}
+.lh-t{flex:1;min-width:0}
+.lh-t h2{font-size:21px}
+.lh-t .kicker{font-size:12px}
+.lh-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.path{display:flex;align-items:center;margin:16px 2px 12px}
+.dot{width:14px;height:14px;border-radius:50%;background:#E0E3F3;flex:none;transition:background .4s,transform .4s;display:grid;place-items:center}
+.dot.on{background:var(--pri)}
+.dot.ms{width:38px;height:38px;font-size:19px;background:#E9EBF6}
+.dot.ms:not(.on){filter:grayscale(1);opacity:.65}
+.dot.ms.on{background:#FFF4D6;box-shadow:0 0 0 3px var(--gold)}
+.dot.cur{animation:pulse 1.4s ease-in-out infinite}
+.dot.just{animation:popDot .7s ease}
+.seg{flex:1;height:5px;background:#E0E3F3;margin:0 2px;border-radius:3px;transition:background .4s}
+.seg.on{background:var(--pri)}
+@media(max-width:400px){.dot{width:11px;height:11px}.dot.ms{width:30px;height:30px;font-size:15px}.seg{margin:0 1px}}
+.hide-s{display:inline}
+@media(max-width:520px){.hide-s{display:none}}
+
+.ex{padding:18px}
+.ex-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tag{color:#fff;font-size:13px;font-weight:900;padding:5px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
+.ex-title h3{font-size:22px}
+.ex-grid{display:grid;gap:18px}
+@media(min-width:860px){.ex-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.ex-grid.one{grid-template-columns:minmax(0,1fr);max-width:660px;margin:0 auto}}
+.fig{background:linear-gradient(180deg,#FBFBFF,#F2F3FF);border:2px solid var(--line);border-radius:20px;padding:6px;overflow:hidden}
+.fig svg{display:block;width:100%;height:auto;max-height:250px}
+@media(min-width:860px){.fig svg{max-height:360px}}
+.fig.plain{display:grid;place-items:center;padding:24px 12px;min-height:170px}
+.figcap{text-align:center;font-size:13px;font-weight:700;color:var(--muted);padding:2px 0 4px}
+@media(min-width:860px){.fig{position:sticky;top:100px}}
+.prompt{font-size:19px;font-weight:700;margin:0 0 14px}
+.tipline{font-size:16px;color:var(--muted);font-weight:700;text-align:center;margin:10px 0 0}
+.actions{position:sticky;bottom:0;z-index:20;display:grid;grid-template-columns:1fr 1.7fr;gap:12px;padding:14px 0 calc(14px + env(safe-area-inset-bottom));margin-top:4px;background:linear-gradient(to bottom,rgba(243,244,255,0),var(--bg) 35%)}
+@media(min-width:860px){.actions{max-width:680px;margin:10px auto 0;position:static;background:none}}
+
+.step{border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:12px;background:#fff;transition:border-color .25s,background .25s}
+.st-n{font-size:13px;font-weight:900;color:var(--pri);text-transform:uppercase;letter-spacing:.05em}
+.st-q{font-weight:800;margin:2px 0 10px;font-size:17.5px}
+.step.good{border-color:var(--ok2);background:var(--ok-soft)}
+.step.bad{border-color:var(--bad2);background:var(--bad-soft)}
+.eq{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:24px;font-weight:900}
+.eq.big{font-size:28px;justify-content:center;margin:8px 0}
+.box{width:80px;height:64px;border:3px solid #C9CEEA;border-radius:16px;font-size:28px;font-weight:900;text-align:center;font-family:inherit;color:var(--ink);background:#fff;outline:none;transition:border-color .2s,box-shadow .2s,background .2s;padding:0 4px}
+.box.w{width:124px}
+.box:focus{border-color:var(--pri);box-shadow:0 0 0 5px rgba(91,75,219,.16)}
+.box.good{border-color:var(--ok2);background:var(--ok-soft)}
+.box.bad{border-color:var(--bad2);background:var(--bad-soft);animation:shake .45s}
+.frac{display:inline-flex;flex-direction:column;align-items:center;gap:6px;vertical-align:middle}
+.frac .bar{display:block;width:100%;min-width:84px;height:4px;border-radius:2px;background:var(--ink)}
+.fracrows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fracrows .fcol{display:flex;flex-direction:column;align-items:center;gap:8px;background:#F8F8FD;border-radius:16px;padding:10px 4px;border:2px solid transparent}
+.fracrows .fn{font-size:20px;font-weight:900}
+.fracrows .box{width:66px;height:58px;font-size:24px}
+.fracrows .frac .bar{min-width:66px}
+.unit{font-size:20px;color:var(--muted)}
+.formula{display:inline-block;background:var(--pri-soft);color:var(--pri);font-weight:900;border-radius:12px;padding:6px 14px;margin-bottom:12px;font-size:18px}
+.mini-help{font-size:15px;color:var(--muted);font-weight:800;margin-top:8px}
+.tv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#FFF8E6;border:2px dashed #F5C451;border-radius:16px;padding:10px 12px;margin-bottom:12px;font-weight:800;font-size:16px}
+.tv span{background:#fff;border-radius:10px;padding:4px 10px;white-space:nowrap}
+.tv .tv-t{background:none;padding:0 4px 0 0;width:100%}
+.arow{display:grid;gap:8px;margin-bottom:14px}
+.alab{font-weight:900;font-size:19px}
+.selinfo{background:var(--pri-soft);color:var(--pri);border-radius:16px;padding:16px;font-weight:900;text-align:center;font-size:18px}
+
+.choices{display:grid;gap:10px;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
+.choice{background:#fff;border:3px solid var(--line);border-radius:16px;min-height:66px;padding:8px 4px;font-weight:800;font-size:16px;color:var(--ink);box-shadow:0 4px 0 var(--line);transition:transform .12s,border-color .15s,background .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.choice:active{transform:translateY(3px)}
+.choice .big{font-size:27px;font-weight:900;line-height:1}
+.choice .sm{font-size:13px;color:var(--muted);font-weight:800;line-height:1.15}
+.choice.sel{border-color:var(--pri);background:var(--pri-soft);box-shadow:0 4px 0 var(--pri)}
+.choices.bad .choice.sel{border-color:var(--bad2);background:var(--bad-soft);box-shadow:0 4px 0 var(--bad2);animation:shake .45s}
+.choices.good .choice.sel{border-color:var(--ok2);background:var(--ok-soft);box-shadow:0 4px 0 var(--ok2)}
+.ifr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;font-weight:900;margin:0 3px}
+.ifr>span:first-child{border-bottom:2.5px solid currentColor;padding:0 4px}
+.ifr.big{font-size:26px}
+
+.slot{width:84px;height:68px;border:3px dashed #B8BDE0;border-radius:16px;background:#fff;font-size:34px;font-weight:900;display:grid;place-items:center;transition:.15s}
+.slot.filled{border-style:solid;border-color:#C9CEEA}
+.slot.active{border-color:var(--pri);border-style:solid;box-shadow:0 0 0 5px rgba(91,75,219,.16)}
+.slot.good{border-color:var(--ok2);background:var(--ok-soft)}
+.slot.bad{border-color:var(--bad2);background:var(--bad-soft);animation:shake .45s}
+.letters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.letter{min-height:80px;border-radius:18px;background:#fff;border:3px solid var(--line);box-shadow:0 5px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:.12s;padding:4px}
+.letter span{font-size:32px;font-weight:900;color:var(--c);line-height:1}
+.letter small{font-size:12.5px;font-weight:800;color:var(--muted)}
+.letter:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+
+.soca{display:flex;align-items:center;justify-content:center;gap:6px}
+.sc-l{width:58px;height:72px;border-radius:16px;background:var(--c);color:#fff;font-size:42px;font-weight:900;display:grid;place-items:center;box-shadow:0 5px 0 rgba(0,0,0,.16)}
+.sc-f{display:flex;flex-direction:column;align-items:center;font-size:32px;font-weight:900;line-height:1.05;margin-right:8px}
+.sc-f i{display:block;width:36px;height:4px;background:var(--ink);border-radius:2px;margin:4px 0}
+.sc-l.q{background:#fff;color:var(--pri);border:3px dashed var(--pri);box-shadow:none;animation:pulse 1.4s infinite}
+.sc-f .q{color:var(--pri);background:var(--pri-soft);border-radius:8px;padding:0 6px;border:2px dashed var(--pri)}
+.soca.anim>*{animation:pop .5s ease both}
+.soca-cap{text-align:center;font-weight:800;color:var(--muted);margin-top:12px;font-size:16px}
+@media(max-width:400px){.sc-l{width:44px;height:58px;font-size:32px}.sc-f{font-size:26px;margin-right:4px}.sc-f i{width:28px}}
+.bigfrac{display:inline-flex;flex-direction:column;align-items:center;font-size:48px;font-weight:900;line-height:1.1}
+.bigfrac.words{font-size:28px}
+.bigfrac i{display:block;width:100%;min-width:90px;height:5px;background:var(--ink);border-radius:3px;margin:6px 0}
+.legend{margin-top:14px;font-size:14px;font-weight:800;color:var(--muted);text-align:center}
+
+/* SVG */
+.tri text{font-family:inherit}
+.tri .fill{fill:#ECEEFF}
+.tri .side{stroke:#363C6B;stroke-width:5;stroke-linecap:round}
+.tri .side.dashed{stroke:#1D2142;stroke-width:3;stroke-dasharray:9 7;opacity:.85}
+.tri .side.hov{stroke:#9C92F3;stroke-width:8}
+.tri .side.sel{stroke:var(--pri);stroke-width:9}
+.tri .side.good{stroke:var(--ok2);stroke-width:9}
+.tri .side.bad{stroke:var(--bad2);stroke-width:9}
+.tri .hit{stroke:transparent;stroke-width:36;cursor:pointer;pointer-events:stroke;stroke-linecap:round}
+.tri .lbl,.tri .angl,.tri .ral{font-weight:900;font-size:22px;paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round;pointer-events:none}
+.tri .lbl{font-style:normal}
+.tri .ang{fill:rgba(219,39,119,.16);stroke:var(--ang);stroke-width:3}
+.tri .angl{fill:var(--ang)}
+.tri .ra{fill:none;stroke:#363C6B;stroke-width:2.5}
+.tri .ra.hl{fill:rgba(91,75,219,.22);stroke:var(--pri);stroke-width:3}
+.tri .ral{font-size:17px;fill:var(--pri)}
+
+/* Hojas de retroalimentación y ventanas */
+.overlay{position:fixed;inset:0;z-index:200;background:rgba(22,24,54,.5);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease}
+.overlay.center{align-items:center;padding:16px}
+.sheet{width:100%;max-width:700px;background:#fff;border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;animation:slideUp .38s cubic-bezier(.2,.9,.25,1.1)}
+.sheet.ok{border-top:8px solid var(--ok2)}
+.sheet.bad{border-top:8px solid var(--bad2)}
+@media(min-width:760px){.overlay{align-items:center}.sheet{border-radius:28px;animation:pop .35s ease}}
+.fb-head{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.big-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:34px;color:#fff;flex:none;animation:checkPop .55s ease both;font-weight:900}
+.big-ic.ok{background:var(--ok2)}.big-ic.bad{background:var(--bad2)}
+.fb-head h3{font-size:27px}
+.sheet.ok h3{color:var(--ok)}.sheet.bad h3{color:var(--bad)}
+.fb-head p{margin:2px 0 0;font-weight:700;color:var(--muted)}
+.fb-row{display:flex;gap:12px;align-items:flex-start;background:#F6F7FC;border-radius:16px;padding:12px 14px;margin:10px 0;font-size:17px}
+.fb-row .ic{font-size:24px;line-height:1.2}
+.fb-row.hint{background:#FFF8E6}
+.motiv{background:var(--pri-soft);color:var(--pri);border-radius:16px;padding:12px 14px;font-weight:900;text-align:center;margin:10px 0;animation:pop .5s ease both}
+.sheet .btn{margin-top:12px}
+.modal{width:100%;max-width:560px;background:#fff;border-radius:30px;padding:26px 22px;text-align:center;animation:pop .45s ease both;max-height:92vh;overflow:auto}
+.modal h2{font-size:28px;margin:6px 0}
+.modal p{font-weight:700}
+.modal .btns{display:grid;gap:12px;margin-top:18px}
+.badge-big{font-size:68px;line-height:1;animation:checkPop .7s ease both}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+@media(min-width:520px){.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stats-grid>div{background:#F6F7FC;border-radius:16px;padding:12px;text-align:center}
+.stats-grid small{display:block;font-size:13px;font-weight:900;color:var(--muted)}
+.stats-grid b{font-size:21px;overflow-wrap:anywhere}
+.stats-grid .ok{background:var(--ok-soft);color:var(--ok)}
+.stats-grid .bad{background:var(--bad-soft);color:var(--bad)}
+.stats-grid .ok small,.stats-grid .bad small{color:inherit}
+.motivq{background:var(--pri-soft);color:var(--pri);border-radius:18px;padding:14px;font-weight:900;font-size:18px}
+.st-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.srow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.srow .lic{width:50px;height:50px;font-size:24px;border-radius:15px}
+.srow .sr-b{flex:1;min-width:0}
+.srow small{color:var(--muted);font-weight:800;font-size:14px}
+
+#toast{position:fixed;left:50%;top:calc(86px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:16px;font-weight:800;z-index:300;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center;box-shadow:var(--sh)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.cf{position:fixed;top:-20px;z-index:400;border-radius:3px;pointer-events:none;animation:fall linear forwards}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.75)}70%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+@keyframes popDot{0%{transform:scale(1)}40%{transform:scale(1.8)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(91,75,219,.4)}50%{box-shadow:0 0 0 8px rgba(91,75,219,0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes fall{0%{transform:translate3d(0,0,0) rotate(0)}100%{transform:translate3d(var(--dx),110vh,0) rotate(var(--rot))}}
+@keyframes checkPop{0%{transform:scale(0) rotate(-30deg)}60%{transform:scale(1.2) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== Pantalla de bienvenida ===== -->
+<div id="welcome">
+  <div class="wwrap">
+    <div class="whero card hero-card">
+      <div class="kicker">Matemáticas · Trigonometría</div>
+      <h2>Aprende <span class="cO">seno</span>, <span class="cA">coseno</span> y <span class="cH">tangente</span> paso a paso</h2>
+      <div class="hero-tri" id="heroTri"></div>
+      <div id="heroSoca"></div>
+      <ul class="feat">
+        <li>📘 Un tutorial antes de cada lección</li>
+        <li>🪜 Problemas con dibujos de la vida real</li>
+        <li>💡 Pistas para aprender de cada error</li>
+      </ul>
+    </div>
+    <form class="card wcard" id="wForm" autocomplete="off">
+      <div class="wmascot" id="wMascot"></div>
+      <div class="wtitle">Trigo<span>Aventura</span></div>
+      <p class="wsub">Razones trigonométricas en el triángulo rectángulo</p>
+      <label class="field"><span>✍️ Tu nombre</span>
+        <input class="inp" id="inName" maxlength="40" placeholder="Ej: Juan Pérez" autocomplete="off">
+      </label>
+      <div class="field"><span>🎓 Tu grado</span>
+        <div class="grades" id="grades"></div>
+      </div>
+      <div class="werr" id="wErr" role="alert"></div>
+      <button type="submit" class="btn primary block" id="btnStart">🚀 Comenzar</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Aplicación ===== -->
+<div id="app" class="hidden">
+  <header id="topbar">
+    <div class="tb">
+      <button class="home" id="btnHome" aria-label="Ir al menú principal" title="Inicio">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>
+      </button>
+      <div class="who"><div class="nm" id="tName"></div><div class="gr" id="tGrade"></div></div>
+      <div class="chips">
+        <div class="chip" title="Tiempo transcurrido"><span class="ti">⏱</span><span id="tTime">00:00</span></div>
+        <div class="chip ok" id="cOk" title="Aciertos">✔ <span id="tOk">0</span></div>
+        <div class="chip bad" id="cBad" title="Errores">✖ <span id="tBad">0</span></div>
+      </div>
+    </div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<div id="sheet" class="overlay hidden"></div>
+<div id="modal" class="overlay center hidden"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="fx" aria-hidden="true"></div>
+
+<script>
+{
+'use strict';
+/* ================= Constantes ================= */
+const GOAL=12, SKEY='trigoaventura-session-v1', LKEY='trigoaventura-student-v1';
+const COL={H:'#9333EA',O:'#EA580C',A:'#2563EB'};
+const PINK='#DB2777';
+const NAME={H:'hipotenusa',O:'cateto opuesto',A:'cateto adyacente'};
+const NAMEC={H:'Hipotenusa',O:'Cateto opuesto',A:'Cateto adyacente'};
+const ART={H:'la hipotenusa',O:'el cateto opuesto',A:'el cateto adyacente'};
+const FN={sen:{num:'O',den:'H',L:'S',full:'seno',c:'#DB2777'},cos:{num:'A',den:'H',L:'C',full:'coseno',c:'#0891B2'},tan:{num:'O',den:'A',L:'T',full:'tangente',c:'#16A34A'}};
+const ELF={sen:'el seno',cos:'el coseno',tan:'la tangente'};
+const DEL={sen:'del seno',cos:'del coseno',tan:'de la tangente'};
+const LETTER_COL={S:FN.sen.c,C:FN.cos.c,T:FN.tan.c,O:COL.O,A:COL.A,H:COL.H};
+const OK_T=['¡Excelente!','¡Muy bien!','¡Correcto!','¡Genial!','¡Bien hecho!'];
+const MOTIV=['¡Excelente!','¡Sigue así!','Cada vez eres mejor.','Buen trabajo.','¡No te rindas!','¡Lo estás logrando!','¡Qué buena concentración!'];
+const ENC=['Equivocarse es parte de aprender. ¡Tú puedes!','No pasa nada: lee la pista y vuelve a intentarlo.','¡Casi! Revisa con calma y corrige.','Cada error te acerca a la respuesta correcta.'];
+const MS_ICON=['⭐','🌟','🏆'];
+const HINT_ALL='Recuerda: la <b class="cH">hipotenusa</b> está frente al ángulo recto; el <b class="cO">opuesto</b> está enfrente del ángulo marcado; el <b class="cA">adyacente</b> toca el ángulo marcado.';
+const PAIR_HINT='<b>O</b> y <b>H</b> → S (seno) · <b>A</b> y <b>H</b> → C (coseno) · <b>O</b> y <b>A</b> → T (tangente)';
+const HINT_ROLE={H:'La hipotenusa es el lado más largo y está frente al ángulo recto (el cuadrito).',O:'El cateto opuesto está enfrente del ángulo θ: no lo toca.',A:'El cateto adyacente es el cateto que toca al ángulo θ.'};
+const TRIPLES=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[12,16,20],[7,24,25],[15,20,25],[10,24,26],[20,21,29],[12,5,13],[15,8,17],[4,3,5],[16,12,20]];
+const MASCOT=`<svg viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="62" cy="104" rx="40" ry="5" fill="#1D2142" opacity=".12"/><path d="M14 96 L104 96 L104 12 Z" fill="#6E5FEA" stroke="#3F31B0" stroke-width="5" stroke-linejoin="round"/><path d="M90 96 V82 H104" fill="none" stroke="#fff" stroke-width="3.5"/><circle cx="66" cy="66" r="8" fill="#fff"/><circle cx="68" cy="67" r="4" fill="#1D2142"/><circle cx="88" cy="56" r="8" fill="#fff"/><circle cx="90" cy="57" r="4" fill="#1D2142"/><path d="M64 80 Q74 88 86 78" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="56" cy="80" r="4" fill="#FF9EC7" opacity=".85"/></svg>`;
+
+/* ================= Utilidades ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const dec=(n,d=1)=>(Math.round(n*10**d)/10**d).toFixed(d).replace('.',',');
+const fmt3=v=>v.toFixed(3).replace('.',',');
+const fmtN=n=>Number.isInteger(n)?String(n):String(Math.round(n*100)/100).replace('.',',');
+const fmtTime=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return h?`${h}:${p(m)}:${p(x)}`:`${p(m)}:${p(x)}`;};
+const trig=a=>{const r=a*Math.PI/180;return{sen:+Math.sin(r).toFixed(3),cos:+Math.cos(r).toFixed(3),tan:+Math.tan(r).toFixed(3)};};
+const close=(a,b)=>Math.abs(a-b)<=Math.max(.11,Math.abs(b)*.012);
+function parseNum(s){s=String(s).trim().replace(/\s/g,'').replace(',','.');if(s==='')return null;if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s))return NaN;return parseFloat(s);}
+const ifr=(n,d,cn,cd)=>`<span class="ifr"><span${cn?` style="color:${cn}"`:''}>${n}</span><span${cd?` style="color:${cd}"`:''}>${d}</span></span>`;
+const ifrR=(n,d)=>ifr(n,d,COL[n],COL[d]);
+const roleMap=ref=>ref==='A'?{H:'AC',O:'BC',A:'AB'}:{H:'AC',O:'AB',A:'BC'};
+const sideRole=(ref,side)=>{const m=roleMap(ref);return Object.keys(m).find(k=>m[k]===side);};
+function roleDeco(ref,which=['H','O','A'],text){const R=roleMap(ref),colors={},labels={};for(const r of which){colors[R[r]]=COL[r];labels[R[r]]=text?text[r]:r;}return{colors,labels};}
+
+/* ================= Dibujo de triángulos (SVG) ================= */
+function triSVG(o){
+  const W=o.W||340,HH=o.H||250,pad=o.pad??52,h=o.h||.75;
+  const P={A:[0,h],B:[1,h],C:[1,0]};
+  for(const k in P){let [x,y]=P[k];if(o.flip)x=-x;for(let i=0;i<(o.rot||0);i++){const nx=-y,ny=x;x=nx;y=ny;}P[k]=[x,y];}
+  const xs=['A','B','C'].map(k=>P[k][0]),ys=['A','B','C'].map(k=>P[k][1]);
+  const mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);
+  const s=Math.min((W-2*pad)/(mxx-mnx),(HH-2*pad)/(mxy-mny));
+  const ox=(W-(mxx-mnx)*s)/2-mnx*s,oy=(HH-(mxy-mny)*s)/2-mny*s;
+  for(const k in P)P[k]=[P[k][0]*s+ox,P[k][1]*s+oy];
+  return drawTri(P,{...o,W,HH});
+}
+function drawTri(P,o){
+  const W=o.W,HH=o.HH;
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(a,k)=>[a[0]*k,a[1]*k],nrm=a=>{const l=Math.hypot(a[0],a[1])||1;return[a[0]/l,a[1]/l];},f=n=>n.toFixed(1),pt=p=>p.map(f).join(',');
+  const G=mul(add(add(P.A,P.B),P.C),1/3);
+  const SIDES={AB:['A','B'],BC:['B','C'],AC:['A','C']};
+  let s=`<svg class="tri${o.clickable?' clickable':''}" viewBox="0 0 ${W} ${HH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${o.aria||'Triángulo rectángulo'}">`;
+  if(o.bg)s+=o.bg;
+  if(!o.scene)s+=`<polygon class="fill" points="${['A','B','C'].map(k=>pt(P[k])).join(' ')}"/>`;
+  let angLabel='';
+  if(o.ref&&o.angleText!=null){
+    const V=P[o.ref],others=['A','B','C'].filter(k=>k!==o.ref);
+    const u1=nrm(sub(P[others[0]],V)),u2=nrm(sub(P[others[1]],V)),r=o.ar||34;
+    const p1=add(V,mul(u1,r)),p2=add(V,mul(u2,r)),sw=(u1[0]*u2[1]-u1[1]*u2[0])>0?1:0;
+    s+=`<path class="ang" d="M${pt(V)} L${pt(p1)} A${r} ${r} 0 0 ${sw} ${pt(p2)} Z"/>`;
+    const lp=add(V,mul(nrm(add(u1,u2)),r+(String(o.angleText).length>1?26:16)));
+    angLabel=`<text class="angl" x="${f(lp[0])}" y="${f(lp[1])}" text-anchor="middle" dominant-baseline="central">${o.angleText}</text>`;
+  }
+  {const B=P.B,v1=mul(nrm(sub(P.A,B)),15),v2=mul(nrm(sub(P.C,B)),15);
+   s+=`<polyline class="ra${o.raText?' hl':''}" points="${pt(add(B,v1))} ${pt(add(add(B,v1),v2))} ${pt(add(B,v2))}"/>`;
+   if(o.raText){const p=add(B,mul(nrm(sub(G,B)),44));s+=`<text class="ral" x="${f(p[0])}" y="${f(p[1])}" text-anchor="middle" dominant-baseline="central">${o.raText}</text>`;}}
+  for(const id in SIDES){const[a,b]=SIDES[id].map(k=>P[k]),c=o.colors&&o.colors[id];
+    s+=`<line class="side${o.dashed?' dashed':''}" data-side="${id}" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"${c?` style="stroke:${c}"`:''}/>`;}
+  s+=angLabel;
+  if(o.labels)for(const id in SIDES){const t=o.labels[id];if(t==null||t==='')continue;
+    const[a,b]=SIDES[id].map(k=>P[k]),m=mul(add(a,b),.5);let n=nrm([-(b[1]-a[1]),b[0]-a[0]]);
+    if((m[0]-G[0])*n[0]+(m[1]-G[1])*n[1]<0)n=mul(n,-1);
+    if(o.inside&&o.inside[id])n=mul(n,-1);
+    const tw=String(t).length*12+4,off=16+Math.abs(n[0])*tw/2+Math.abs(n[1])*12,p=add(m,mul(n,off));
+    const c=(o.lcolors&&o.lcolors[id])||(o.colors&&o.colors[id])||'#1D2142';
+    s+=`<text class="lbl" x="${f(p[0])}" y="${f(p[1])}" text-anchor="middle" dominant-baseline="central" fill="${c}">${t}</text>`;}
+  if(o.clickable)for(const id in SIDES){const[a,b]=SIDES[id].map(k=>P[k]);s+=`<line class="hit" data-side="${id}" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"><title>Lado</title></line>`;}
+  return s+'</svg>';
+}
+function randTri(simple){
+  const t=pick(TRIPLES),lg=shuffle([t[0],t[1]]),ref=pick(['A','C']);
+  const AB=lg[0],BC=lg[1],AC=t[2];
+  return{AB,BC,AC,ref,R:roleMap(ref),side:{AB,BC,AC},V:{H:AC,O:ref==='A'?BC:AB,A:ref==='A'?AB:BC},
+    geo:{h:clamp(BC/AB,.5,1.5),ref,flip:Math.random()<.5,rot:simple?0:pick([0,0,1,2,3])}};
+}
+const tri0=o=>triSVG({h:.68,...o});
+function pythSVG(){
+  const B=[130,150],A=[202,150],C=[130,96],v=[54,-72];
+  const ln=(p,q)=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"/>`;
+  let gB='',gO='',gH='';
+  for(let i=1;i<4;i++){gB+=ln([130+18*i,150],[130+18*i,222])+ln([130,150+18*i],[202,150+18*i]);}
+  for(let i=1;i<3;i++){gO+=ln([130-18*i,96],[130-18*i,150])+ln([76,96+18*i],[130,96+18*i]);}
+  const u=[(C[0]-A[0])/5,(C[1]-A[1])/5],w=[v[0]/5,v[1]/5];
+  for(let i=1;i<5;i++){const p=[A[0]+u[0]*i,A[1]+u[1]*i],q=[A[0]+w[0]*i,A[1]+w[1]*i];gH+=ln(p,[p[0]+v[0],p[1]+v[1]])+ln(q,[q[0]+C[0]-A[0],q[1]+C[1]-A[1]]);}
+  return `<svg class="tri" viewBox="56 10 214 228" role="img" aria-label="Cuadrados sobre los lados de un triángulo 3, 4, 5">
+  <polygon points="130,150 202,150 202,222 130,222" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"/><g stroke="#93C5FD" stroke-width="1.5">${gB}</g>
+  <polygon points="130,150 130,96 76,96 76,150" fill="#FFEDD5" stroke="#EA580C" stroke-width="3"/><g stroke="#FDBA74" stroke-width="1.5">${gO}</g>
+  <polygon points="202,150 130,96 184,24 256,78" fill="#F3E8FF" stroke="#9333EA" stroke-width="3"/><g stroke="#D8B4FE" stroke-width="1.5">${gH}</g>
+  <polygon points="130,150 202,150 130,96" fill="#fff" stroke="#1D2142" stroke-width="3.5" stroke-linejoin="round"/>
+  <text class="lbl" x="103" y="124" text-anchor="middle" dominant-baseline="central" fill="#EA580C">9</text>
+  <text class="lbl" x="166" y="187" text-anchor="middle" dominant-baseline="central" fill="#2563EB">16</text>
+  <text class="lbl" x="193" y="88" text-anchor="middle" dominant-baseline="central" fill="#9333EA">25</text>
+  <text x="140" y="124" font-size="15" font-weight="900" fill="#EA580C">3</text>
+  <text x="160" y="146" font-size="15" font-weight="900" fill="#2563EB">4</text>
+  <text x="163" y="126" font-size="15" font-weight="900" fill="#9333EA">5</text></svg>`;
+}
+function socaHTML(o={}){
+  const SOCA=[{t:'L',v:'S',c:FN.sen.c},{t:'F',n:'O',d:'H'},{t:'L',v:'C',c:FN.cos.c},{t:'F',n:'A',d:'H'},{t:'L',v:'T',c:FN.tan.c},{t:'F',n:'O',d:'A'}];
+  let i=0,k=0,out=`<div class="soca${o.anim?' anim':''}" aria-label="SOCATOA: S igual O sobre H, C igual A sobre H, T igual O sobre A">`;
+  for(const p of SOCA){
+    if(p.t==='L'){const q=o.blank===i;out+=`<div class="sc-l${q?' q':''}" style="--c:${p.c};animation-delay:${(k++*.13).toFixed(2)}s">${q?'?':p.v}</div>`;i++;}
+    else{const qn=o.blank===i,qd=o.blank===i+1;out+=`<div class="sc-f" style="animation-delay:${(k++*.13).toFixed(2)}s"><span class="${qn?'q':''}"${qn?'':` style="color:${COL[p.n]}"`}>${qn?'?':p.n}</span><i></i><span class="${qd?'q':''}"${qd?'':` style="color:${COL[p.d]}"`}>${qd?'?':p.d}</span></div>`;i+=2;}
+  }
+  return out+'</div>';
+}
+const SOCA_FLAT=['S','O','H','C','A','H','T','O','A'];
+
+/* ================= Escenas de la vida real ================= */
+const SKY=(c1='#CDE7FF',c2='#F3F9FF')=>`<defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="360" height="260" fill="url(#skyG)"/>`;
+const cloud=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".95"><ellipse cx="0" cy="0" rx="22" ry="12"/><ellipse cx="16" cy="-6" rx="16" ry="12"/><ellipse cx="-14" cy="-4" rx="12" ry="9"/></g>`;
+const person=(x,g,hx,hy,col='#5B4BDB')=>`<g stroke-linecap="round"><circle cx="${x}" cy="${g-50}" r="9" fill="#FBBF8A"/><line x1="${x}" y1="${g-40}" x2="${x}" y2="${g-18}" stroke="${col}" stroke-width="7"/><line x1="${x}" y1="${g-18}" x2="${x-7}" y2="${g}" stroke="#1D2142" stroke-width="5"/><line x1="${x}" y1="${g-18}" x2="${x+7}" y2="${g}" stroke="#1D2142" stroke-width="5"/><line x1="${x}" y1="${g-34}" x2="${hx}" y2="${hy}" stroke="#FBBF8A" stroke-width="5"/></g>`;
+function bricks(x,y,w,h){let s='<g stroke="#C97F58" stroke-width="1.5">';for(let yy=y+16,i=0;yy<y+h;yy+=16,i++){s+=`<line x1="${x}" y1="${yy}" x2="${x+w}" y2="${yy}"/>`;for(let xx=x+(i%2?10:26);xx<x+w;xx+=32)s+=`<line x1="${xx}" y1="${yy-16}" x2="${xx}" y2="${yy}"/>`;}return s+'</g>';}
+function ladderSVG(x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),nx=-dy/l*8,ny=dx/l*8;let s=`<g stroke="#8B5A2B" stroke-linecap="round"><line x1="${x1+nx}" y1="${y1+ny}" x2="${x2+nx}" y2="${y2+ny}" stroke-width="5"/><line x1="${x1-nx}" y1="${y1-ny}" x2="${x2-nx}" y2="${y2-ny}" stroke-width="5"/>`;for(let i=1;i<10;i++){const t=i/10,px=x1+dx*t,py=y1+dy*t;s+=`<line x1="${px+nx}" y1="${py+ny}" x2="${px-nx}" y2="${py-ny}" stroke-width="4"/>`;}return s+'</g>';}
+function lighthouse(){const L=y=>268+(203-y)/159*6,R=y=>296-(203-y)/159*6,band=(a,b)=>`<polygon points="${L(a)},${a} ${R(a)},${a} ${R(b)},${b} ${L(b)},${b}" fill="#EF4444"/>`;
+  return `<ellipse cx="282" cy="206" rx="46" ry="9" fill="#78716C"/><polygon points="268,203 296,203 290,58 274,58" fill="#fff" stroke="#334155" stroke-width="2"/>${band(170,188)}${band(118,136)}${band(66,84)}<rect x="270" y="52" width="24" height="6" fill="#334155"/><rect x="274" y="38" width="16" height="14" fill="#FDE047" stroke="#334155" stroke-width="2"/><polygon points="270,38 294,38 282,26" fill="#DC2626"/>`;}
+function rampDeco(){const ys=x=>215-(x-46)*(69/240);let s=`<line x1="60" y1="${ys(60)-20}" x2="286" y2="${ys(286)-20}" stroke="#475569" stroke-width="3"/>`;for(const x of [80,150,220])s+=`<line x1="${x}" y1="${ys(x)}" x2="${x}" y2="${ys(x)-20}" stroke="#475569" stroke-width="3"/>`;return s;}
+const SCENES=[
+ {id:'escalera',title:'La escalera',pts:{V:[80,215],R:[262,215],T:[262,60]},unit:'m',
+  roles:{H:'la escalera',O:'la altura que alcanza en la pared',A:'la distancia del pie de la escalera a la pared'},
+  draw:()=>SKY()+`<rect y="215" width="360" height="45" fill="#D9C9A8"/><rect x="262" y="16" width="98" height="199" fill="#E9A47C"/>${bricks(262,16,98,199)}${ladderSVG(80,215,262,60)}`,
+  probs:[
+   {k:'H',f:'O',angs:[55,60,65,70,75],K:[4,9],q:v=>`Una escalera de <b>${v.K} m</b> está apoyada en una pared y forma un ángulo de <b>${v.a}°</b> con el piso. ¿A qué <b>altura</b> de la pared llega la escalera?`},
+   {k:'H',f:'A',angs:[55,60,65,70,75],K:[4,9],q:v=>`Una escalera de <b>${v.K} m</b> se apoya en una pared formando un ángulo de <b>${v.a}°</b> con el piso. ¿A qué <b>distancia de la pared</b> está el pie de la escalera?`},
+   {k:'O',f:'H',angs:[60,65,70,75],K:[3,8],q:v=>`Para llegar a una ventana que está a <b>${v.K} m</b> de altura, se apoya una escalera que forma un ángulo de <b>${v.a}°</b> con el piso. ¿Cuánto debe <b>medir la escalera</b>?`}]},
+ {id:'cometa',title:'La cometa',pts:{V:[80,186],R:[296,186],T:[296,58]},unit:'m',
+  roles:{H:'la cuerda',O:'la altura de la cometa sobre la mano',A:'la distancia horizontal hasta la cometa'},
+  draw:()=>SKY()+cloud(110,46)+cloud(210,90,.8)+`<rect y="215" width="360" height="45" fill="#86D08A"/>${person(64,215,80,186,'#F97316')}<line x1="80" y1="186" x2="296" y2="58" stroke="#475569" stroke-width="1.5"/><g transform="translate(296 58)"><path d="M0 -26 L17 0 L0 30 L-17 0Z" fill="#F43F5E" stroke="#9F1239" stroke-width="2"/><path d="M0 -26 V30 M-17 0 H17" stroke="#9F1239" stroke-width="1.5"/><path d="M0 30 q10 10 0 20 q-10 10 0 20" fill="none" stroke="#9F1239" stroke-width="2"/></g>`,
+  probs:[
+   {k:'H',f:'O',angs:[30,35,40,45,50,55,60],K:[20,60],q:v=>`Sofía eleva una cometa con una cuerda de <b>${v.K} m</b> totalmente estirada. La cuerda forma un ángulo de <b>${v.a}°</b> con la horizontal. ¿A qué <b>altura</b> sobre su mano está la cometa?`},
+   {k:'H',f:'A',angs:[30,35,40,45,50,55,60],K:[20,60],q:v=>`Una cometa está atada a una cuerda de <b>${v.K} m</b> que forma un ángulo de <b>${v.a}°</b> con la horizontal. ¿Cuál es la <b>distancia horizontal</b> entre la mano y la cometa?`},
+   {k:'O',f:'H',angs:[30,35,40,45,50,55,60],K:[15,40],q:v=>`Una cometa vuela a <b>${v.K} m</b> de altura sobre la mano de quien la sostiene. La cuerda forma un ángulo de <b>${v.a}°</b> con la horizontal. ¿Cuánto mide la <b>cuerda</b>?`}]},
+ {id:'arbol',title:'El árbol y su sombra',pts:{V:[70,215],R:[272,215],T:[272,58]},unit:'m',
+  roles:{H:'el rayo de sol',O:'la altura del árbol',A:'la sombra del árbol'},
+  draw:()=>SKY('#FFF1C9','#FFFBEA')+`<g stroke="#F59E0B" stroke-width="3" stroke-linecap="round"><line x1="42" y1="10" x2="42" y2="16"/><line x1="42" y1="68" x2="42" y2="74"/><line x1="10" y1="42" x2="16" y2="42"/><line x1="68" y1="42" x2="74" y2="42"/><line x1="20" y1="20" x2="24" y2="24"/><line x1="60" y1="60" x2="64" y2="64"/><line x1="64" y1="20" x2="60" y2="24"/><line x1="20" y1="64" x2="24" y2="60"/></g><circle cx="42" cy="42" r="20" fill="#FDE047" stroke="#F59E0B" stroke-width="3"/><rect y="215" width="360" height="45" fill="#9AD79C"/><path d="M70 215 L272 215 L272 224 L70 219Z" fill="#334155" opacity=".35"/><rect x="264" y="128" width="16" height="87" rx="3" fill="#92400E"/><circle cx="250" cy="112" r="24" fill="#16A34A"/><circle cx="294" cy="112" r="24" fill="#16A34A"/><circle cx="272" cy="96" r="38" fill="#22C55E"/>`,
+  probs:[
+   {k:'A',f:'O',angs:[30,35,40,45,50,55,60],K:[5,16],q:v=>`Un árbol proyecta una sombra de <b>${v.K} m</b> cuando los rayos del sol llegan al suelo con un ángulo de <b>${v.a}°</b>. ¿Cuál es la <b>altura del árbol</b>?`},
+   {k:'O',f:'A',angs:[30,35,40,45,50,55,60],K:[4,15],q:v=>`Un árbol de <b>${v.K} m</b> de altura proyecta una sombra. Los rayos del sol forman un ángulo de <b>${v.a}°</b> con el suelo. ¿Cuánto mide la <b>sombra</b>?`},
+   {k:'O',f:'H',angs:[30,35,40,45,50,55,60],K:[4,15],q:v=>`Un árbol mide <b>${v.K} m</b> de altura y los rayos del sol forman <b>${v.a}°</b> con el suelo. ¿Qué <b>longitud</b> tiene el rayo de sol que va desde la punta del árbol hasta el final de la sombra?`}]},
+ {id:'edificio',title:'El edificio',pts:{V:[72,215],R:[248,215],T:[248,34]},unit:'m',
+  roles:{H:'la línea de visión',O:'la altura del edificio',A:'la distancia hasta el edificio'},
+  draw:()=>{let w='';for(let r=0;r<8;r++)for(let c=0;c<4;c++)w+=`<rect x="${258+c*21}" y="${46+r*21}" width="13" height="14" rx="2" fill="${(r+c)%3?'#BAE6FD':'#FDE68A'}"/>`;
+   return SKY()+cloud(120,46,.9)+`<rect y="215" width="360" height="45" fill="#CBD5E1"/><rect x="248" y="34" width="96" height="181" fill="#64748B"/><rect x="244" y="28" width="104" height="8" fill="#475569"/>${w}${person(50,215,62,170,'#16A34A')}`;},
+  probs:[
+   {k:'A',f:'O',angs:[30,35,40,45,50,55,60],K:[15,50],q:v=>`Desde un punto en el suelo a <b>${v.K} m</b> de un edificio, se observa la parte más alta con un ángulo de elevación de <b>${v.a}°</b>. ¿Cuál es la <b>altura del edificio</b>?`},
+   {k:'O',f:'A',angs:[30,35,40,45,50,55,60],K:[20,60],q:v=>`Un edificio mide <b>${v.K} m</b> de altura. ¿A qué <b>distancia</b> de su base hay que ubicarse para ver la parte más alta con un ángulo de elevación de <b>${v.a}°</b>?`},
+   {k:'A',f:'H',angs:[30,35,40,45,50,55,60],K:[15,50],q:v=>`Desde un punto a <b>${v.K} m</b> de un edificio se ve su parte más alta con un ángulo de elevación de <b>${v.a}°</b>. ¿Cuál es la <b>distancia en línea recta</b> desde ese punto hasta la parte más alta?`}]},
+ {id:'rampa',title:'La rampa',pts:{V:[46,215],R:[286,215],T:[286,146]},unit:'m',
+  roles:{H:'la rampa',O:'la altura de la entrada',A:'la distancia horizontal de la rampa'},
+  draw:()=>SKY()+cloud(90,50)+`<rect y="215" width="360" height="45" fill="#A7D8A9"/><rect x="286" y="40" width="74" height="175" fill="#FDE68A" stroke="#E2B93B" stroke-width="2"/><rect x="306" y="88" width="34" height="58" rx="3" fill="#7C3AED"/><circle cx="333" cy="118" r="3" fill="#FDE68A"/><polygon points="46,215 286,215 286,146" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>${rampDeco()}<rect x="286" y="146" width="74" height="69" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>`,
+  probs:[
+   {k:'H',f:'O',angs:[8,10,12,15],K:[4,12],q:v=>`Una rampa para silla de ruedas mide <b>${v.K} m</b> de largo y forma un ángulo de <b>${v.a}°</b> con el suelo. ¿Qué <b>altura</b> alcanza la rampa?`},
+   {k:'H',f:'A',angs:[8,10,12,15],K:[4,12],q:v=>`Una rampa de <b>${v.K} m</b> forma un ángulo de <b>${v.a}°</b> con el suelo. ¿Cuánto <b>espacio horizontal</b> ocupa?`},
+   {k:'O',f:'H',angs:[8,10,12,15],K:[1,3],q:v=>`La entrada de un edificio está a <b>${v.K} m</b> de altura. Se construye una rampa que forma un ángulo de <b>${v.a}°</b> con el suelo. ¿Cuánto debe <b>medir la rampa</b>?`}]},
+ {id:'avion',title:'El avión',pts:{V:[56,215],R:[300,215],T:[300,64]},unit:'m',
+  roles:{H:'la trayectoria del avión',O:'la altura del avión',A:'la distancia horizontal recorrida'},
+  draw:()=>SKY()+cloud(90,60)+cloud(200,40,.8)+`<rect y="215" width="360" height="45" fill="#94A3B8"/><rect y="215" width="360" height="22" fill="#475569"/><g stroke="#fff" stroke-width="3">${[20,70,120,170,220,270,320].map(x=>`<line x1="${x}" y1="226" x2="${x+24}" y2="226"/>`).join('')}</g><g transform="translate(300 64) rotate(-32)"><path d="M-30 0 Q-30 -7 -20 -7 L22 -7 Q34 -6 36 0 Q34 6 22 7 L-20 7 Q-30 7 -30 0Z" fill="#fff" stroke="#334155" stroke-width="2"/><path d="M-4 -6 L-14 -26 L-6 -26 L10 -6Z" fill="#5B4BDB"/><path d="M-4 6 L-12 22 L-5 22 L8 6Z" fill="#5B4BDB"/><path d="M-24 -6 L-32 -18 L-25 -18 L-16 -6Z" fill="#5B4BDB"/><circle cx="22" cy="-1" r="2.5" fill="#38BDF8"/><circle cx="12" cy="-1" r="2.5" fill="#38BDF8"/><circle cx="2" cy="-1" r="2.5" fill="#38BDF8"/></g>`,
+  probs:[
+   {k:'H',f:'O',angs:[10,12,15,18,20,25],K:()=>rnd(5,30)*100,q:v=>`Un avión despega y recorre <b>${v.K} m</b> en línea recta con un ángulo de <b>${v.a}°</b> respecto al suelo. ¿A qué <b>altura</b> se encuentra?`},
+   {k:'H',f:'A',angs:[10,12,15,18,20,25],K:()=>rnd(5,30)*100,q:v=>`Un avión despega y recorre <b>${v.K} m</b> en línea recta con un ángulo de <b>${v.a}°</b>. ¿Qué <b>distancia horizontal</b> ha avanzado sobre la pista?`},
+   {k:'O',f:'H',angs:[10,12,15,18,20,25],K:()=>rnd(2,10)*100,q:v=>`Un avión debe alcanzar una altura de <b>${v.K} m</b> subiendo con un ángulo constante de <b>${v.a}°</b>. ¿Qué <b>distancia</b> recorre en el aire?`}]},
+ {id:'faro',title:'El faro y el barco',pts:{V:[78,203],R:[282,203],T:[282,40]},unit:'m',
+  roles:{H:'la línea de visión',O:'la altura del faro',A:'la distancia del barco al faro'},
+  draw:()=>SKY('#BFE3FF','#EAF6FF')+cloud(150,40,.8)+`<rect y="203" width="360" height="57" fill="#38BDF8"/><path d="M0 222 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#E0F2FE" stroke-width="2"/>${lighthouse()}<path d="M46 198 L110 198 L98 212 L58 212Z" fill="#92400E"/><line x1="78" y1="198" x2="78" y2="160" stroke="#475569" stroke-width="3"/><polygon points="80,162 80,194 104,194" fill="#fff" stroke="#94A3B8" stroke-width="1.5"/>`,
+  probs:[
+   {k:'O',f:'A',angs:[10,15,20,25,30],K:[20,50],q:v=>`Desde un barco se observa la parte más alta de un faro de <b>${v.K} m</b> con un ángulo de elevación de <b>${v.a}°</b>. ¿A qué <b>distancia</b> del faro está el barco?`},
+   {k:'A',f:'O',angs:[10,15,20,25,30],K:[60,200],q:v=>`Un barco está a <b>${v.K} m</b> de un faro. Desde el barco se ve la parte más alta del faro con un ángulo de elevación de <b>${v.a}°</b>. ¿Cuál es la <b>altura del faro</b>?`}]},
+ {id:'tobogan',title:'El tobogán',pts:{V:[66,215],R:[270,215],T:[270,72]},unit:'m',
+  roles:{H:'el tobogán',O:'la altura del tobogán',A:'la distancia horizontal'},
+  draw:()=>{let r='';for(let y=92;y<212;y+=20)r+=`<line x1="270" y1="${y}" x2="304" y2="${y}"/>`;
+   return SKY()+cloud(100,50)+`<rect y="215" width="360" height="45" fill="#86D08A"/><g stroke="#64748B" stroke-width="6" stroke-linecap="round"><line x1="270" y1="70" x2="270" y2="215"/><line x1="304" y1="70" x2="304" y2="215"/></g><g stroke="#64748B" stroke-width="4">${r}</g><rect x="264" y="64" width="46" height="10" rx="3" fill="#F59E0B"/><polygon points="260,64 314,64 287,36" fill="#EF4444"/><line x1="270" y1="72" x2="66" y2="215" stroke="#F97316" stroke-width="14" stroke-linecap="round"/><line x1="270" y1="72" x2="66" y2="215" stroke="#FDBA74" stroke-width="5" stroke-linecap="round"/><line x1="66" y1="215" x2="40" y2="215" stroke="#F97316" stroke-width="12" stroke-linecap="round"/>`;},
+  probs:[
+   {k:'O',f:'H',angs:[30,35,40,45],K:[2,5],q:v=>`Un tobogán tiene una altura de <b>${v.K} m</b> y forma un ángulo de <b>${v.a}°</b> con el suelo. ¿Cuánto mide el <b>tobogán</b>?`},
+   {k:'H',f:'O',angs:[30,35,40,45],K:[4,9],q:v=>`Un tobogán de <b>${v.K} m</b> de largo forma un ángulo de <b>${v.a}°</b> con el suelo. ¿Qué <b>altura</b> tiene?`},
+   {k:'H',f:'A',angs:[30,35,40,45],K:[4,9],q:v=>`Un tobogán de <b>${v.K} m</b> de largo forma un ángulo de <b>${v.a}°</b> con el suelo. ¿Qué <b>distancia horizontal</b> ocupa?`}]}
+];
+function sceneSVG(sc,labByRole,angTxt,colByRole={}){
+  const P={A:sc.pts.V,B:sc.pts.R,C:sc.pts.T},m=roleMap('A'),labels={},lcolors={};
+  for(const r in labByRole)labels[m[r]]=labByRole[r];
+  for(const r in colByRole)lcolors[m[r]]=colByRole[r];
+  return drawTri(P,{W:360,HH:260,bg:sc.draw(),scene:true,dashed:true,ref:'A',angleText:angTxt,labels,lcolors,inside:{BC:true},ar:38,aria:sc.title});
+}
+
+/* ================= Piezas de interfaz ================= */
+const box=(k,cls='',im='numeric')=>`<input class="box ${cls}" data-k="${k}" inputmode="${im}" autocomplete="off" maxlength="8" enterkeyhint="next" aria-label="Casilla de respuesta">`;
+const fracBox=(n,d)=>`<span class="frac">${box(n)}<span class="bar"></span>${box(d)}</span>`;
+const stepHTML=(n,q,inner)=>`<div class="step" data-step="${n}"><div class="st-n">Paso ${n}</div><div class="st-q">${q}</div>${inner}</div>`;
+function choicesHTML(g,opts,cols){return `<div class="choices" data-g="${g}" style="--cols:${cols||opts.length}">${opts.map(o=>`<button type="button" class="choice" data-v="${o.v}">${o.big?`<span class="big"${o.c?` style="color:${o.c}"`:''}>${o.big}</span>`:''}${o.sm?`<span class="sm">${o.sm}</span>`:''}${o.html||''}</button>`).join('')}</div>`;}
+const ROLE_OPTS=[{v:'H',big:'H',sm:'Hipotenusa',c:COL.H},{v:'O',big:'O',sm:'Cateto opuesto',c:COL.O},{v:'A',big:'A',sm:'Cateto adyacente',c:COL.A}];
+const RATIO_OPTS=[{v:'sen',big:'S',sm:'sen = O/H',c:FN.sen.c},{v:'cos',big:'C',sm:'cos = A/H',c:FN.cos.c},{v:'tan',big:'T',sm:'tan = O/A',c:FN.tan.c}];
+const FNAME_OPTS=[{v:'sen',big:'S',sm:'Seno',c:FN.sen.c},{v:'cos',big:'C',sm:'Coseno',c:FN.cos.c},{v:'tan',big:'T',sm:'Tangente',c:FN.tan.c}];
+const tvHTML=(a,tv)=>`<div class="tv"><span class="tv-t">📋 Valores para ${a}° (no necesitas calculadora)</span><span>sen ${a}° = ${fmt3(tv.sen)}</span><span>cos ${a}° = ${fmt3(tv.cos)}</span><span>tan ${a}° = ${fmt3(tv.tan)}</span></div>`;
+const sel=(root,g)=>{const b=root.querySelector(`.choices[data-g="${g}"] .choice.sel`);return b?b.dataset.v:null;};
+const num=(root,k)=>parseNum(root.querySelector(`input[data-k="${k}"]`).value);
+const INC=msg=>({incomplete:true,msg});
+const NANR={incomplete:true,msg:'✏️ Escribe solo números (para decimales puedes usar coma o punto).'};
+function flash(el,ok){if(!el)return;el.classList.remove('good','bad');void el.getBoundingClientRect();el.classList.add(ok?'good':'bad');}
+const markK=(root,k,ok)=>flash(root.querySelector(`[data-k="${k}"]`),ok);
+const markG=(root,g,ok)=>flash(root.querySelector(`.choices[data-g="${g}"]`),ok);
+const markStep=(root,n,ok)=>flash(root.querySelector(`.step[data-step="${n}"]`),ok);
+
+/* ================= Diagnóstico de errores ================= */
+function diagFrac(fn,n,d,V){
+  const F=FN[fn],N=V[F.num],D=V[F.den];
+  if(d!==0&&Math.abs(n*D-d*N)<1e-9)return{ok:true};
+  if(d===0)return{ok:false,badN:false,badD:true,where:'Escribiste 0 en el denominador.',review:'Una fracción nunca puede tener 0 abajo.',hint:HINT_ROLE[F.den]};
+  const roleOf=x=>['H','O','A'].find(k=>V[k]===x),rn=roleOf(n),rd=roleOf(d);
+  if(n===D&&d===N)return{ok:false,badN:true,badD:true,where:'La fracción quedó al revés (invertida).',review:`En ${ELF[fn]}, arriba va ${ART[F.num]} y abajo ${ART[F.den]}.`,hint:`Recuerda SOCATOA: la letra que sigue a la <b>${F.L}</b> va arriba.`};
+  if(n!==N)return{ok:false,badN:true,badD:d!==D,where:rn?`Arriba escribiste <b>${n}</b>, que es ${ART[rn]}.`:`Arriba escribiste <b>${n}</b>, que no es la medida de ningún lado.`,review:`Revisa el numerador: ${ELF[fn]} lleva arriba ${ART[F.num]}.`,hint:HINT_ROLE[F.num]};
+  return{ok:false,badN:false,badD:true,where:rd?`Abajo escribiste <b>${d}</b>, que es ${ART[rd]}.`:`Abajo escribiste <b>${d}</b>, que no es la medida de ningún lado.`,review:`Verifica el denominador: ${ELF[fn]} lleva abajo ${ART[F.den]}.`,hint:HINT_ROLE[F.den]};
+}
+function sqErr(vals,legs){
+  const[a,b]=legs;
+  if(vals.some(v=>legs.some(l=>v===2*l)))return{where:'Paso 1: multiplicaste por 2 en lugar de elevar al cuadrado.',review:'Elevar al cuadrado es multiplicar el número <b>por sí mismo</b>.',hint:`${a}² = ${a} × ${a}  (y no ${a} × 2).`};
+  if(vals.every(v=>legs.includes(v)))return{where:'Paso 1: escribiste los lados sin elevarlos al cuadrado.',review:'Cada número debe ir elevado al cuadrado (²).',hint:`Calcula ${a} × ${a} y ${b} × ${b}.`};
+  return{where:'Paso 1: uno de los cuadrados no es correcto.',review:'Revisa la multiplicación de cada número por sí mismo.',hint:`Calcula ${a} × ${a} y ${b} × ${b}.`};
+}
+function rootErr(x,S,c){
+  if(x===S/2)return{where:'Paso 3: dividiste entre 2.',review:'Sacar raíz cuadrada <b>no</b> es dividir entre 2.',hint:`Busca un número que multiplicado por sí mismo dé ${S}.`};
+  if(x===S)return{where:'Paso 3: olvidaste sacar la raíz cuadrada.',review:`Ya tienes x² = ${S}; ahora falta encontrar x.`,hint:`Busca un número que multiplicado por sí mismo dé ${S}.`};
+  return{where:'Paso 3: la raíz cuadrada no es correcta.',review:`Comprueba: ${fmtN(x)} × ${fmtN(x)} = ${fmtN(x*x)}, pero debería dar ${S}.`,hint:`El número que buscas está entre ${Math.max(1,c-3)} y ${c+3}. Prueba multiplicando cada uno por sí mismo.`};
+}
+function solveSide(k,f,K,tv){const s=new Set([k,f]),fn=s.has('H')?(s.has('O')?'sen':'cos'):'tan',mult=FN[fn].num===f,v=tv[fn];return{fn,mult,x:mult?K*v:K/v};}
+function eqHTML(sol,a,k,f,K){const F=FN[sol.fn];return `${sol.fn} ${a}° = ${ifr(F.num===f?'x':fmtN(K),F.den===f?'x':fmtN(K))}`;}
+function diagNum(x,sol,K,tv,eq,a){
+  const{fn,mult,x:ans}=sol,v=tv[fn];
+  if(close(x,ans))return null;
+  if(close(x,mult?K/v:K*v))return{where:'Usaste la operación contraria (multiplicaste en vez de dividir, o al revés).',review:mult?'<b>x</b> está arriba (en el numerador): se despeja <b>multiplicando</b>.':'<b>x</b> está abajo (en el denominador): se despeja <b>dividiendo</b>.',hint:`Plantea: ${eq}`};
+  for(const g of ['sen','cos','tan']){if(g===fn)continue;if(close(x,K*tv[g])||close(x,K/tv[g]))return{where:`Parece que usaste el valor ${DEL[g]} (${fmt3(tv[g])}).`,review:`En este ejercicio se usa ${ELF[fn]}: ${fn} ${a}° = ${fmt3(v)}.`,hint:`Plantea: ${eq}`};}
+  if(Math.abs(x-ans)<=Math.max(1,ans*.08))return{where:'Tu resultado está cerca, pero no es correcto.',review:(mult?'Revisa la multiplicación':'Revisa la división')+' y redondea a una cifra decimal.',hint:`Plantea: ${eq}`};
+  return{where:'El valor de x no es correcto.',review:mult?'Revisa la multiplicación.':'Revisa la división.',hint:`Plantea: ${eq} y despeja x.`};
+}
+
+/* ================= Generadores de ejercicios ================= */
+const EXPL_SIDE={H:'La <b class="cH">hipotenusa</b> es el lado más largo y siempre está <b>frente al ángulo recto</b> (el cuadrito de 90°).',O:'El <b class="cO">cateto opuesto</b> está <b>enfrente</b> del ángulo θ: no lo toca.',A:'El <b class="cA">cateto adyacente</b> <b>toca</b> al ángulo θ y no es la hipotenusa.'};
+const TAP_WRONG={
+ HO:{where:'Tocaste un cateto, no la hipotenusa.',review:'Busca el cuadrito que marca el ángulo recto (90°).',hint:'La hipotenusa es el lado más largo y está justo enfrente del cuadrito.'},
+ HA:{where:'Tocaste un cateto, no la hipotenusa.',review:'Busca el cuadrito que marca el ángulo recto (90°).',hint:'La hipotenusa es el lado más largo y está justo enfrente del cuadrito.'},
+ OH:{where:'Tocaste la hipotenusa: el lado más largo, frente al ángulo recto.',review:'Fíjate en el ángulo θ, no en el ángulo recto.',hint:'Imagina que estás parado en θ mirando hacia adentro del triángulo: el lado que ves enfrente es el opuesto.'},
+ OA:{where:'El lado que tocaste toca al ángulo θ: es el cateto adyacente.',review:'El cateto opuesto <b>no</b> toca al ángulo θ.',hint:'De los tres lados, solo uno no toca a θ. ¡Ese es el opuesto!'},
+ AH:{where:'Tocaste la hipotenusa. Sí toca a θ, pero es el lado más largo, frente al ángulo recto.',review:'El adyacente es un cateto: es uno de los dos lados que forman el cuadrito.',hint:'θ está formado por dos lados: la hipotenusa y el cateto adyacente. Elige el que no es la hipotenusa.'},
+ AO:{where:'El lado que tocaste está enfrente de θ: es el cateto opuesto.',review:'El adyacente es "vecino" de θ: lo toca.',hint:'Busca el lado que sale de θ y llega hasta el cuadrito del ángulo recto.'}
+};
+function genTapSide(){
+  const t=randTri(false),target=pick(['H','O','A','O','A']);
+  const ex={title:'¿Cuál es el lado?',tag:'Toca el lado',sel:null};
+  ex.fig=triSVG({...t.geo,angleText:'θ',clickable:true});
+  ex.prompt=target==='H'?'Toca en el triángulo la <b class="cH">hipotenusa</b>.':`Toca en el triángulo el <b class="c${target}">${NAME[target]}</b> al ángulo <b class="cang">θ</b>.`;
+  ex.body='<div class="selinfo" data-selinfo>👆 Toca un lado del triángulo</div><p class="tipline">Después presiona <b>✅ Comprobar respuesta</b>.</p>';
+  const info=(root,html)=>{const el=$('[data-selinfo]',root);if(el)el.innerHTML=html;};
+  ex.mount=root=>{ex.sel=null;$$('.hit',root).forEach(h=>{const sd=()=>$(`.side[data-side="${h.dataset.side}"]`,root);
+    h.addEventListener('click',()=>{ex.sel=h.dataset.side;$$('.side',root).forEach(s=>{s.classList.remove('good','bad');s.classList.toggle('sel',s.dataset.side===ex.sel);});info(root,'✔ Lado marcado. ¡Ahora comprueba!');});
+    h.addEventListener('pointerenter',()=>sd().classList.add('hov'));h.addEventListener('pointerleave',()=>sd().classList.remove('hov'));});};
+  ex.clear=root=>{ex.sel=null;$$('.side',root).forEach(s=>s.classList.remove('sel','good','bad'));info(root,'👆 Toca un lado del triángulo');};
+  ex.check=root=>{
+    if(!ex.sel)return INC('👆 Primero toca un lado del triángulo.');
+    const role=sideRole(t.ref,ex.sel),line=$(`.side[data-side="${ex.sel}"]`,root);
+    flash(line,role===target);
+    if(role===target)return{ok:true,explain:EXPL_SIDE[target]};
+    return{ok:false,...TAP_WRONG[target+role]};
+  };
+  return ex;
+}
+const CLAIM={H:'La hipotenusa siempre está enfrente del cuadrito (ángulo recto) y es el lado más largo. ¿Ese lado lo cumple?',O:'El cateto opuesto <b>no</b> toca al ángulo θ. ¿Ese lado toca a θ?',A:'El cateto adyacente toca a θ y <b>no</b> es la hipotenusa. Revisa las dos condiciones.'};
+function genAssignSides(){
+  const t=randTri(false),letters=shuffle(['a','b','c']),ids=['AB','BC','AC'],lab={};
+  ids.forEach((s,i)=>lab[s]=letters[i]);
+  const rows=['a','b','c'].map(lt=>{const side=ids.find(s=>lab[s]===lt);return{lt,role:sideRole(t.ref,side)};});
+  const ex={title:'Nombra cada lado',tag:'Clasifica'};
+  ex.fig=triSVG({...t.geo,angleText:'θ',labels:lab});
+  ex.prompt='Observa el ángulo <b class="cang">θ</b> y elige el nombre de cada lado.';
+  ex.body=rows.map(r=>`<div class="arow"><div class="alab">Lado ${r.lt}</div>${choicesHTML('s'+r.lt,ROLE_OPTS)}</div>`).join('');
+  ex.check=root=>{
+    const vals=rows.map(r=>sel(root,'s'+r.lt));
+    if(vals.some(v=>!v))return INC('Elige un nombre para los tres lados.');
+    let bad=null;rows.forEach((r,i)=>{const ok=vals[i]===r.role;markG(root,'s'+r.lt,ok);if(!ok&&!bad)bad={r,ch:vals[i]};});
+    if(!bad)return{ok:true,explain:rows.map(r=>`Lado <b>${r.lt}</b> → <b class="c${r.role}">${NAME[r.role]}</b>`).join('<br>')};
+    return{ok:false,where:`Al lado <b>${bad.r.lt}</b> lo llamaste <b>${NAME[bad.ch]}</b>, pero no lo es.`,review:CLAIM[bad.ch],hint:'Primero busca la hipotenusa (frente al cuadrito). Luego, de los dos catetos, el que toca a θ es el adyacente y el otro es el opuesto.'};
+  };
+  return ex;
+}
+function genPytHyp(){
+  const t=randTri(true),a=t.AB,b=t.BC,c=t.AC;
+  const ex={title:'Encuentra la hipotenusa',tag:'Pitágoras'};
+  ex.fig=triSVG({...t.geo,ref:null,labels:{AB:a,BC:b,AC:'x'},lcolors:{AC:PINK}});
+  ex.prompt=`Los catetos miden <b>${a}</b> y <b>${b}</b>. Encuentra la hipotenusa <b class="cang">x</b> paso a paso.`;
+  ex.body='<div class="formula">x² = a² + b²</div>'+stepHTML(1,'Eleva cada cateto al cuadrado',`<div class="eq">x² = ${box('p1')} + ${box('p2')}</div>`)+stepHTML(2,'Suma los resultados',`<div class="eq">x² = ${box('s','w')}</div>`)+stepHTML(3,'Saca la raíz cuadrada',`<div class="eq">x = ${box('x')}</div>`);
+  ex.check=root=>{
+    const p1=num(root,'p1'),p2=num(root,'p2'),s=num(root,'s'),x=num(root,'x');
+    if([p1,p2,s,x].some(v=>v==null))return INC('Completa las casillas de los 3 pasos.');
+    if([p1,p2,s,x].some(v=>isNaN(v)))return NANR;
+    const A2=a*a,B2=b*b,S=A2+B2;
+    if(!((p1===A2&&p2===B2)||(p1===B2&&p2===A2))){markK(root,'p1',p1===A2||p1===B2);markK(root,'p2',(p2===A2||p2===B2)&&p2!==p1);markStep(root,1,false);return{ok:false,...sqErr([p1,p2],[a,b])};}
+    markK(root,'p1',true);markK(root,'p2',true);markStep(root,1,true);
+    if(s!==S){markK(root,'s',false);markStep(root,2,false);return{ok:false,where:'Paso 2: la suma parece tener un error.',review:`Suma con cuidado: ${A2} + ${B2}.`,hint:'Suma primero las unidades, después las decenas y luego las centenas.'};}
+    markK(root,'s',true);markStep(root,2,true);
+    if(x!==c){markK(root,'x',false);markStep(root,3,false);return{ok:false,...rootErr(x,S,c)};}
+    markK(root,'x',true);markStep(root,3,true);
+    return{ok:true,explain:`x² = ${a}² + ${b}² = ${A2} + ${B2} = ${S}.<br>Como ${c} × ${c} = ${S}, entonces <b>x = ${c}</b>.`};
+  };
+  return ex;
+}
+function genPytLeg(){
+  const t=randTri(true),uk=pick(['AB','BC']),kn=uk==='AB'?'BC':'AB',c=t.AC,b=t.side[kn],ans=t.side[uk];
+  const ex={title:'Encuentra un cateto',tag:'Pitágoras'};
+  ex.fig=triSVG({...t.geo,ref:null,labels:{AC:c,[kn]:b,[uk]:'x'},lcolors:{[uk]:PINK}});
+  ex.prompt=`La hipotenusa mide <b>${c}</b> y un cateto mide <b>${b}</b>. Encuentra el otro cateto <b class="cang">x</b>.`;
+  ex.body='<div class="formula">x² = c² − b²</div>'+stepHTML(1,'Eleva al cuadrado (la hipotenusa va primero)',`<div class="eq">x² = ${box('p1','w')} − ${box('p2')}</div>`)+stepHTML(2,'Resta',`<div class="eq">x² = ${box('s','w')}</div>`)+stepHTML(3,'Saca la raíz cuadrada',`<div class="eq">x = ${box('x')}</div>`);
+  ex.check=root=>{
+    const p1=num(root,'p1'),p2=num(root,'p2'),s=num(root,'s'),x=num(root,'x');
+    if([p1,p2,s,x].some(v=>v==null))return INC('Completa las casillas de los 3 pasos.');
+    if([p1,p2,s,x].some(v=>isNaN(v)))return NANR;
+    const C2=c*c,B2=b*b,D=C2-B2;
+    if(!(p1===C2&&p2===B2)){markStep(root,1,false);
+      if(p1===B2&&p2===C2){markK(root,'p1',false);markK(root,'p2',false);return{ok:false,where:'Paso 1: los números quedaron en orden contrario.',review:'Para hallar un cateto, primero va la <b>hipotenusa²</b> (el número mayor) y luego se resta el otro cateto².',hint:`x² = ${c}² − ${b}²`};}
+      markK(root,'p1',p1===C2);markK(root,'p2',p2===B2);return{ok:false,...sqErr([p1,p2],[c,b])};}
+    markK(root,'p1',true);markK(root,'p2',true);markStep(root,1,true);
+    if(s!==D){markK(root,'s',false);markStep(root,2,false);
+      if(s===C2+B2)return{ok:false,where:'Paso 2: sumaste en lugar de restar.',review:'Para hallar un <b>cateto</b> se <b>resta</b>: hipotenusa² − cateto².',hint:`Calcula ${C2} − ${B2}.`};
+      return{ok:false,where:'Paso 2: la resta parece tener un error.',review:`Resta con cuidado: ${C2} − ${B2}.`,hint:'Resta por partes: primero las unidades, luego las decenas y las centenas.'};}
+    markK(root,'s',true);markStep(root,2,true);
+    if(x!==ans){markK(root,'x',false);markStep(root,3,false);return{ok:false,...rootErr(x,D,ans)};}
+    markK(root,'x',true);markStep(root,3,true);
+    return{ok:true,explain:`x² = ${c}² − ${b}² = ${C2} − ${B2} = ${D}.<br>Como ${ans} × ${ans} = ${D}, entonces <b>x = ${ans}</b>.`};
+  };
+  return ex;
+}
+function genBuildFrac(){
+  const fn=pick(['sen','cos','tan']),F=FN[fn],t=randTri(true),d=roleDeco(t.ref);
+  const ex={title:`Arma la fórmula ${DEL[fn]}`,tag:'SOCATOA'};
+  ex.fig=triSVG({...t.geo,angleText:'θ',labels:d.labels,colors:d.colors});
+  ex.prompt=`Usa <b>SOCATOA</b> para completar la fórmula ${DEL[fn]}. Toca una casilla y luego la letra que va en ella.`;
+  ex.body=`<div class="eq big"><span>${fn} θ =</span><span class="frac"><button type="button" class="slot active" data-k="n" aria-label="Numerador"></button><span class="bar"></span><button type="button" class="slot" data-k="d" aria-label="Denominador"></button></span></div><div class="letters">${['O','A','H'].map(r=>`<button type="button" class="letter" data-v="${r}" style="--c:${COL[r]}"><span>${r}</span><small>${NAMEC[r]}</small></button>`).join('')}</div>`;
+  ex.check=root=>{
+    const n=$('.slot[data-k="n"]',root).dataset.v,dd=$('.slot[data-k="d"]',root).dataset.v;
+    if(!n||!dd)return INC('Completa las dos casillas de la fracción.');
+    const okN=n===F.num,okD=dd===F.den;markK(root,'n',okN);markK(root,'d',okD);
+    if(okN&&okD)return{ok:true,explain:`En SOCATOA, <b>${F.L} = ${F.num}/${F.den}</b>: ${ELF[fn]} es ${ART[F.num]} sobre ${ART[F.den]}.`};
+    if(n===F.den&&dd===F.num)return{ok:false,where:'La fracción quedó al revés.',review:'Las letras son correctas, pero están en el lugar equivocado.',hint:`En SOCATOA, la letra que sigue a la <b>${F.L}</b> va arriba.`};
+    if(!okN)return{ok:false,where:`El numerador (arriba) no es correcto: pusiste <b>${n}</b>.`,review:`Revisa qué letra va justo después de la <b>${F.L}</b> en SOCATOA.`,hint:'Dilo en voz alta: SO · CA · TO · A.'};
+    return{ok:false,where:`El denominador (abajo) no es correcto: pusiste <b>${dd}</b>.`,review:fn==='tan'?'La tangente es la única razón que <b>no</b> usa la hipotenusa.':'En el seno y en el coseno, abajo siempre va el lado más largo.',hint:fn==='tan'?'La tangente compara los dos catetos.':'¿Cuál es el lado más largo del triángulo?'};
+  };
+  return ex;
+}
+function genWhichRatio(){
+  const fn=pick(['sen','cos','tan']),F=FN[fn],words=Math.random()<.5;
+  const ex={title:'¿Qué razón es?',tag:'SOCATOA',figPlain:true};
+  ex.fig=`<div style="text-align:center"><div class="bigfrac${words?' words':''}"><span style="color:${COL[F.num]}">${words?NAMEC[F.num]:F.num}</span><i></i><span style="color:${COL[F.den]}">${words?NAMEC[F.den]:F.den}</span></div>${words?'':'<div class="legend">O = cateto opuesto · A = cateto adyacente · H = hipotenusa</div>'}</div>`;
+  ex.prompt='¿A qué razón trigonométrica corresponde esta fracción?';
+  ex.body=choicesHTML('fn',FNAME_OPTS);
+  ex.check=root=>{
+    const v=sel(root,'fn');if(!v)return INC('Elige una de las tres opciones.');
+    const ok=v===fn;markG(root,'fn',ok);
+    if(ok)return{ok:true,explain:`${F.num}/${F.den} es ${ELF[fn]}: en SOCATOA, <b>${F.L} = ${F.num}/${F.den}</b>.`};
+    const G=FN[v];return{ok:false,where:`Elegiste ${ELF[v]}, pero ${ELF[v]} es ${G.num}/${G.den}.`,review:`Busca en SOCATOA cuál letra grande tiene la fracción ${F.num}/${F.den}.`,hint:'Escribe SOCATOA con sus fracciones en tu cuaderno y compara.'};
+  };
+  return ex;
+}
+function genMissingLetter(){
+  const pos=rnd(0,8),ans=SOCA_FLAT[pos],opts=shuffle([ans,...shuffle(['S','O','C','A','T','H'].filter(x=>x!==ans)).slice(0,3)]);
+  const ex={title:'Completa SOCATOA',tag:'SOCATOA',figPlain:true};
+  ex.fig=`<div>${socaHTML({blank:pos})}<div class="legend">S = seno · C = coseno · T = tangente</div></div>`;
+  ex.prompt='¿Qué letra falta en el lugar del <b>?</b>';
+  ex.body=choicesHTML('L',opts.map(l=>({v:l,big:l,c:LETTER_COL[l]})),4);
+  ex.check=root=>{
+    const v=sel(root,'L');if(!v)return INC('Elige una letra.');
+    const ok=v===ans;markG(root,'L',ok);
+    if(ok)return{ok:true,explain:'La palabra completa es <b>S O/H · C A/H · T O/A</b>. Las letras de arriba forman SO·CA·TO y la última de abajo es la A: ¡SOCATOA!'};
+    return{ok:false,where:`En ese lugar no va la <b>${v}</b>.`,review:[0,3,6].includes(pos)?'Las letras grandes son las iniciales de las razones: <b>S</b>eno, <b>C</b>oseno y <b>T</b>angente, en ese orden.':'Cada fracción dice qué lados usa la razón: O = opuesto, A = adyacente, H = hipotenusa.',hint:'Seno y coseno llevan la hipotenusa abajo; la tangente solo usa catetos. Dilo en voz alta: SO·CA·TO·A.'};
+  };
+  return ex;
+}
+function genLetterTriangle(){
+  const t=randTri(false),fn=pick(['sen','cos','tan']),F=FN[fn],vars=shuffle(pick([['x','y','z'],['m','n','p'],['a','b','c'],['r','s','t']]));
+  const lab={AB:vars[0],BC:vars[1],AC:vars[2]},Lr=r=>lab[t.R[r]],roleOfLetter=l=>['H','O','A'].find(r=>Lr(r)===l);
+  const correct=`${Lr(F.num)}/${Lr(F.den)}`,swapped=`${Lr(F.den)}/${Lr(F.num)}`,all=[];
+  for(const p of ['H','O','A'])for(const q of ['H','O','A'])if(p!==q)all.push(`${Lr(p)}/${Lr(q)}`);
+  const opts=shuffle([correct,swapped,...shuffle(all.filter(o=>o!==correct&&o!==swapped)).slice(0,2)]);
+  const ex={title:`¿Cuánto es ${fn} θ?`,tag:'SOCATOA'};
+  ex.fig=triSVG({...t.geo,angleText:'θ',labels:lab});
+  ex.prompt=`Los lados se llaman con letras. ¿Cuál fracción es <b>${fn} θ</b>?`;
+  ex.body=choicesHTML('r',opts.map(o=>{const[n,d]=o.split('/');return{v:o,html:`<span class="ifr big"><span>${n}</span><span>${d}</span></span>`};}),2);
+  ex.check=root=>{
+    const v=sel(root,'r');if(!v)return INC('Elige una fracción.');
+    const ok=v===correct;markG(root,'r',ok);
+    if(ok)return{ok:true,explain:`<b>${Lr(F.num)}</b> es ${ART[F.num]} y <b>${Lr(F.den)}</b> es ${ART[F.den]}. Entonces ${fn} θ = ${F.num}/${F.den} = <b>${correct}</b>.`};
+    const[n,d]=v.split('/'),rn=roleOfLetter(n),rd=roleOfLetter(d);
+    return{ok:false,where:`Elegiste ${n}/${d}: <b>${n}</b> es ${ART[rn]} y <b>${d}</b> es ${ART[rd]}.`,review:`${cap(ELF[fn])} es ${ART[F.num]} sobre ${ART[F.den]} (${F.L} = ${F.num}/${F.den}).`,hint:'Primero nombra cada lado respecto a θ: ¿cuál está frente al cuadrito? ¿Cuál no toca a θ?'};
+  };
+  return ex;
+}
+function genRatioFrac(){
+  const t=randTri(true),fn=pick(['sen','cos','tan']),F=FN[fn];
+  const ex={title:`Calcula ${fn} θ`,tag:'Razones'};
+  ex.fig=triSVG({...t.geo,angleText:'θ',labels:{AB:t.AB,BC:t.BC,AC:t.AC}});
+  ex.prompt=`Identifica los lados respecto a <b class="cang">θ</b> y escribe <b>${fn} θ</b> como fracción.`;
+  ex.body=`<div class="eq big"><span>${fn} θ =</span>${fracBox('n','d')}</div><p class="tipline">Arriba el numerador, abajo el denominador.</p>`;
+  ex.check=root=>{
+    const n=num(root,'n'),d=num(root,'d');
+    if(n==null||d==null)return INC('Completa el numerador y el denominador.');
+    if(isNaN(n)||isNaN(d))return NANR;
+    const r=diagFrac(fn,n,d,t.V);
+    if(r.ok){markK(root,'n',true);markK(root,'d',true);return{ok:true,explain:`Respecto a θ: ${F.num} = ${t.V[F.num]} y ${F.den} = ${t.V[F.den]}.<br>${fn} θ = ${ifrR(F.num,F.den)} = <b>${ifr(t.V[F.num],t.V[F.den])}</b>`};}
+    markK(root,'n',!r.badN);markK(root,'d',!r.badD);return{ok:false,where:r.where,review:r.review,hint:r.hint};
+  };
+  return ex;
+}
+function genRatioAll(){
+  const t=randTri(true),fns=['sen','cos','tan'];
+  const ex={title:'Calcula las tres razones',tag:'Razones'};
+  ex.fig=triSVG({...t.geo,angleText:'θ',labels:{AB:t.AB,BC:t.BC,AC:t.AC}});
+  ex.prompt='Escribe el <b>seno</b>, el <b>coseno</b> y la <b>tangente</b> de <b class="cang">θ</b>.';
+  ex.body=`<div class="fracrows">${fns.map(fn=>`<div class="fcol" data-row="${fn}"><span class="fn" style="color:${FN[fn].c}">${fn} θ</span>${fracBox(fn+'n',fn+'d')}</div>`).join('')}</div>`;
+  ex.check=root=>{
+    const v=fns.map(fn=>[num(root,fn+'n'),num(root,fn+'d')]);
+    if(v.flat().some(x=>x==null))return INC('Completa las tres fracciones.');
+    if(v.flat().some(x=>isNaN(x)))return NANR;
+    let bad=null;
+    fns.forEach((fn,i)=>{const r=diagFrac(fn,v[i][0],v[i][1],t.V);markK(root,fn+'n',r.ok||!r.badN);markK(root,fn+'d',r.ok||!r.badD);if(!r.ok&&!bad)bad={fn,r};});
+    if(!bad)return{ok:true,explain:fns.map(fn=>{const F=FN[fn];return `${fn} θ = ${ifrR(F.num,F.den)} = <b>${ifr(t.V[F.num],t.V[F.den])}</b>`;}).join('<br>')};
+    return{ok:false,where:`<b>${bad.fn} θ:</b> ${bad.r.where}`,review:bad.r.review,hint:bad.r.hint};
+  };
+  return ex;
+}
+function genPytRatio(){
+  const t=randTri(true),unk=pick(['H','O','A']),fn=pick({H:['sen','cos'],O:['sen','tan'],A:['cos','tan']}[unk]),F=FN[fn];
+  const labels={AB:t.AB,BC:t.BC,AC:t.AC};labels[t.R[unk]]='x';
+  const ex={title:`Pitágoras y ${fn} θ`,tag:'2 pasos'};
+  ex.fig=triSVG({...t.geo,angleText:'θ',labels,lcolors:{[t.R[unk]]:PINK}});
+  ex.prompt=`Falta un lado. Primero encuentra <b class="cang">x</b> con Pitágoras y luego calcula <b>${fn} θ</b>.`;
+  ex.body=stepHTML(1,'Encuentra x con el teorema de Pitágoras',`<div class="eq">x = ${box('x')}</div><div class="mini-help">${unk==='H'?'Recuerda: x² = cateto² + cateto²':'Recuerda: x² = hipotenusa² − cateto²'}</div>`)+stepHTML(2,`Escribe ${fn} θ como fracción`,`<div class="eq big"><span>${fn} θ =</span>${fracBox('n','d')}</div>`);
+  const X=t.V[unk];
+  const pyLine=()=>{if(unk==='H')return `x² = ${t.V.O}² + ${t.V.A}² = ${t.V.O**2} + ${t.V.A**2} = ${X*X} → x = ${X}`;const k=t.V[unk==='O'?'A':'O'];return `x² = ${t.V.H}² − ${k}² = ${t.V.H**2} − ${k*k} = ${X*X} → x = ${X}`;};
+  ex.check=root=>{
+    const x=num(root,'x'),n=num(root,'n'),d=num(root,'d');
+    if([x,n,d].some(v=>v==null))return INC('Completa los dos pasos.');
+    if([x,n,d].some(v=>isNaN(v)))return NANR;
+    if(x!==X){markK(root,'x',false);markStep(root,1,false);let e;
+      if(unk==='H'){const a=t.V.O,b=t.V.A;
+        if(x===a+b)e={where:'Paso 1: sumaste los catetos sin elevarlos al cuadrado.',review:'En Pitágoras cada lado va elevado al cuadrado.',hint:`x² = ${a}² + ${b}²`};
+        else if(Math.abs(x-Math.sqrt(Math.abs(a*a-b*b)))<.05)e={where:'Paso 1: restaste, pero x es la hipotenusa.',review:'Para hallar la <b>hipotenusa</b> se <b>suman</b> los cuadrados.',hint:`x² = ${a}² + ${b}²`};
+        else e={where:'Paso 1: el valor de x no es correcto.',review:'Revisa los cuadrados, la suma y la raíz cuadrada.',hint:`x² = ${a}² + ${b}² = ${a*a} + ${b*b}`};}
+      else{const h=t.V.H,k=t.V[unk==='O'?'A':'O'];
+        if(Math.abs(x-Math.sqrt(h*h+k*k))<.05)e={where:'Paso 1: sumaste, pero x es un cateto.',review:'Para hallar un <b>cateto</b> se <b>resta</b>: hipotenusa² − cateto².',hint:`x² = ${h}² − ${k}²`};
+        else if(x===h-k)e={where:'Paso 1: restaste los lados sin elevarlos al cuadrado.',review:'En Pitágoras cada lado va elevado al cuadrado.',hint:`x² = ${h}² − ${k}²`};
+        else e={where:'Paso 1: el valor de x no es correcto.',review:'Revisa los cuadrados, la resta y la raíz cuadrada.',hint:`x² = ${h}² − ${k}² = ${h*h} − ${k*k}`};}
+      return{ok:false,...e};}
+    markK(root,'x',true);markStep(root,1,true);
+    const r=diagFrac(fn,n,d,t.V);
+    if(!r.ok){markK(root,'n',!r.badN);markK(root,'d',!r.badD);markStep(root,2,false);return{ok:false,where:'Paso 2: '+r.where,review:r.review,hint:r.hint};}
+    markK(root,'n',true);markK(root,'d',true);markStep(root,2,true);
+    return{ok:true,explain:`Paso 1: ${pyLine()}.<br>Paso 2: ${fn} θ = ${ifrR(F.num,F.den)} = <b>${ifr(t.V[F.num],t.V[F.den])}</b>`};
+  };
+  return ex;
+}
+const PAIRS=[['H','O'],['H','A'],['A','O'],['O','A'],['O','H'],['A','H']];
+function genFindSide(){
+  const ref=pick(['A','C']),a=pick([25,30,35,40,45,50,55,60,65]),tv=trig(a),[k,f]=pick(PAIRS),K=rnd(4,20),sol=solveSide(k,f,K,tv);
+  const R=roleMap(ref),labels={[R[k]]:`${K} cm`,[R[f]]:'x'},tn=Math.tan(a*Math.PI/180);
+  const ex={title:'Encuentra el lado x',tag:'sen · cos · tan'};
+  ex.fig=triSVG({h:clamp(ref==='A'?tn:1/tn,.42,1.7),ref,flip:Math.random()<.5,angleText:`${a}°`,labels,lcolors:{[R[f]]:PINK}});
+  ex.prompt=`Conoces un lado y el ángulo. Encuentra el lado <b class="cang">x</b>.`;
+  const eq=eqHTML(sol,a,k,f,K);
+  ex.body=tvHTML(a,tv)+stepHTML(1,'¿Qué razón relaciona el lado que conoces con x?',choicesHTML('fn',RATIO_OPTS))+stepHTML(2,'Calcula x (redondea a 1 decimal)',`<div class="eq">x = ${box('x','w','decimal')} <span class="unit">cm</span></div><div class="mini-help">Plantea la ecuación con la razón que elegiste y despeja x.</div>`);
+  ex.check=root=>{
+    const fv=sel(root,'fn'),x=num(root,'x');
+    if(!fv||x==null)return INC('Elige la razón y escribe el valor de x.');
+    if(isNaN(x))return NANR;
+    if(fv!==sol.fn){markG(root,'fn',false);markStep(root,1,false);return{ok:false,where:`Paso 1: elegiste ${ELF[fv]}, que usa ${ART[FN[fv].num]} y ${ART[FN[fv].den]}.`,review:`En este triángulo conoces ${ART[k]} y buscas ${ART[f]}.`,hint:PAIR_HINT};}
+    markG(root,'fn',true);markStep(root,1,true);
+    const e=diagNum(x,sol,K,tv,eq,a);
+    if(e){markK(root,'x',false);markStep(root,2,false);return{ok:false,...e,where:'Paso 2: '+e.where};}
+    markK(root,'x',true);markStep(root,2,true);
+    return{ok:true,explain:`Conoces ${ART[k]} y buscas ${ART[f]}, por eso usamos ${ELF[sol.fn]}.<br>${eq} → x = ${K} ${sol.mult?'×':'÷'} ${fmt3(tv[sol.fn])} ≈ <b>${dec(sol.x,1)} cm</b>`};
+  };
+  return ex;
+}
+function genContext(){
+  const sc=pick(SCENES),pr=pick(sc.probs),a=pick(pr.angs),K=typeof pr.K==='function'?pr.K():rnd(pr.K[0],pr.K[1]);
+  const tv=trig(a),sol=solveSide(pr.k,pr.f,K,tv),u=sc.unit,eq=eqHTML(sol,a,pr.k,pr.f,K);
+  const ex={title:sc.title,tag:'Problema'};
+  ex.fig=sceneSVG(sc,{[pr.k]:`${K} ${u}`,[pr.f]:'x'},`${a}°`,{[pr.f]:PINK})+'<div class="figcap">Dibujo de referencia (no está a escala)</div>';
+  ex.prompt=pr.q({K,a});
+  ex.body=tvHTML(a,tv)+stepHTML(1,`En el dibujo, <b>${sc.roles[pr.k]}</b> es…`,choicesHTML('k',ROLE_OPTS))+stepHTML(2,`Y <b>${sc.roles[pr.f]}</b> (lo que buscamos, x) es…`,choicesHTML('f',ROLE_OPTS))+stepHTML(3,'¿Qué razón trigonométrica usas?',choicesHTML('fn',RATIO_OPTS))+stepHTML(4,'Calcula x (redondea a 1 decimal)',`<div class="eq">x = ${box('x','w','decimal')} <span class="unit">${u}</span></div>`);
+  ex.check=root=>{
+    const k=sel(root,'k'),f=sel(root,'f'),fv=sel(root,'fn'),x=num(root,'x');
+    if(!k||!f||!fv||x==null)return INC('Responde los 4 pasos antes de comprobar.');
+    if(isNaN(x))return NANR;
+    if(k!==pr.k){markG(root,'k',false);markStep(root,1,false);return{ok:false,where:`Paso 1: <b>${sc.roles[pr.k]}</b> no es ${ART[k]}.`,review:'Ubica en el dibujo el cuadrito (ángulo recto) y el ángulo marcado; luego mira dónde está ese lado.',hint:HINT_ALL};}
+    markG(root,'k',true);markStep(root,1,true);
+    if(f!==pr.f){markG(root,'f',false);markStep(root,2,false);return{ok:false,where:`Paso 2: <b>${sc.roles[pr.f]}</b> no es ${ART[f]}.`,review:'Ubica en el dibujo el lado marcado con x y compáralo con el ángulo marcado.',hint:HINT_ALL};}
+    markG(root,'f',true);markStep(root,2,true);
+    if(fv!==sol.fn){markG(root,'fn',false);markStep(root,3,false);return{ok:false,where:`Paso 3: ${ELF[fv]} usa ${ART[FN[fv].num]} y ${ART[FN[fv].den]}.`,review:`Necesitas la razón que relacione ${ART[pr.k]} con ${ART[pr.f]}.`,hint:PAIR_HINT};}
+    markG(root,'fn',true);markStep(root,3,true);
+    const e=diagNum(x,sol,K,tv,eq,a);
+    if(e){markK(root,'x',false);markStep(root,4,false);return{ok:false,...e,where:'Paso 4: '+e.where};}
+    markK(root,'x',true);markStep(root,4,true);
+    return{ok:true,explain:`${cap(sc.roles[pr.k])} es ${ART[pr.k]} y ${sc.roles[pr.f]} es ${ART[pr.f]}. Por SOCATOA usamos ${ELF[sol.fn]}:<br>${eq} → x = ${fmtN(K)} ${sol.mult?'×':'÷'} ${fmt3(tv[sol.fn])} ≈ <b>${dec(sol.x,1)} ${u}</b>`};
+  };
+  return ex;
+}
+
+/* ================= Lecciones y tutoriales ================= */
+const ex30=tn=>clamp(tn,.42,1.7);
+const LESSONS=[
+ {id:'lados',icon:'📐',color:'#9333EA',title:'Los lados del triángulo',desc:'Hipotenusa, cateto opuesto y cateto adyacente.',gens:[genTapSide,genTapSide,genAssignSides],
+  how:'Toca el lado que se pide en el triángulo, o elige el nombre correcto para cada lado.',
+  tut:[
+   {t:'El triángulo rectángulo',vis:()=>tri0({raText:'90°'}),p:'<p>Un <b>triángulo rectángulo</b> tiene un ángulo de <b>90°</b> (ángulo recto).</p><p>Siempre lo marcamos con un <b>cuadrito</b>. Sus lados tienen nombres especiales. ¡Vamos a conocerlos!</p>'},
+   {t:'La hipotenusa',vis:()=>tri0({colors:{AC:COL.H},labels:{AC:'H'},raText:'90°'}),p:'<p>Es el <b class="cH">lado más largo</b>.</p><p>Siempre está <b>enfrente del ángulo recto</b>. Truco: busca el cuadrito y mira el lado de enfrente.</p>'},
+   {t:'El cateto opuesto',vis:()=>tri0({ref:'A',angleText:'θ',colors:{BC:COL.O},labels:{BC:'O'}}),p:'<p>Elegimos un ángulo de referencia: <b class="cang">θ</b> (se lee "theta").</p><p>El <b class="cO">cateto opuesto</b> está <b>enfrente</b> de θ: <b>no lo toca</b>.</p>'},
+   {t:'El cateto adyacente',vis:()=>tri0({ref:'A',angleText:'θ',...roleDeco('A')}),p:'<p>El <b class="cA">cateto adyacente</b> está <b>junto</b> a θ: lo toca y no es la hipotenusa.</p><p>"Adyacente" significa "vecino".</p>'},
+   {t:'¡Ojo! θ cambia los nombres',vis:()=>`<div class="duo"><div>${tri0({ref:'A',angleText:'θ',pad:40,...roleDeco('A')})}θ abajo</div><div>${tri0({ref:'C',angleText:'θ',pad:40,...roleDeco('C')})}θ arriba</div></div>`,p:'<p>Si el ángulo θ cambia de lugar, el <b class="cO">opuesto</b> y el <b class="cA">adyacente</b> se intercambian.</p><p>La <b class="cH">hipotenusa</b> nunca cambia.</p>'}
+  ]},
+ {id:'pitagoras',icon:'🟪',color:'#0EA5E9',title:'Teorema de Pitágoras',desc:'Encuentra el lado que falta con c² = a² + b².',gens:[genPytHyp,genPytLeg],
+  how:'Escribe los números en las casillas, paso a paso. Si algo falla, te diremos qué paso revisar.',
+  tut:[
+   {t:'Teorema de Pitágoras',vis:pythSVG,p:'<p>En todo triángulo rectángulo:</p><p style="font-size:26px;text-align:center"><b>c² = a² + b²</b></p><p>El cuadrado de la hipotenusa es igual a la suma de los cuadrados de los catetos: <b>9 + 16 = 25</b>.</p>'},
+   {t:'Para hallar la hipotenusa: suma',vis:()=>`<div class="worked">${tri0({h:.75,labels:{AB:8,BC:6,AC:'x'},lcolors:{AC:PINK},pad:40})}<ol class="wk"><li>x² = 6² + 8²</li><li>x² = 36 + 64</li><li>x² = 100</li><li>x = √100 = <b>10</b></li></ol></div>`,p:'<p>Eleva cada cateto al cuadrado, <b>suma</b> y saca la <b>raíz cuadrada</b>.</p><p>La raíz cuadrada de 100 es 10 porque 10 × 10 = 100.</p>'},
+   {t:'Para hallar un cateto: resta',vis:()=>`<div class="worked">${tri0({h:.42,labels:{AB:12,BC:'x',AC:13},lcolors:{BC:PINK},pad:40})}<ol class="wk"><li>x² = 13² − 12²</li><li>x² = 169 − 144</li><li>x² = 25</li><li>x = √25 = <b>5</b></li></ol></div>`,p:'<p>Ahora se <b>resta</b>: hipotenusa² − cateto conocido².</p><p>¡La hipotenusa siempre va primero porque es la más grande!</p>'},
+   {t:'Cuadrados que te ayudan',vis:()=>`<div class="sqgrid">${Array.from({length:30},(_,i)=>`<span><b>${i+1}²</b> = ${(i+1)**2}</span>`).join('')}</div>`,p:'<p>Esta tabla te ayuda a elevar al cuadrado y a sacar raíces.</p><p>Ejemplo: como 13² = 169, la raíz de 169 es 13.</p>'}
+  ]},
+ {id:'socatoa',icon:'🧠',color:'#DB2777',title:'La palabra mágica: SOCATOA',desc:'Memoriza seno, coseno y tangente.',gens:[genBuildFrac,genWhichRatio,genMissingLetter,genLetterTriangle],
+  how:'Toca una casilla y luego la letra que va en ella, o elige la respuesta correcta.',
+  tut:[
+   {t:'SOCATOA',vis:()=>`<div>${socaHTML({anim:true})}<div class="soca-cap">Se lee: <b>SO · CA · TO · A</b></div></div>`,p:'<p>Con esta palabra recordarás las tres razones trigonométricas.</p><p>¡Dila en voz alta varias veces: <b>so-ca-to-a</b>!</p>'},
+   {t:'S → Seno = O / H',vis:()=>`<div class="cols-vis"><div class="rc"><span style="color:${FN.sen.c}">S</span> = ${ifrR('O','H')}</div>${tri0({ref:'A',angleText:'θ',...roleDeco('A',['O','H'])})}</div>`,p:'<p><b style="color:#DB2777">Seno</b> = cateto <b class="cO">Opuesto</b> sobre <b class="cH">Hipotenusa</b>.</p><p style="font-size:22px"><b>sen θ = O / H</b></p>'},
+   {t:'C → Coseno = A / H',vis:()=>`<div class="cols-vis"><div class="rc"><span style="color:${FN.cos.c}">C</span> = ${ifrR('A','H')}</div>${tri0({ref:'A',angleText:'θ',...roleDeco('A',['A','H'])})}</div>`,p:'<p><b style="color:#0891B2">Coseno</b> = cateto <b class="cA">Adyacente</b> sobre <b class="cH">Hipotenusa</b>.</p><p style="font-size:22px"><b>cos θ = A / H</b></p>'},
+   {t:'T → Tangente = O / A',vis:()=>`<div class="cols-vis"><div class="rc"><span style="color:${FN.tan.c}">T</span> = ${ifrR('O','A')}</div>${tri0({ref:'A',angleText:'θ',...roleDeco('A',['O','A'])})}</div>`,p:'<p><b style="color:#16A34A">Tangente</b> = cateto <b class="cO">Opuesto</b> sobre cateto <b class="cA">Adyacente</b>.</p><p style="font-size:22px"><b>tan θ = O / A</b></p>'},
+   {t:'Cómo escribirla',vis:()=>`<div class="howlist"><div class="hrow"><span class="hic">1</span><div>Escribe la <b style="color:#DB2777">S</b> grande y a su lado la fracción <b>O</b> arriba, <b>H</b> abajo.</div></div><div class="hrow"><span class="hic">2</span><div>Sigue con la <b style="color:#0891B2">C</b>: <b>A</b> arriba, <b>H</b> abajo.</div></div><div class="hrow"><span class="hic">3</span><div>Termina con la <b style="color:#16A34A">T</b>: <b>O</b> arriba, <b>A</b> abajo.</div></div>${socaHTML()}</div>`,p:'<p>Las letras de arriba forman <b>SO · CA · TO</b> y la última de abajo es la <b>A</b>: ¡<b>SOCATOA</b>!</p><p>Escríbela en la esquina de tu hoja antes de resolver cada ejercicio.</p>'}
+  ]},
+ {id:'razones',icon:'➗',color:'#F59E0B',title:'Calcula sen, cos y tan',desc:'Del dibujo a la fracción usando los lados.',gens:[genRatioFrac,genRatioFrac,genRatioAll],
+  how:'Escribe el numerador (arriba) y el denominador (abajo) de cada fracción.',
+  tut:[
+   {t:'Del dibujo a la fracción',vis:()=>tri0({h:.75,ref:'A',angleText:'θ',colors:roleDeco('A').colors,labels:{AB:'A = 4',BC:'O = 3',AC:'H = 5'}}),p:'<p><b>Paso 1:</b> identifica los lados respecto a θ: <b class="cO">O = 3</b>, <b class="cA">A = 4</b>, <b class="cH">H = 5</b>.</p><p><b>Paso 2:</b> usa SOCATOA y cambia las letras por los números.</p>'},
+   {t:'Las tres razones',vis:()=>`<div class="rcards"><div class="rc">sen θ = ${ifrR('O','H')} = ${ifr(3,5)}</div><div class="rc">cos θ = ${ifrR('A','H')} = ${ifr(4,5)}</div><div class="rc">tan θ = ${ifrR('O','A')} = ${ifr(3,4)}</div></div>`,p:'<p>¡Así de fácil!</p><p>También puedes escribir fracciones equivalentes: por ejemplo, <b>6/10</b> y <b>3/5</b> valen lo mismo y ambas son correctas.</p>'}
+  ]},
+ {id:'pitarazones',icon:'🔗',color:'#10B981',title:'Pitágoras + razones',desc:'Halla el lado que falta y luego la razón.',gens:[genPytRatio],
+  how:'Primero halla x con Pitágoras y después escribe la fracción.',
+  tut:[
+   {t:'¿Y si falta un lado?',vis:()=>tri0({h:.42,ref:'A',angleText:'θ',labels:{AB:12,BC:5,AC:'x'},lcolors:{AC:PINK}}),p:'<p>A veces el dibujo solo muestra dos lados.</p><p>Primero encuentra el lado que falta con <b>Pitágoras</b> y después calcula la razón con <b>SOCATOA</b>.</p>'},
+   {t:'Ejemplo resuelto',vis:()=>`<ol class="wk"><li>Paso 1: x² = 5² + 12² = 25 + 144 = 169</li><li>x = √169 = <b>13</b></li><li>Paso 2: sen θ = ${ifrR('O','H')} = ${ifr(5,13)}</li></ol>`,p:'<p>Con x = 13 ya conoces los tres lados.</p><p>Ahora puedes calcular cualquiera de las tres razones.</p>'}
+  ]},
+ {id:'hallar',icon:'📏',color:'#2563EB',title:'Encuentra lados con sen, cos y tan',desc:'Usa el ángulo para hallar un lado desconocido.',gens:[genFindSide],
+  how:'Elige la razón (S, C o T) y luego calcula el valor de x.',
+  tut:[
+   {t:'¿Qué razón uso?',vis:()=>`<table class="rtable"><tr><td>Uso <b class="cO">O</b> y <b class="cH">H</b></td><td>→</td><td><b style="color:#DB2777">S</b> seno</td></tr><tr><td>Uso <b class="cA">A</b> y <b class="cH">H</b></td><td>→</td><td><b style="color:#0891B2">C</b> coseno</td></tr><tr><td>Uso <b class="cO">O</b> y <b class="cA">A</b></td><td>→</td><td><b style="color:#16A34A">T</b> tangente</td></tr></table>`,p:'<p>Mira qué lado <b>conoces</b> y qué lado <b>buscas</b>.</p><p>Escoge la razón de SOCATOA que tenga esas dos letras.</p>'},
+   {t:'Si x está arriba: multiplica',vis:()=>`<div class="worked">${tri0({h:ex30(Math.tan(Math.PI/6)),ref:'A',angleText:'30°',labels:{AC:'10 cm',BC:'x'},lcolors:{BC:PINK},pad:44})}<ol class="wk"><li>sen 30° = ${ifr('x',10)}</li><li>x = 10 × 0,5</li><li>x = <b>5 cm</b></li></ol></div>`,p:'<p>Conoces la <b class="cH">H</b> y buscas el <b class="cO">O</b>: usamos el <b>seno</b>.</p><p>Como x está <b>arriba</b>, pasa a <b>multiplicar</b>.</p>'},
+   {t:'Si x está abajo: divide',vis:()=>`<div class="worked">${tri0({h:ex30(Math.tan(Math.PI/6)),ref:'A',angleText:'30°',labels:{AC:'x',BC:'4 cm'},lcolors:{AC:PINK},pad:44})}<ol class="wk"><li>sen 30° = ${ifr(4,'x')}</li><li>x = 4 ÷ 0,5</li><li>x = <b>8 cm</b></li></ol></div>`,p:'<p>Conoces el <b class="cO">O</b> y buscas la <b class="cH">H</b>: otra vez el <b>seno</b>.</p><p>Como x está <b>abajo</b>, <b>divide</b>.</p>'},
+   {t:'La tarjeta de valores',vis:()=>tvHTML(35,trig(35)),p:'<p>En cada ejercicio verás los valores de sen, cos y tan del ángulo. Elige el que necesitas.</p><p>Redondea tu respuesta a <b>una cifra decimal</b> (puedes usar coma o punto).</p>'}
+  ]},
+ {id:'problemas',icon:'🏙️',color:'#EA580C',title:'Problemas de la vida real',desc:'Escaleras, cometas, árboles, edificios y más.',gens:[genContext],
+  how:'Lee el problema, observa el dibujo y resuelve los 4 pasos.',
+  tut:[
+   {t:'Triángulos en todas partes',vis:()=>sceneSVG(SCENES[0],{H:'escalera',O:'altura',A:'piso'},'θ',{H:COL.H,O:COL.O,A:COL.A}),p:'<p>Escaleras, cometas, árboles, edificios, rampas… ¡Muchas situaciones forman <b>triángulos rectángulos</b>!</p><p>La escalera es la <b class="cH">hipotenusa</b>, la pared y el piso son los catetos.</p>'},
+   {t:'Ángulo de elevación',vis:()=>sceneSVG(SCENES[3],{H:'visión'},'θ',{H:COL.H}),p:'<p>Es el ángulo que se forma entre el <b>suelo (horizontal)</b> y la <b>línea con la que miras hacia arriba</b> un objeto.</p>'},
+   {t:'Los 4 pasos',vis:()=>`<div class="howlist"><div class="hrow"><span class="hic">1</span><div><b>Lee e identifica</b><small>¿Qué dato conoces? ¿Qué lado es en el triángulo?</small></div></div><div class="hrow"><span class="hic">2</span><div><b>¿Qué buscas?</b><small>Nombra el lado de la x: H, O o A.</small></div></div><div class="hrow"><span class="hic">3</span><div><b>Elige la razón</b><small>Usa SOCATOA.</small></div></div><div class="hrow"><span class="hic">4</span><div><b>Calcula</b><small>Multiplica o divide con el valor de la tarjeta.</small></div></div></div>`,p:'<p>Cada problema se resuelve con estos 4 pasos.</p><p>¡Lee con calma y observa bien el dibujo!</p>'}
+  ]},
+ {id:'reto',icon:'🏆',color:'#5B4BDB',title:'Reto final',desc:'Mezcla de todo lo aprendido.',gens:[genRatioFrac,genPytRatio,genFindSide,genContext,genContext,genPytLeg,genLetterTriangle,genPytHyp,genAssignSides],
+  how:'Habrá ejercicios de todo tipo. ¡Lee con calma cada uno!',
+  tut:[
+   {t:'¡Hora del gran reto!',vis:()=>`<div style="width:160px;margin:auto">${MASCOT}</div>`,p:'<p>Aquí se mezclan todos los tipos de ejercicios.</p><p>Usa todo lo que aprendiste: los lados, Pitágoras y SOCATOA.</p>'},
+   {t:'Resumen',vis:()=>`<div class="cols-vis">${socaHTML()}<div class="rc">c² = a² + b²</div><div class="rc" style="font-size:18px">x arriba → multiplica · x abajo → divide</div></div>`,p:'<p>Si dudas, toca <b>📘 Tutorial</b> en cualquier momento para repasar.</p>'}
+  ]}
+];
+const LES={};LESSONS.forEach(l=>LES[l.id]=l);
+function howSlide(les){return{t:'¿Cómo se juega?',vis:()=>`<div class="howlist"><div class="hrow"><span class="hic">✅</span><div><b>Comprobar respuesta</b><small>Cuando termines, presiónalo para revisar.</small></div></div><div class="hrow"><span class="hic">🗑</span><div><b>Borrar</b><small>Limpia todas las respuestas del ejercicio.</small></div></div><div class="hrow"><span class="hic">💡</span><div><b>¿Te equivocaste?</b><small>Lee la pista y vuelve a intentarlo. ¡Los errores ayudan a aprender!</small></div></div><div class="hrow"><span class="hic">⭐</span><div><b>Logros</b><small>Cada 4 aciertos ganas un logro. Con 12 completas la lección.</small></div></div></div>`,p:`<p>${les.how}</p><p>¡Mucho éxito! 💪</p>`};}
+
+/* ================= Estado ================= */
+const state={started:false,name:'',grade:'',elapsed:0,correct:0,wrong:0,streak:0,lessons:{},view:'welcome',cur:null};
+let EX=null;
+const LS=id=>state.lessons[id]||(state.lessons[id]={correct:0,wrong:0,time:0,done:false,seen:false});
+function save(){try{sessionStorage.setItem(SKEY,JSON.stringify({name:state.name,grade:state.grade,elapsed:state.elapsed,correct:state.correct,wrong:state.wrong,lessons:state.lessons}));}catch(e){}}
+
+/* ================= Ventanas, avisos y animaciones ================= */
+let toastT;
+function toast(msg){const t=$('#toast');t.innerHTML=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);}
+function bump(sel){const el=$(sel);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
+function updateCounters(){$('#tOk').textContent=state.correct;$('#tBad').textContent=state.wrong;$('#tTime').textContent=fmtTime(state.elapsed);}
+function openSheet(kind,html,btnText,onBtn){
+  const ov=$('#sheet');ov.innerHTML=`<div class="sheet ${kind}" role="dialog" aria-modal="true">${html}<button class="btn ${kind} block" id="sheetBtn">${btnText}</button></div>`;
+  ov.classList.remove('hidden');const b=$('#sheetBtn');setTimeout(()=>b.focus({preventScroll:true}),50);
+  b.onclick=()=>{ov.classList.add('hidden');ov.innerHTML='';onBtn&&onBtn();};
+}
+function openModal(html,btns){
+  const ov=$('#modal');ov.innerHTML=`<div class="modal" role="dialog" aria-modal="true">${html}<div class="btns">${btns.map((b,i)=>`<button class="btn ${b.cls||'primary'} block" data-i="${i}">${b.t}</button>`).join('')}</div></div>`;
+  ov.classList.remove('hidden');
+  $$('.btns .btn',ov).forEach(el=>el.onclick=()=>{closeOverlays();const fn=btns[+el.dataset.i].fn;fn&&fn();});
+}
+function closeOverlays(){for(const id of ['#sheet','#modal']){const o=$(id);o.classList.add('hidden');o.innerHTML='';}}
+const busy=()=>!$('#sheet').classList.contains('hidden')||!$('#modal').classList.contains('hidden');
+function confetti(n){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const fx=$('#fx'),cols=['#5B4BDB','#22C55E','#F59E0B','#EC4899','#0EA5E9','#EF4444'];
+  for(let i=0;i<n;i++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=pick(cols);d.style.width=rnd(7,11)+'px';d.style.height=rnd(9,16)+'px';d.style.setProperty('--dx',rnd(-80,80)+'px');d.style.setProperty('--rot',rnd(360,1080)+'deg');d.style.animationDuration=(1.8+Math.random()*1.6)+'s';d.style.animationDelay=(Math.random()*.4)+'s';fx.appendChild(d);setTimeout(()=>d.remove(),4200);}
+}
+function setView(html,name){state.view=name;const v=$('#view');v.innerHTML=html;v.classList.remove('view-in');void v.offsetWidth;v.classList.add('view-in');window.scrollTo(0,0);}
+
+/* ================= Menú ================= */
+function goHome(){closeOverlays();renderMenu();}
+function lessonCard(l,i){
+  const st=LS(l.id),pct=st.done&&st.correct===0?1:Math.min(1,st.correct/GOAL);
+  const status=st.done?'<span class="pill ok">✅ Completada</span>':st.correct>0?`<span class="pill">En curso · ${st.correct}/${GOAL}</span>`:'<span class="pill new">Nueva</span>';
+  return `<button class="lcard" data-open="${l.id}" style="--c:${l.color};--cs:${l.color}22;animation-delay:${i*.05}s"><span class="lnum">${i+1}</span><span class="lic">${l.icon}</span><span class="lbody"><b>${l.title}</b><small>${l.desc}</small><span class="lbar"><i style="width:${pct*100}%"></i></span>${status}</span></button>`;
+}
+function renderMenu(){
+  const done=LESSONS.filter(l=>LS(l.id).done).length,first=state.name.split(' ')[0],next=LESSONS.find(l=>!LS(l.id).done)||LESSONS[LESSONS.length-1];
+  setView(`<section class="card hello"><div class="hello-m">${MASCOT}</div><div class="hello-t"><h1>¡Hola, ${esc(first)}! 👋</h1><p>Completa cada lección con <b>${GOAL} respuestas correctas</b>. Te recomendamos seguir el camino en orden.</p><div class="bigbar"><div style="width:${done/LESSONS.length*100}%"></div></div><div class="small" style="margin-top:6px">${done} de ${LESSONS.length} lecciones completadas</div><button class="btn primary" data-open="${next.id}">▶ ${done||LS(next.id).correct?'Continuar':'Empezar'}: ${next.title}</button></div></section>
+  <h2 class="sec-t">🗺️ Tu ruta de aprendizaje</h2><div class="grid">${LESSONS.map(lessonCard).join('')}</div>
+  <div class="grid two"><button class="card mini" id="goStats"><span class="mi">📊</span><span><b>Mis estadísticas</b><small>Tiempo, aciertos, errores y progreso</small></span></button><button class="card mini" id="goOut"><span class="mi">👤</span><span><b>Cambiar estudiante</b><small>Volver a la pantalla de bienvenida</small></span></button></div>`,'menu');
+  $$('[data-open]').forEach(b=>b.onclick=()=>openLesson(b.dataset.open));
+  $('#goStats').onclick=renderStats;
+  $('#goOut').onclick=()=>openModal('<div class="badge-big">👤</div><h2>¿Cambiar de estudiante?</h2><p>Volverás a la pantalla de bienvenida y el progreso de esta sesión se reiniciará.</p>',[{t:'Sí, cambiar',cls:'bad',fn:logout},{t:'Cancelar',cls:'ghost'}]);
+}
+function logout(){try{sessionStorage.removeItem(SKEY);localStorage.removeItem(LKEY);}catch(e){}state.started=false;state.view='welcome';EX=null;$('#app').classList.add('hidden');$('#welcome').classList.remove('hidden');$('#inName').value='';$$('.gbtn').forEach(b=>b.classList.remove('sel'));wGrade='';window.scrollTo(0,0);}
+
+/* ================= Tutorial ================= */
+function openLesson(id){const st=LS(id);if(st.correct>=GOAL){st.correct=0;st.wrong=0;st.time=0;}if(!EX||EX.lesson!==id)EX=null;state.cur=id;showTutorial(id,0);}
+function showTutorial(id,i){
+  const les=LES[id],slides=[...les.tut,howSlide(les)],s=slides[i],st=LS(id),last=i===slides.length-1;
+  setView(`<section class="card tut"><div class="tut-top"><span class="kicker" style="color:${les.color}">📘 Tutorial · ${les.title}</span><span class="pill">${i+1} / ${slides.length}</span></div>
+  <div class="tut-body"><div class="tut-vis">${s.vis()}</div><div class="tut-txt"><h2>${s.t}</h2><div class="tut-p">${s.p}</div></div></div>
+  <div class="dots">${slides.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
+  <div class="tut-nav">${i>0?'<button class="btn ghost" id="tPrev">⬅ Anterior</button>':'<button class="btn ghost" id="tMenu">🏠 Menú</button>'}<button class="btn ${last?'ok':'primary'}" id="tNext">${last?'🚀 ¡Empezar!':'Siguiente ➜'}</button></div>
+  ${st.seen&&!last?'<button class="skip" id="tSkip">Saltar tutorial e ir a los ejercicios ⏭</button>':''}</section>`,'tutorial');
+  if($('#tPrev'))$('#tPrev').onclick=()=>showTutorial(id,i-1);
+  if($('#tMenu'))$('#tMenu').onclick=goHome;
+  $('#tNext').onclick=()=>last?startLesson(id):showTutorial(id,i+1);
+  if($('#tSkip'))$('#tSkip').onclick=()=>startLesson(id);
+}
+function startLesson(id){LS(id).seen=true;state.cur=id;save();if(EX&&EX.lesson===id)renderLesson();else newExercise();}
+
+/* ================= Lección ================= */
+function newExercise(){const les=LES[state.cur];let g=pick(les.gens);if(les.gens.length>1&&EX&&EX.gen===g)g=pick(les.gens);EX=g();EX.gen=g;EX.lesson=les.id;renderLesson();}
+function pathHTML(c,just){let s=`<div class="path" role="img" aria-label="Progreso: ${c} de ${GOAL}">`;for(let i=1;i<=GOAL;i++){const on=i<=c,ms=i%4===0;if(i>1)s+=`<span class="seg${on?' on':''}"></span>`;s+=`<span class="dot${on?' on':''}${ms?' ms':''}${i===c+1?' cur':''}${i===just?' just':''}">${ms?MS_ICON[i/4-1]:''}</span>`;}return s+'</div>';}
+function headHTML(just){
+  const les=LES[state.cur],st=LS(les.id),idx=LESSONS.indexOf(les);
+  return `<div class="lh-top"><div class="lh-ic" style="background:${les.color}22">${les.icon}</div><div class="lh-t"><div class="kicker" style="color:${les.color}">Lección ${idx+1} · Meta: ${GOAL} correctas</div><h2>${les.title}</h2></div><button class="btn ghost sm" id="btnTut" aria-label="Ver tutorial">📘<span class="hide-s"> Tutorial</span></button></div>${pathHTML(st.correct,just)}<div class="lh-meta"><span class="pill ok">✔ ${st.correct} / ${GOAL}</span><span class="pill bad">✖ ${st.wrong}</span><span class="pill">⏱ <span id="lTime">${fmtTime(st.time)}</span></span></div>`;
+}
+function refreshHead(just){$('#lhead').innerHTML=headHTML(just);$('#btnTut').onclick=()=>showTutorial(state.cur,0);}
+function renderLesson(){
+  const les=LES[state.cur];
+  setView(`<section class="card lhead" id="lhead"></section>
+  <section class="card ex" id="exCard"><div class="ex-title"><span class="tag" style="background:${les.color}">${EX.tag||'Ejercicio'}</span><h3>${EX.title}</h3></div>
+  <p class="prompt">${EX.prompt}</p>
+  <div class="ex-grid${EX.fig?'':' one'}">${EX.fig?`<div class="fig${EX.figPlain?' plain':''}">${EX.fig}</div>`:''}<div class="work">${EX.body}</div></div></section>
+  <div class="actions"><button class="btn ghost" id="btnClear">🗑 Borrar</button><button class="btn primary" id="btnCheck">✅ Comprobar respuesta</button></div>`,'lesson');
+  refreshHead();wireExercise();
+}
+function wireExercise(){
+  const root=$('#exCard'),boxes=$$('.box',root);
+  boxes.forEach((b,i)=>{
+    b.addEventListener('focus',()=>setTimeout(()=>{try{b.select();}catch(e){}},0));
+    b.addEventListener('click',()=>{try{b.select();}catch(e){}});
+    b.addEventListener('input',()=>{b.classList.remove('good','bad');const s=b.closest('.step');if(s)s.classList.remove('good','bad');});
+    b.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const nx=boxes[i+1];if(nx)nx.focus();else b.blur();}});
+  });
+  root.addEventListener('click',e=>{
+    const c=e.target.closest('.choice');
+    if(c){const g=c.closest('.choices');$$('.choice',g).forEach(x=>x.classList.toggle('sel',x===c));g.classList.remove('good','bad');const s=g.closest('.step');if(s)s.classList.remove('good','bad');return;}
+    const sl=e.target.closest('.slot');
+    if(sl){$$('.slot',root).forEach(x=>x.classList.toggle('active',x===sl));return;}
+    const lt=e.target.closest('.letter');
+    if(lt){const slots=$$('.slot',root);let tg=$('.slot.active',root)||slots.find(x=>!x.dataset.v)||slots[slots.length-1];
+      tg.dataset.v=lt.dataset.v;tg.textContent=lt.dataset.v;tg.style.color=COL[lt.dataset.v];tg.classList.add('filled');tg.classList.remove('good','bad');
+      const nx=slots.find(x=>!x.dataset.v);slots.forEach(x=>x.classList.toggle('active',x===nx));}
+  });
+  if(EX.mount)EX.mount(root);
+  $('#btnClear').onclick=()=>clearEx(root);
+  $('#btnCheck').onclick=onCheck;
+}
+function clearEx(root){
+  $$('.box',root).forEach(b=>{b.value='';b.classList.remove('good','bad');});
+  $$('.choice.sel',root).forEach(c=>c.classList.remove('sel'));
+  $$('.choices,.step',root).forEach(c=>c.classList.remove('good','bad'));
+  $$('.slot',root).forEach((s,i)=>{delete s.dataset.v;s.textContent='';s.style.color='';s.classList.remove('filled','good','bad');s.classList.toggle('active',i===0);});
+  if(EX.clear)EX.clear(root);
+  toast('🧹 Respuestas borradas');
+}
+function onCheck(){
+  if(busy()||!EX)return;
+  const root=$('#exCard');let r;
+  try{r=EX.check(root);}catch(err){console.error(err);toast('Ups, algo salió mal. Intenta de nuevo.');return;}
+  if(r.incomplete){toast(r.msg||'Completa todas las casillas.');return;}
+  if(r.ok){state.correct++;state.streak++;const st=LS(state.cur);st.correct++;bump('#cOk');updateCounters();refreshHead(st.correct);save();showOk(r);}
+  else{state.wrong++;state.streak=0;LS(state.cur).wrong++;bump('#cBad');updateCounters();refreshHead();save();showBad(r);}
+}
+function showOk(r){
+  const st=LS(state.cur);let extra='';
+  if(st.correct<GOAL){
+    if(st.correct>=GOAL-2)extra='🏁 ¡Ya casi completas esta lección!';
+    else if(state.streak>=3&&state.streak%3===0)extra=`🔥 ${state.streak} seguidas. ${pick(MOTIV)}`;
+    else if(st.correct%4!==0&&Math.random()<.35)extra=pick(MOTIV);
+  }
+  openSheet('ok',`<div class="fb-head"><div class="big-ic ok">✔</div><div><h3>${pick(OK_T)}</h3><p>Muy bien. Has resuelto correctamente el ejercicio.</p></div></div><div class="fb-row"><span class="ic">💡</span><div><b>¿Por qué es correcto?</b><br>${r.explain}</div></div>${extra?`<div class="motiv">${extra}</div>`:''}`,
+    st.correct>=GOAL?'🎉 Ver mi logro':'Continuar ➜',
+    ()=>{if(st.correct>=GOAL)completeLesson();else if(st.correct%4===0)milestone(st.correct);else newExercise();});
+}
+function showBad(r){
+  openSheet('bad',`<div class="fb-head"><div class="big-ic bad">✖</div><div><h3>✖ Inténtalo nuevamente</h3><p>${pick(ENC)}</p></div></div><div class="fb-row"><span class="ic">🔍</span><div><b>Dónde estuvo el error</b><br>${r.where}</div></div><div class="fb-row"><span class="ic">👀</span><div><b>Qué revisar</b><br>${r.review}</div></div><div class="fb-row hint"><span class="ic">💡</span><div><b>Pista</b><br>${r.hint}</div></div>`,
+    '🔁 Volver a intentarlo',()=>{const b=$('#exCard .bad');if(b)b.scrollIntoView({block:'center',behavior:'smooth'});});
+}
+function milestone(n){
+  const k=n/4;confetti(60);
+  openModal(`<div class="badge-big">${MS_ICON[k-1]}</div><h2>${k===1?'¡Primer logro desbloqueado!':'¡Segundo logro desbloqueado!'}</h2><p>${k===1?'Llevas <b>4 respuestas correctas</b>. ¡Vas por muy buen camino!':'¡Ya tienes <b>8 de 12</b>! Ya casi completas esta lección. ¡No te rindas!'}</p>${pathHTML(n,n)}`,[{t:'¡Seguir! ➜',cls:'primary',fn:newExercise}]);
+}
+function completeLesson(){
+  const les=LES[state.cur],st=LS(les.id);st.done=true;state.view='complete';save();
+  const tot=st.correct+st.wrong,pct=tot?Math.round(st.correct/tot*100):100;
+  const msg=pct>=90?'Excelente trabajo. Cada día mejoras más en matemáticas.':pct>=70?'¡Muy bien! Tu esfuerzo se nota. Sigue practicando y serás imparable.':'¡Lo lograste! Cada error fue una oportunidad para aprender. ¡Sigue adelante!';
+  const idx=LESSONS.indexOf(les),next=LESSONS[idx+1];
+  confetti(150);EX=null;
+  openModal(`<div class="badge-big">🏆</div><h2>🎉 ¡Lección completada!</h2><p class="muted">${les.title}</p>${pathHTML(GOAL)}
+   <div class="stats-grid"><div><small>Nombre</small><b>${esc(state.name)}</b></div><div><small>Grado</small><b>${esc(state.grade)}°</b></div><div><small>Tiempo</small><b>${fmtTime(st.time)}</b></div><div class="ok"><small>Aciertos</small><b>✔ ${st.correct}</b></div><div class="bad"><small>Errores</small><b>✖ ${st.wrong}</b></div><div><small>Porcentaje</small><b>${pct}%</b></div></div>
+   <div class="motivq">💬 “${msg}”</div>`,
+   [next?{t:`Siguiente lección: ${next.title} ➜`,cls:'ok',fn:()=>openLesson(next.id)}:{t:'📊 Ver mis estadísticas',cls:'ok',fn:renderStats},{t:'🏠 Volver al menú',cls:'ghost',fn:goHome}]);
+}
+
+/* ================= Estadísticas ================= */
+function renderStats(){
+  closeOverlays();
+  const tot=state.correct+state.wrong,pct=tot?Math.round(state.correct/tot*100):0,done=LESSONS.filter(l=>LS(l.id).done).length;
+  setView(`<section class="card"><div class="st-head"><h1 style="font-size:28px">📊 Mis estadísticas</h1><span class="pill new">Sesión actual</span></div>
+   <div class="stats-grid"><div><small>Nombre</small><b>${esc(state.name)}</b></div><div><small>Grado</small><b>${esc(state.grade)}°</b></div><div><small>Tiempo total</small><b id="sTime">${fmtTime(state.elapsed)}</b></div><div class="ok"><small>Respuestas correctas</small><b>✔ ${state.correct}</b></div><div class="bad"><small>Respuestas incorrectas</small><b>✖ ${state.wrong}</b></div><div><small>Porcentaje de acierto</small><b>${pct}%</b></div></div>
+   <div class="small">🏁 Lecciones completadas: <b>${done} de ${LESSONS.length}</b></div></section>
+   <section class="card" style="margin-top:14px"><h2 style="font-size:22px;margin-bottom:6px">Progreso por lección</h2>
+   ${LESSONS.map(l=>{const s=LS(l.id),t=s.correct+s.wrong,p=t?Math.round(s.correct/t*100):0,w=s.done&&!s.correct?100:Math.min(100,s.correct/GOAL*100);return `<div class="srow" style="--c:${l.color};--cs:${l.color}22"><span class="lic">${l.icon}</span><div class="sr-b"><b>${l.title}</b> ${s.done?'<span class="pill ok">✅ Completada</span>':''}<span class="lbar"><i style="width:${w}%"></i></span><small>Progreso ${s.done&&!s.correct?GOAL:s.correct}/${GOAL} · ✔ ${s.correct} · ✖ ${s.wrong} · ${p}% · ⏱ ${fmtTime(s.time)}</small></div></div>`;}).join('')}</section>
+   <div style="margin-top:16px"><button class="btn primary block" id="stBack">🏠 Volver al menú</button></div>`,'stats');
+  $('#stBack').onclick=goHome;
+}
+
+/* ================= Bienvenida ================= */
+let wGrade='';
+function start(name,grade){
+  try{localStorage.setItem(LKEY,JSON.stringify({name,grade}));}catch(e){}
+  let saved=null;try{saved=JSON.parse(sessionStorage.getItem(SKEY)||'null');}catch(e){}
+  Object.assign(state,{name,grade,elapsed:0,correct:0,wrong:0,streak:0,lessons:{},cur:null});
+  if(saved&&saved.name===name&&saved.grade===grade)Object.assign(state,{elapsed:saved.elapsed||0,correct:saved.correct||0,wrong:saved.wrong||0,lessons:saved.lessons||{}});
+  state.started=true;EX=null;last=Date.now();
+  $('#welcome').classList.add('hidden');$('#app').classList.remove('hidden');
+  $('#tName').textContent=name;$('#tGrade').textContent=`Grado ${grade}°`;
+  updateCounters();save();goHome();
+}
+function initWelcome(){
+  $('#wMascot').innerHTML=MASCOT;
+  $('#heroTri').innerHTML=triSVG({h:.66,ref:'A',angleText:'θ',W:400,H:230,pad:44,colors:roleDeco('A').colors,labels:{AB:'Adyacente',BC:'Opuesto',AC:'Hipotenusa'}});
+  $('#heroSoca').innerHTML=socaHTML({anim:true});
+  const g=$('#grades');g.innerHTML=['6','7','8','9','10','11'].map(x=>`<button type="button" class="gbtn" data-g="${x}" aria-label="Grado ${x}">${x}°</button>`).join('');
+  const setG=v=>{wGrade=v;$$('.gbtn').forEach(b=>b.classList.toggle('sel',b.dataset.g===v));};
+  try{const s=JSON.parse(localStorage.getItem(LKEY)||'null');if(s){$('#inName').value=s.name||'';if(s.grade)setG(s.grade);}}catch(e){}
+  g.addEventListener('click',e=>{const b=e.target.closest('.gbtn');if(b){setG(b.dataset.g);$('#wErr').textContent='';}});
+  $('#wForm').addEventListener('submit',e=>{e.preventDefault();
+    const name=$('#inName').value.trim().replace(/\s+/g,' ');
+    if(name.length<2){$('#wErr').textContent='✍️ Escribe tu nombre para comenzar';$('#inName').focus();return;}
+    if(!wGrade){$('#wErr').textContent='🎓 Elige tu grado';return;}
+    $('#wErr').textContent='';start(name,wGrade);});
+}
+
+/* ================= Cronómetro ================= */
+let last=Date.now();
+setInterval(()=>{
+  const now=Date.now(),d=Math.floor((now-last)/1000);if(d<1)return;last+=d*1000;
+  if(!state.started)return;
+  state.elapsed+=d;$('#tTime').textContent=fmtTime(state.elapsed);
+  if(state.view==='lesson'&&state.cur){const st=LS(state.cur);st.time+=d;const lt=$('#lTime');if(lt)lt.textContent=fmtTime(st.time);}
+  const sT=$('#sTime');if(sT)sT.textContent=fmtTime(state.elapsed);
+  if(state.elapsed%5===0)save();
+},500);
+document.addEventListener('visibilitychange',save);
+window.addEventListener('pagehide',save);
+
+$('#btnHome').onclick=()=>{if(state.started)goHome();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').classList.contains('hidden'))$('#sheetBtn').click();});
+initWelcome();
+}
+</script>
+</body>
+</html>
