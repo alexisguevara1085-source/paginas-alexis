@@ -79,6 +79,38 @@ textarea{width:100%;min-height:260px;border-radius:12px;border:2px solid var(--l
 .demo{background:#FEF3C7;color:#7C2D12;border-radius:12px;padding:8px 12px;font-weight:800;margin-bottom:10px}
 .toast{position:fixed;right:16px;bottom:16px;background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;font-weight:800;z-index:60;box-shadow:var(--shadow);animation:inn .3s;max-width:360px}
 .empty{color:var(--muted);text-align:center;padding:30px;font-weight:700}
+.kpi{cursor:pointer;transition:transform .15s, box-shadow .15s;user-select:none}
+.kpi:hover{transform:translateY(-2px)}
+.kpi.on{box-shadow:0 0 0 3px var(--navy),var(--shadow);background:#F8FAFC}
+.kpi.nofil{cursor:default}.kpi.nofil:hover{transform:none}
+.kpi small{display:block;font-size:11px;color:var(--teal);font-weight:800;margin-top:2px}
+.fchip{display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;border-radius:12px;padding:8px 12px;font-weight:800;margin-bottom:10px;flex-wrap:wrap}
+.fchip button{background:#fff;color:var(--navy);border-radius:999px;padding:5px 12px;font-weight:900}
+.side{display:flex;flex-direction:column;gap:14px}
+.cola{border:3px solid #FECDD3}
+.cola.vacia{border-color:transparent}
+.qi{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;padding:9px 10px;border-radius:12px;background:#FFF1F2;margin-bottom:8px;animation:inn .4s}
+.qi.camino{background:#EEF2FF}
+.qi .pos{grid-row:span 2;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:900}
+.qi.camino .pos{background:var(--navy)}
+.qi .who{font-weight:900;color:var(--navy);font-size:15px}
+.qi .det{font-size:12px;color:var(--muted);font-weight:700}
+.qi .acts{grid-column:1 / -1;display:flex;gap:6px;flex-wrap:wrap}
+.ab{border-radius:10px;padding:7px 11px;font-weight:900;font-size:13px}
+.ab.voy{background:var(--navy);color:#fff}.ab.ok{background:var(--ok);color:#fff}
+.st .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.p-camino{background:var(--navy)}
+.cod{font-size:11px;font-weight:900;background:var(--light);color:var(--navy);padding:1px 7px;border-radius:999px}
+.apps{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.apc{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:900;font-size:13px;color:var(--navy)}
+.apc.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.apc b{background:var(--light);color:var(--navy);border-radius:999px;padding:0 7px;margin-left:4px}
+.apc.on b{background:rgba(255,255,255,.2);color:#fff}
+.asum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.asum div{background:var(--light);border-radius:12px;padding:8px 14px;font-weight:900;color:var(--navy)}
+.asum b{font-size:22px;margin-right:4px}
+tr.no td{color:#9F1239;background:#FFF1F2}
+tr.extra td{background:#FFFBEB}
 </style>
 </head>
 <body>
@@ -103,24 +135,28 @@ textarea{width:100%;min-height:260px;border-radius:12px;border:2px solid var(--l
   </section>
 
   <section id="dash" class="hidden">
-    <div class="demo hidden" id="demo-note">🎭 Modo demostración: estudiantes simulados para practicar. Ningún dato es real.</div>
+    <div class="demo hidden" id="demo-note">🎭 Modo demostración: una clase simulada (18 estudiantes en 3 apps). Prueba a hacer clic en los recuadros de arriba para filtrar y en “🚶 Ya voy / ✓ Atendido” en la cola de ayuda. Ningún dato es real.</div>
     <div class="filters">
       <select id="f-app"><option value="">Todas las apps</option></select>
       <select id="f-grado"><option value="">Todos los grados</option></select>
       <select id="f-horas"><option value="1">Última hora</option><option value="3">Últimas 3 horas</option><option value="12" selected>Hoy (12 h)</option><option value="168">Esta semana</option></select>
-      <span class="muted" style="font-size:13px;font-weight:700" id="upd"></span>
+      <div class="apps" id="apps"></div>
+      <span class="muted" style="font-size:13px;font-weight:700;margin-left:auto" id="upd"></span>
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="layout">
-      <div><div class="grid" id="grid"></div><div class="empty hidden" id="empty">Todavía no hay estudiantes conectados. Cuando entren a la app, aparecerán aquí. 👀</div></div>
-      <aside class="card"><h2>🔔 Alertas en vivo</h2><div class="feed" id="feed"></div></aside>
+      <div><div class="fchip hidden" id="fchip"></div><div class="grid" id="grid"></div><div class="empty hidden" id="empty">Todavía no hay estudiantes conectados. Cuando entren a la app, aparecerán aquí. 👀</div></div>
+      <aside class="side">
+        <div class="card cola vacia" id="cola-box"><h2>✋ Cola de ayuda <span id="cola-n"></span></h2><div id="cola"></div></div>
+        <div class="card"><h2>🔔 Alertas en vivo</h2><div class="feed" id="feed"></div></div>
+      </aside>
     </div>
     <div class="analisis" id="analisis"></div>
     <div class="tabs" id="tabs">
       <button class="tab on" data-t="errores">❗ Errores frecuentes</button>
       <button class="tab" data-t="ejercicios">📝 Ejercicios difíciles</button>
       <button class="tab" data-t="niveles">🏅 Niveles</button>
-      <button class="tab" data-t="falta">🙋 ¿Quién falta?</button>
+      <button class="tab" data-t="falta">🙋 Asistencia</button>
       <button class="tab" data-t="registro">📜 Registro</button>
     </div>
     <div class="card" id="tabbox"></div>
@@ -137,7 +173,10 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const esc = s => String(s ?? '').replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/\^4/g, '⁴').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const Q = new URLSearchParams(location.search);
 const CFG = { url: Q.get('url') || localStorage.getItem('monitor:url') || '', clave: Q.get('clave') || localStorage.getItem('monitor:clave') || '', demo: Q.get('demo') === '1' };
-const ST = { data: null, seen: new Set(), proy: false, sonido: false, tab: 'errores', ok: false, lastOk: 0, first: true };
+const ST = { data: null, seen: new Set(), proy: false, sonido: false, tab: 'errores', ok: false, lastOk: 0, first: true, filtro: '', atn: {} };
+const norm = t => String(t ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+const gnorm = g => String(g ?? '').replace(/^grado\s*/i, '').toUpperCase().trim();
+const ICON = a => /factoriz/i.test(a) ? '🧩' : /fracci/i.test(a) ? '🍕' : /calent|binomio|notable/i.test(a) ? '🔥' : '📱';
 const NIV = ['Inicial', 'Esperado básico', 'Esperado alto', 'Superior'], NIVC = { 'Inicial': '#7DB6F7', 'Esperado básico': '#16A34A', 'Esperado alto': '#F26B38', 'Superior': '#E11D48' };
 
 /* ---------- Conexión (JSONP: funciona desde GitHub Pages o desde el computador) ---------- */
@@ -170,9 +209,22 @@ function students() {
   const d = ST.data, now = Date.parse(d.ahora) + (Date.now() - ST.lastOk);
   const app = $('#f-app').value, gr = $('#f-grado').value;
   const evs = d.eventos || [];
-  return d.presencia.filter(p => p.estudiante && (!app || p.app === app) && (!gr || String(p.grado) === gr)).map(p => {
+  // Si un estudiante cerró y volvió a abrir la app (otra sesión), se muestra UNA tarjeta: la sesión más reciente, con los totales sumados
+  const grupos = {};
+  d.presencia.filter(p => p.estudiante && (!app || p.app === app) && (!gr || gnorm(p.grado) === gr))
+    .forEach(p => { const id = norm(p.estudiante) + '|' + gnorm(p.grado) + '|' + p.app; (grupos[id] = grupos[id] || []).push(p); });
+  return Object.values(grupos).map(arr => {
+    arr.sort((a, b) => Date.parse(b.ultimo) - Date.parse(a.ultimo));
+    const p = Object.assign({}, arr[0]);
+    if (arr.length > 1) { ['respondidas', 'correctas', 'tiempoActivo', 'vecesFuera', 'tiempoFuera', 'ayudas'].forEach(c => p[c] = arr.reduce((t, x) => t + (Number(x[c]) || 0), 0)); p.ingreso = arr[arr.length - 1].ingreso; p.codigo = p.codigo || (arr.find(x => x.codigo) || {}).codigo; }
+    const sesiones = new Set(arr.map(x => x.sesion));
+    const todos = evs.filter(e => sesiones.has(e.sesion));
     const mine = evs.filter(e => e.sesion === p.sesion);
-    const lastAyuda = mine.filter(e => e.evento === 'ayuda' || e.evento === 'atasco').pop();
+    let iA = -1; mine.forEach((e, i) => { if (e.evento === 'ayuda' || e.evento === 'atasco') iA = i; });
+    const lastAyuda = iA >= 0 ? mine[iA] : null, despues = iA >= 0 ? mine.slice(iA + 1) : [];
+    const keyA = lastAyuda ? lastAyuda.evento + lastAyuda.fecha : '', loc = ST.atn[p.sesion] || {};
+    const camino = !!lastAyuda && (loc.voy === keyA || despues.some(e => e.evento === 'profe_en_camino'));
+    const atendida = !!lastAyuda && (loc.ok === keyA || despues.some(e => e.evento === 'ayuda_atendida' || (!camino && e.evento === 'respuesta' && Number(e.acierto) > 0)));
     const lastOut = mine.filter(e => e.evento === 'salio_app').pop();
     const age = now - Date.parse(p.ultimo);
     let k = 'trabajando', label = 'Trabajando';
@@ -180,52 +232,91 @@ function students() {
     else if (age > 120000) { k = 'sinconexion'; label = 'Sin conexión hace ' + ago(age); }
     else if (p.estado === 'fuera') { k = 'fuera'; label = 'En otra app' + (lastOut ? ' hace ' + ago(now - Date.parse(lastOut.fecha)) : ''); }
     else if (p.estado === 'inactivo') { k = 'inactivo'; label = 'Sin actividad'; }
-    const ayuda = lastAyuda && now - Date.parse(lastAyuda.fecha) < 5 * 60000 && !mine.some(e => e.evento === 'respuesta' && Number(e.acierto) > 0 && Date.parse(e.fecha) > Date.parse(lastAyuda.fecha));
-    const resp = mine.filter(e => e.evento === 'respuesta');
-    const acc = resp.length ? resp.reduce((s, e) => s + (Number(e.acierto) || 0), 0) / resp.length : null;
-    return Object.assign({}, p, { k, label, ayuda, ayudaEj: lastAyuda && lastAyuda.ejercicio, age, acc, nresp: resp.length || Number(p.respondidas) || 0 });
+    const espera = lastAyuda ? Math.max(0, now - Date.parse(lastAyuda.fecha)) : 0;
+    const ayuda = !!lastAyuda && !atendida && k !== 'salio' && !(k === 'sinconexion' && age > 5 * 60000) && espera < 25 * 60000;
+    const resp = todos.filter(e => e.evento === 'respuesta');
+    const acc = resp.length ? resp.reduce((t, e) => t + (Number(e.acierto) || 0), 0) / resp.length : null;
+    return Object.assign(p, { grado: gnorm(p.grado), k, label, ayuda, camino: ayuda && camino, espera, keyA, ayudaTipo: lastAyuda && lastAyuda.evento, ayudaEj: lastAyuda && lastAyuda.ejercicio, age, acc, nresp: resp.length || Number(p.respondidas) || 0, sesList: [...sesiones] });
   });
 }
 const orden = { ayuda: 0, fuera: 1, inactivo: 2, trabajando: 3, sinconexion: 4, salio: 5 };
+const FILTROS = { ayuda: ['✋', 'Piden ayuda', s => s.ayuda], fuera: ['🟡', 'En otra app', s => s.k === 'fuera'], inactivo: ['😴', 'Sin actividad', s => s.k === 'inactivo'],
+  trabajando: ['🟢', 'Trabajando', s => s.k === 'trabajando'], out: ['⚪', 'Salieron o sin conexión', s => s.k === 'salio' || s.k === 'sinconexion'] };
+const fmtEspera = ms => ms < 60000 ? Math.round(ms / 1000) + ' s' : Math.floor(ms / 60000) + ' min';
+function botones(s) { return `<button class="ab voy" data-atn="voy" data-ses="${esc(s.sesion)}" data-key="${esc(s.keyA)}" ${s.camino ? 'hidden' : ''}>🚶 Ya voy</button><button class="ab ok" data-atn="ok" data-ses="${esc(s.sesion)}" data-key="${esc(s.keyA)}">✓ Atendido</button>`; }
 function alias(list) { const m = {}; [...new Set(list.map(s => s.estudiante))].sort().forEach((n, i) => m[n] = 'Estudiante ' + (i + 1)); return m; }
 
 /* ---------- Pintar ---------- */
 function render() {
   const d = ST.data;
   fillSelect('#f-app', [...new Set(d.presencia.map(p => p.app).filter(Boolean))]);
-  fillSelect('#f-grado', [...new Set(d.presencia.map(p => String(p.grado)).filter(Boolean))].sort());
+  fillSelect('#f-grado', [...new Set(d.presencia.map(p => gnorm(p.grado)).filter(Boolean))].sort());
   const ss = students(); const al = alias(ss); const name = s => ST.proy ? al[s.estudiante] : s.estudiante;
-  const c = k => ss.filter(s => s.k === k).length;
-  const evs = (d.eventos || []).filter(e => (!$('#f-app').value || e.app === $('#f-app').value) && (!$('#f-grado').value || String(e.grado) === $('#f-grado').value));
+  const evs = (d.eventos || []).filter(e => (!$('#f-app').value || e.app === $('#f-app').value) && (!$('#f-grado').value || gnorm(e.grado) === $('#f-grado').value));
   const resp = evs.filter(e => e.evento === 'respuesta'); const acc = resp.length ? resp.reduce((s, e) => s + (Number(e.acierto) || 0), 0) / resp.length : 0;
-  const k = [['🟢', c('trabajando'), 'Trabajando en la app', '#16A34A'], ['🟡', c('fuera'), 'En otra app', '#F59E0B'], ['😴', c('inactivo'), 'Sin actividad', '#EAB308'],
-    ['⚪', c('salio') + c('sinconexion'), 'Salieron o sin conexión', '#94A3B8'], ['✋', ss.filter(s => s.ayuda).length, 'Piden ayuda ahora', '#E11D48'],
-    ['📝', resp.length, 'Respuestas', '#0E7C86'], ['🎯', resp.length ? Math.round(acc * 100) + '%' : '–', 'Acierto', '#F26B38']];
-  $('#kpis').innerHTML = k.map(([i, v, l, col]) => `<div class="kpi" style="border-top-color:${col}"><b>${i} ${v}</b><span>${l}</span></div>`).join('');
-  const sorted = ss.sort((a, b) => (orden[a.ayuda ? 'ayuda' : a.k] - orden[b.ayuda ? 'ayuda' : b.k]) || a.estudiante.localeCompare(b.estudiante));
+  // apps conectadas
+  const porApp = {}; d.presencia.filter(p => p.estudiante && (!$('#f-grado').value || gnorm(p.grado) === $('#f-grado').value)).forEach(p => { porApp[p.app] = (porApp[p.app] || 0) + 1; });
+  const nap = Object.keys(porApp).length;
+  $('#apps').innerHTML = nap ? `<span class="muted" style="font-weight:900;font-size:13px">${nap === 1 ? '1 app conectada' : nap + ' apps conectadas'}:</span>` +
+    Object.entries(porApp).map(([a, n]) => `<button class="apc ${$('#f-app').value === a ? 'on' : ''}" data-app="${esc(a)}">${ICON(a)} ${esc(a)}<b>${n}</b></button>`).join('') : '';
+  // KPIs (clic = filtrar)
+  const cnt = f => ss.filter(FILTROS[f][2]).length;
+  const k = [['trabajando', '#16A34A'], ['fuera', '#F59E0B'], ['inactivo', '#EAB308'], ['out', '#94A3B8'], ['ayuda', '#E11D48']];
+  $('#kpis').innerHTML = k.map(([f, col]) => `<div class="kpi ${ST.filtro === f ? 'on' : ''}" data-f="${f}" style="border-top-color:${col}" title="Clic para ver solo estos estudiantes"><b>${FILTROS[f][0]} ${cnt(f)}</b><span>${f === 'ayuda' ? 'Piden ayuda ahora' : FILTROS[f][1]}</span>${ST.filtro === f ? '<small>✓ filtrando · clic para quitar</small>' : ''}</div>`).join('') +
+    `<div class="kpi nofil" style="border-top-color:#0E7C86"><b>📝 ${resp.length}</b><span>Respuestas</span></div><div class="kpi nofil" style="border-top-color:#F26B38"><b>🎯 ${resp.length ? Math.round(acc * 100) + '%' : '–'}</b><span>Acierto</span></div>`;
+  const vis = ST.filtro ? ss.filter(FILTROS[ST.filtro][2]) : ss;
+  $('#fchip').classList.toggle('hidden', !ST.filtro);
+  if (ST.filtro) $('#fchip').innerHTML = `Mostrando solo: ${FILTROS[ST.filtro][0]} ${FILTROS[ST.filtro][1]} (${vis.length} de ${ss.length}) <button data-f="">✕ Ver todos</button>`;
+  const sorted = vis.sort((a, b) => (orden[a.ayuda ? 'ayuda' : a.k] - orden[b.ayuda ? 'ayuda' : b.k]) || (b.ayuda && a.ayuda ? b.espera - a.espera : 0) || a.estudiante.localeCompare(b.estudiante));
   $('#empty').classList.toggle('hidden', sorted.length > 0);
+  $('#empty').textContent = ST.filtro ? 'Ningún estudiante en este grupo ahora mismo. 👌' : 'Todavía no hay estudiantes conectados. Cuando entren a la app, aparecerán aquí. 👀';
   $('#grid').innerHTML = sorted.map(s => {
     const pct = s.nresp ? Math.round(100 * (s.acc ?? (Number(s.correctas) || 0) / s.nresp)) : 0;
-    return `<div class="st ${s.k} ${s.ayuda ? 'ayuda' : ''}">
+    const pill = s.ayuda ? (s.camino ? `<span class="pill p-camino">🚶 Vas en camino · espera ${fmtEspera(s.espera)}</span>` : `<span class="pill p-ayuda">${s.ayudaTipo === 'atasco' ? '🧩 Atascado' : '✋ Pide ayuda'} · ${fmtEspera(s.espera)}${s.ayudaEj ? ' · ' + esc(s.ayudaEj) : ''}</span>`) : `<span class="pill p-${s.k}">${esc(s.label)}</span>`;
+    return `<div class="st ${s.k} ${s.ayuda && !s.camino ? 'ayuda' : ''}">
       ${s.nivel ? `<span class="lv" style="background:${NIVC[s.nivel] || '#64748B'}">${esc(s.nivel)}</span>` : ''}
       <div class="nm">${/celular|tableta/.test(s.dispositivo) ? '📱' : '💻'} ${esc(name(s))}</div>
-      <div class="gr">${esc(s.grado)} · ${esc(s.app)}</div>
-      <span class="pill p-${s.ayuda ? 'ayuda' : s.k}">${s.ayuda ? '✋ Pide ayuda' + (s.ayudaEj ? ' · ' + esc(s.ayudaEj) : '') : esc(s.label)}</span>
+      <div class="gr">${s.codigo && !ST.proy ? `<span class="cod">#${esc(s.codigo)}</span> ` : ''}${esc(s.grado)} · ${ICON(s.app)} ${esc(s.app)}</div>
+      ${pill}
       <div class="where">${esc(s.seccion || '')}${s.actividad ? ' › ' + esc(s.actividad) : ''}</div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div class="nums"><div><b>${s.nresp}</b>respuestas</div><div><b>${s.nresp ? pct + '%' : '–'}</b>acierto</div><div><b>${Math.floor((Number(s.tiempoActivo) || 0) / 60)}'</b>en la app</div></div>
       <div class="nums"><div><b>${Number(s.vecesFuera) || 0}</b>veces fuera</div><div><b>${ago((Number(s.tiempoFuera) || 0) * 1000)}</b>fuera</div><div><b>${Number(s.ayudas) || 0}</b>ayudas</div></div>
+      ${s.ayuda ? `<div class="acts">${botones(s)}</div>` : ''}
     </div>`;
   }).join('');
+  // cola de ayuda (el que lleva más tiempo esperando, primero)
+  const cola = ss.filter(s => s.ayuda).sort((a, b) => (a.camino - b.camino) || b.espera - a.espera);
+  $('#cola-n').textContent = cola.length ? `(${cola.length})` : '';
+  $('#cola-box').classList.toggle('vacia', !cola.length);
+  $('#cola').innerHTML = cola.length ? cola.map((s, i) => `<div class="qi ${s.camino ? 'camino' : ''}"><span class="pos">${s.camino ? '🚶' : i + 1}</span>
+      <div class="who">${esc(name(s))} ${s.codigo && !ST.proy ? `<span class="cod">#${esc(s.codigo)}</span>` : ''}</div>
+      <div class="det">${s.ayudaTipo === 'atasco' ? '🧩 atascado (2 intentos fallidos)' : '✋ pidió ayuda'} · espera <b>${fmtEspera(s.espera)}</b> · ${ICON(s.app)} ${esc(s.app)}${s.ayudaEj ? ' · <i>' + esc(s.ayudaEj) + '</i>' : ''}</div>
+      <div class="acts">${botones(s)}</div></div>`).join('') : '<div class="empty" style="padding:14px">Nadie espera ayuda. 👌</div>';
   feed(evs, name);
   $('#analisis').innerHTML = analisis(ss, evs, name);
   renderTab(ss, evs, name);
   $('#upd').textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-CO');
   ST.first = false;
 }
+/* Atender una ayuda: "Ya voy" (el estudiante ve "tu profe va en camino") o "Atendido" (sale de la cola) */
+async function atender(ses, key, estado) {
+  const m = ST.atn[ses] || (ST.atn[ses] = {}); m[estado] = key; if (estado === 'ok') m.voy = m.voy || key;
+  render();
+  try {
+    const r = CFG.demo ? DEMO.atender(ses, estado) : await jsonp({ accion: 'atender', sesion: ses, estado });
+    if (r && r.ok) toast(estado === 'voy' ? '🚶 El estudiante ya ve en su pantalla que vas en camino' : '✅ Ayuda marcada como atendida');
+    else toast('No se pudo guardar en la hoja (se ve solo en este monitor).');
+  } catch (e) { toast('Sin conexión con la hoja: quedó marcado solo en este monitor.'); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-atn]'); if (b) return atender(b.dataset.ses, b.dataset.key, b.dataset.atn);
+  const f = e.target.closest('[data-f]'); if (f && !f.classList.contains('nofil')) { ST.filtro = ST.filtro === f.dataset.f ? '' : f.dataset.f; if (ST.data) render(); if (ST.filtro) $('#grid').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+  const a = e.target.closest('[data-app]'); if (a) { $('#f-app').value = $('#f-app').value === a.dataset.app ? '' : a.dataset.app; if (ST.data) render(); }
+});
 function fillSelect(sel, vals) { const s = $(sel), cur = s.value; const first = s.options[0].outerHTML; s.innerHTML = first + vals.map(v => `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join(''); }
 const EVI = { ingreso: ['👋', 'verde', 'entró a la app'], salio_app: ['🟡', 'ambar', 'salió a otra app'], volvio_app: ['↩️', '', 'volvió a la app'], salida: ['🚪', '', 'cerró la app'],
-  ayuda: ['✋', 'rojo', 'pidió ayuda'], atasco: ['🧩', 'rojo', 'se atascó (2 intentos fallidos)'], ticket: ['🎟️', 'verde', 'entregó el ticket'], subio_nivel: ['⭐', 'verde', 'subió de nivel'], actividad_completa: ['🏁', 'verde', 'terminó una actividad'] };
+  ayuda: ['✋', 'rojo', 'pidió ayuda'], atasco: ['🧩', 'rojo', 'se atascó (2 intentos fallidos)'], profe_en_camino: ['🚶', '', '— vas en camino a su puesto'], ayuda_atendida: ['✅', 'verde', '— ayuda atendida'], ticket: ['🎟️', 'verde', 'entregó el ticket'], subio_nivel: ['⭐', 'verde', 'subió de nivel'], actividad_completa: ['🏁', 'verde', 'terminó una actividad'] };
 function feed(evs, name) {
   const imp = evs.filter(e => EVI[e.evento]).slice(-60).reverse();
   const now = Date.now();
@@ -248,7 +339,7 @@ function analisis(ss, evs, name) {
   const bajos = ss.filter(s => s.nresp >= 3 && (s.acc ?? 1) < .5);
   let t = `🤖 <b>Análisis automático:</b> ${ss.filter(s => s.k === 'trabajando').length} de ${ss.length} estudiantes están trabajando en este momento. `;
   if (errs.length) t += `El error más frecuente es <b>${esc(errs[0][0])}</b> (${errs[0][1]} ${errs[0][1] === 1 ? 'vez' : 'veces'})${CONSEJO[errs[0][0]] ? ': conviene ' + CONSEJO[errs[0][0]] : ''}. `;
-  if (ayuda.length) t += `Piden ayuda: <b>${ayuda.map(s => esc(name(s))).join(', ')}</b>. `;
+  if (ayuda.length) t += `Piden ayuda: <b>${ayuda.sort((a, b) => b.espera - a.espera).map(s => esc(name(s)) + ' (' + fmtEspera(s.espera) + ')').join(', ')}</b>. `;
   if (fuera.length) t += `Están en otra aplicación: <b>${fuera.map(s => esc(name(s))).join(', ')}</b>. `;
   if (inact.length) t += `Sin actividad hace más de 90 s: ${inact.map(s => esc(name(s))).join(', ')}. `;
   if (bajos.length) t += `Con menos del 50 % de acierto (conviene acompañarlos): ${bajos.map(s => esc(name(s))).join(', ')}.`;
@@ -256,6 +347,24 @@ function analisis(ss, evs, name) {
 }
 /* ---------- Pestañas ---------- */
 function hbars(rows, col) { const mx = Math.max(1, ...rows.map(r => r[1])); return rows.map(([l, v]) => `<div class="hbar"><span>${esc(l)}</span><span class="b"><i style="width:${100 * v / mx}%;background:${col}"></i></span><b>${v}</b></div>`).join('') || '<div class="empty">Sin datos todavía.</div>'; }
+/* Asistencia: cruza la Lista del curso con quienes entraron (por código o por nombre, sin importar tildes ni mayúsculas) */
+function asistencia(grado) {
+  const d = ST.data || {}, pres = (d.presencia || []).filter(p => p.estudiante), evs = d.eventos || [];
+  const lista = (d.lista || []).filter(l => l.estudiante && !/^\(/.test(l.estudiante) && (!grado || gnorm(l.grado) === grado));
+  const per = {}; // una entrada por estudiante (puede estar en varias apps)
+  pres.forEach(p => { const id = norm(p.estudiante) + '|' + gnorm(p.grado); const o = per[id] || (per[id] = { est: p.estudiante, gr: gnorm(p.grado), cod: '', apps: new Set(), ini: Infinity, resp: 0, ok: 0, usado: false });
+    o.apps.add(p.app); if (p.codigo) o.cod = String(p.codigo); const t = Date.parse(p.ingreso); if (t < o.ini) o.ini = t;
+    const r = evs.filter(e => e.sesion === p.sesion && e.evento === 'respuesta'); o.resp += r.length || Number(p.respondidas) || 0; o.ok += r.length ? r.reduce((s, e) => s + (Number(e.acierto) || 0), 0) : Number(p.correctas) || 0; });
+  const todos = Object.values(per), hora = t => isFinite(t) ? new Date(t).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) : '';
+  const fila = (cod, est, gr, asis, o) => ({ Código: cod, Estudiante: est, Grado: gr, Asistió: asis, Apps: o ? [...o.apps].join(', ') : '', 'Hora de ingreso': o ? hora(o.ini) : '', Respuestas: o ? o.resp : '', '% acierto': o && o.resp ? Math.round(100 * o.ok / o.resp) : '' });
+  const filas = lista.map(l => {
+    const o = todos.find(x => !x.usado && ((l.codigo && x.cod && x.cod === String(l.codigo) && (!l.grado || !x.gr || gnorm(l.grado) === x.gr)) || norm(x.est) === norm(l.estudiante)));
+    if (o) o.usado = true; return fila(l.codigo, l.estudiante, gnorm(l.grado), o ? 'Sí' : 'No', o);
+  });
+  const extra = todos.filter(o => !o.usado && (!grado || o.gr === grado));
+  extra.forEach(o => filas.push(fila(o.cod, o.est, o.gr, lista.length ? 'Sí (no está en la lista)' : 'Sí', o)));
+  return { filas, lista: lista.length, presentes: filas.filter(f => f.Asistió === 'Sí').length, faltan: filas.filter(f => f.Asistió === 'No').length, extra: lista.length ? extra.length : 0 };
+}
 function renderTab(ss, evs, name) {
   const resp = evs.filter(e => e.evento === 'respuesta'); let h = '';
   if (ST.tab === 'errores') h = '<h2>Errores más frecuentes</h2>' + hbars(conteo(resp.flatMap(e => String(e.error || '').split(', '))).slice(0, 10), '#E11D48');
@@ -266,10 +375,11 @@ function renderTab(ss, evs, name) {
   }
   if (ST.tab === 'niveles') { const c = NIV.map(n => [n, ss.filter(s => s.nivel === n).length]); h = '<h2>Nivel actual de cada estudiante</h2>' + c.map(([n, v]) => `<div class="hbar"><span>${n}</span><span class="b"><i style="width:${100 * v / Math.max(1, ss.length)}%;background:${NIVC[n]}"></i></span><b>${v}</b></div>`).join(''); }
   if (ST.tab === 'falta') {
-    const lista = (ST.data.lista || []).filter(l => !/^\(/.test(l.estudiante) && (!$('#f-grado').value || l.grado === $('#f-grado').value));
-    const dentro = new Set(ss.map(s => s.estudiante.toLowerCase().trim()));
-    const faltan = lista.filter(l => !dentro.has(l.estudiante.toLowerCase().trim()));
-    h = '<h2>¿Quién falta por entrar?</h2>' + (lista.length ? (faltan.length ? faltan.map(f => `<span class="pill p-salio" style="margin:3px">${esc(ST.proy ? '•••' : f.estudiante)}</span>`).join('') : '<div class="empty">¡Están todos! 🎉</div>') : '<p class="muted">Escribe los nombres de tu curso en la hoja <b>Lista del curso</b> para ver quién falta.</p>');
+    const A = asistencia($('#f-grado').value);
+    const nm = t => ST.proy ? '•••' : esc(t);
+    h = '<h2>🙋 Asistencia de hoy (según tu Lista del curso)</h2>' + (A.lista ? `<div class="asum"><div><b>${A.presentes}</b>de ${A.lista} presentes</div><div style="color:#9F1239"><b>${A.faltan}</b>no han entrado</div>${A.extra ? `<div style="color:#92400E"><b>${A.extra}</b>no están en la lista</div>` : ''}</div>` : '<p class="muted">Para ver quién vino y quién falta, escribe tu curso en la hoja <b>Lista del curso</b> con tres columnas: <b>Código | Estudiante | Grado</b>. Los estudiantes escriben su código al entrar.</p>') +
+      (A.filas.length ? '<div style="overflow:auto;max-height:440px"><table><tr><th>Código</th><th>Estudiante</th><th>Grado</th><th>Asistencia</th><th>Apps</th><th>Entró</th><th>Respuestas</th><th>Acierto</th></tr>' +
+      A.filas.slice().sort((a, b) => (a.Asistió === 'No' ? 0 : 1) - (b.Asistió === 'No' ? 0 : 1)).map(f => `<tr class="${f.Asistió === 'No' ? 'no' : /lista/.test(f.Asistió) ? 'extra' : ''}"><td>${esc(ST.proy ? '' : f.Código)}</td><td>${nm(f.Estudiante)}</td><td>${esc(f.Grado)}</td><td>${f.Asistió === 'Sí' ? '✅ Presente' : f.Asistió === 'No' ? '❌ No ha entrado' : '➕ ' + esc(f.Asistió)}</td><td>${esc(f.Apps)}</td><td>${esc(f['Hora de ingreso'])}</td><td>${f.Respuestas === '' ? '' : f.Respuestas}</td><td>${f['% acierto'] === '' ? '' : f['% acierto'] + '%'}</td></tr>`).join('') + '</table></div>' : '');
   }
   if (ST.tab === 'registro') h = '<h2>Últimos eventos</h2><div style="overflow:auto;max-height:420px"><table><tr><th>Hora</th><th>Estudiante</th><th>Evento</th><th>Actividad</th><th>Ejercicio</th><th>Respuesta</th><th>Resultado</th><th>Error</th></tr>' +
     evs.slice(-120).reverse().map(e => `<tr><td>${new Date(e.fecha).toLocaleTimeString('es-CO')}</td><td>${esc(name(e))}</td><td>${esc(e.evento)}</td><td>${esc(e.leccion)}</td><td>${esc(e.ejercicio)}</td><td>${esc(e.respuesta)}</td><td>${esc(e.resultado)}</td><td>${esc(e.error)}</td></tr>`).join('') + '</table></div>';
@@ -281,13 +391,13 @@ $$('#tabs .tab').forEach(t => t.onclick = () => { ST.tab = t.dataset.t; $$('#tab
 function loadXLSX() { return window.XLSX ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 function resumenPorEstudiante(regs, pres) {
   const m = {};
-  regs.forEach(r => { if (!r.estudiante) return; const k = r.estudiante + '|' + r.grado; const o = m[k] || (m[k] = { Estudiante: r.estudiante, Grado: r.grado, Apps: new Set(), Respuestas: 0, ac: 0, 'Pidió ayuda': 0, 'Veces fuera de la app': 0, errores: [], Ticket: '', Nivel: '' });
-    o.Apps.add(r.app); if (r.evento === 'respuesta') { o.Respuestas++; o.ac += Number(r.acierto) || 0; if (r.error) o.errores.push(...String(r.error).split(', ')); }
+  regs.forEach(r => { if (!r.estudiante) return; const k = norm(r.estudiante) + '|' + gnorm(r.grado); const o = m[k] || (m[k] = { Código: '', Estudiante: r.estudiante, Grado: gnorm(r.grado), Apps: new Set(), Respuestas: 0, ac: 0, 'Pidió ayuda': 0, 'Veces fuera de la app': 0, errores: [], Ticket: '', Nivel: '' });
+    if (r.codigo) o.Código = String(r.codigo); o.Apps.add(r.app || 'Fracciones'); if (r.evento === 'respuesta') { o.Respuestas++; o.ac += Number(r.acierto) || 0; if (r.error) o.errores.push(...String(r.error).split(', ')); }
     if (r.evento === 'ayuda' || r.evento === 'atasco') o['Pidió ayuda']++; if (r.evento === 'salio_app') o['Veces fuera de la app']++;
     if (r.evento === 'ticket') { o.Ticket = r.resultado; o.Nivel = r.nivel; } });
-  return Object.values(m).map(o => { const t = (pres || []).filter(p => p.estudiante === o.Estudiante && String(p.grado) === String(o.Grado)).reduce((s, p) => s + (Number(p.tiempoActivo) || 0), 0);
-    return { Estudiante: o.Estudiante, Grado: o.Grado, Apps: [...o.Apps].join(', '), Respuestas: o.Respuestas, '% acierto': o.Respuestas ? Math.round(100 * o.ac / o.Respuestas) : '', 'Minutos en la app': Math.round(t / 60), 'Veces fuera de la app': o['Veces fuera de la app'], 'Pidió ayuda': o['Pidió ayuda'], 'Error más frecuente': (conteo(o.errores)[0] || [''])[0], Ticket: o.Ticket, Nivel: o.Nivel }; })
-    .sort((a, b) => a.Estudiante.localeCompare(b.Estudiante));
+  return Object.values(m).map(o => { const t = (pres || []).filter(p => norm(p.estudiante) === norm(o.Estudiante) && gnorm(p.grado) === o.Grado).reduce((s, p) => s + (Number(p.tiempoActivo) || 0), 0);
+    return { Código: o.Código, Estudiante: o.Estudiante, Grado: o.Grado, Apps: [...o.Apps].join(', '), Respuestas: o.Respuestas, '% acierto': o.Respuestas ? Math.round(100 * o.ac / o.Respuestas) : '', 'Minutos en la app': Math.round(t / 60), 'Veces fuera de la app': o['Veces fuera de la app'], 'Pidió ayuda': o['Pidió ayuda'], 'Error más frecuente': (conteo(o.errores)[0] || [''])[0], Ticket: o.Ticket, Nivel: o.Nivel }; })
+    .sort((a, b) => String(a.Grado).localeCompare(String(b.Grado)) || (Number(a.Código) || 1e9) - (Number(b.Código) || 1e9) || a.Estudiante.localeCompare(b.Estudiante));
 }
 $('#b-excel').onclick = async () => {
   try {
@@ -300,13 +410,16 @@ $('#b-excel').onclick = async () => {
     try {
       await loadXLSX();
       const wb = XLSX.utils.book_new();
+      const asis = asistencia('').filas;
+      if (asis.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(asis), 'Asistencia');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(resumen), 'Resumen por estudiante');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(regs.map(e => ({ Fecha: new Date(e.fecha).toLocaleString('es-CO'), App: e.app, Evento: e.evento, Estudiante: e.estudiante, Grado: e.grado, Sección: e.seccion, Actividad: e.leccion, Nivel: e.nivel, Resultado: e.resultado, Acierto: e.acierto, Ejercicio: e.ejercicio, Respuesta: e.respuesta, 'Tipo de error': e.error, 'Tiempo (s)': e.tiempo }))), 'Registros');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pres.map(p => ({ Estudiante: p.estudiante, Grado: p.grado, App: p.app, Dispositivo: p.dispositivo, Estado: p.estado, 'Minutos activo': Math.round((Number(p.tiempoActivo) || 0) / 60), 'Veces fuera': p.vecesFuera, 'Segundos fuera': p.tiempoFuera, Respondidas: p.respondidas, Correctas: p.correctas, Nivel: p.nivel }))), 'Presencia');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(regs.map(e => ({ Fecha: new Date(e.fecha).toLocaleString('es-CO'), App: e.app, Evento: e.evento, Código: e.codigo, Estudiante: e.estudiante, Grado: e.grado, Sección: e.seccion, Actividad: e.leccion, Nivel: e.nivel, Resultado: e.resultado, Acierto: e.acierto, Ejercicio: e.ejercicio, Respuesta: e.respuesta, 'Tipo de error': e.error, 'Tiempo (s)': e.tiempo }))), 'Registros');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pres.map(p => ({ Código: p.codigo, Estudiante: p.estudiante, Grado: p.grado, App: p.app, Dispositivo: p.dispositivo, Estado: p.estado, 'Minutos activo': Math.round((Number(p.tiempoActivo) || 0) / 60), 'Veces fuera': p.vecesFuera, 'Segundos fuera': p.tiempoFuera, Respondidas: p.respondidas, Correctas: p.correctas, Nivel: p.nivel }))), 'Presencia');
       XLSX.writeFile(wb, `Reporte_clase_${fecha}.xlsx`);
     } catch (e) {
-      const cols = Object.keys(resumen[0] || { Estudiante: '' });
-      const csv = [cols.join(';'), ...resumen.map(o => cols.map(c => `"${String(o[c] ?? '').replace(/"/g, '""')}"`).join(';'))].join('\n');
+      const tabla = arr => { const cols = Object.keys(arr[0] || { Estudiante: '' }); return [cols.join(';'), ...arr.map(o => cols.map(c => `"${String(o[c] ?? '').replace(/"/g, '""')}"`).join(';'))].join('\n'); };
+      const asis = asistencia('').filas;
+      const csv = (asis.length ? 'ASISTENCIA\n' + tabla(asis) + '\n\nRESUMEN POR ESTUDIANTE\n' : '') + tabla(resumen);
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = `Reporte_clase_${fecha}.csv`; a.click();
     }
   } catch (e) { toast('No se pudo generar el reporte.'); }
@@ -319,9 +432,9 @@ $('#b-mail').onclick = async () => {
 $('#b-claude').onclick = () => {
   if (!ST.data) return;
   const ss = students(); const al = alias(ss); const evs = ST.data.eventos || []; const resp = evs.filter(e => e.evento === 'respuesta');
-  const filas = ss.map(s => `- ${al[s.estudiante]} (${s.grado}): ${s.nresp} respuestas, ${s.acc != null ? Math.round(100 * s.acc) + '% acierto' : 'sin respuestas'}, ${Math.round((Number(s.tiempoActivo) || 0) / 60)} min en la app, ${Number(s.vecesFuera) || 0} veces fuera de la app, nivel: ${s.nivel || 'sin dato'}, errores: ${conteo(resp.filter(e => e.sesion === s.sesion).flatMap(e => String(e.error || '').split(', '))).map(([k, v]) => k + ' ×' + v).join('; ') || 'ninguno'}`).join('\n');
+  const filas = ss.map(s => `- ${al[s.estudiante]} (${s.grado}, ${s.app}): ${s.nresp} respuestas, ${s.acc != null ? Math.round(100 * s.acc) + '% acierto' : 'sin respuestas'}, ${Math.round((Number(s.tiempoActivo) || 0) / 60)} min en la app, ${Number(s.vecesFuera) || 0} ${Number(s.vecesFuera) === 1 ? "vez" : "veces"} fuera de la app, nivel: ${s.nivel || 'sin dato'}, errores: ${conteo(resp.filter(e => s.sesList.includes(e.sesion)).flatMap(e => String(e.error || '').split(', '))).map(([k, v]) => k + ' ×' + v).join('; ') || 'ninguno'}`).join('\n');
   const ej = {}; resp.forEach(e => { if (!e.ejercicio) return; const o = ej[e.ejercicio] || (ej[e.ejercicio] = [0, 0]); o[0]++; if (!(Number(e.acierto) >= 1)) o[1]++; });
-  const prompt = `Eres un asesor pedagógico de matemáticas. Analiza los datos de mi clase (grado 9.°, tema: factorización: factor común y trinomio cuadrado perfecto) que registró mi aplicación. Los nombres están anonimizados.
+  const prompt = `Eres un asesor pedagógico de matemáticas. Analiza los datos de mi clase que registraron mis aplicaciones (${[...new Set(ss.map(s => s.app))].join(', ') || 'Factorización'}; grado 9.°, tema principal: factorización: factor común y trinomio cuadrado perfecto). Los nombres están anonimizados.
 
 Quiero:
 1. Un diagnóstico del grupo en 5 líneas.
@@ -358,34 +471,70 @@ $('#b-conectar').onclick = () => {
 $('#b-demo').onclick = () => { CFG.demo = true; start(); };
 function start() { $('#setup').classList.add('hidden'); $('#dash').classList.remove('hidden'); $('#demo-note').classList.toggle('hidden', !CFG.demo); ST.first = true; ST.seen.clear(); tick(); }
 
-/* ---------- Demostración: una clase simulada ---------- */
+/* ---------- Demostración: una clase simulada con 3 apps ---------- */
 const DEMO = (() => {
-  const nombres = ['Ana Sofía Bravo', 'Luis Ortega', 'Mateo Rosero', 'Valentina Pérez', 'Samuel Díaz', 'Isabella Castro', 'Juan José Mora', 'Mariana López', 'Santiago Ruiz', 'Daniela Muñoz', 'Nicolás Vela', 'Gabriela Narváez', 'Tomás Erazo', 'Sara Benavides', 'Emiliano Paz', 'Lucía Gómez'];
-  const acts = [['Factor común', 'Paso a paso'], ['Factor común', 'En tu cuaderno'], ['Trinomio cuadrado perfecto', 'Paso a paso'], ['Trinomio cuadrado perfecto', '¿Es o no es TCP?'], ['Trinomio cuadrado perfecto', 'En tu cuaderno'], ['Ticket de salida', 'Ticket de salida']];
-  const ejs = ['5x+10', '6x^2-9x', '15m^4-10m^3+5m^2', 'x^2+6x+9', '4x^2+12x+9', 'x^2-8x+16', '2x^2+12x+18'];
-  const errs = ['linealización', 'olvidó el 1', 'MCD incompleto', 'signo del binomio', 'raíz mal sacada', 'no dividió todos los términos'];
+  // [nombre, grado, código, app]
+  const E = [['Ana Sofía Bravo', '9A', '1', 'Factorización'], ['Luis Ortega', '9A', '2', 'Factorización'], ['Mateo Rosero', '9A', '3', 'Factorización'], ['Valentina Pérez', '9A', '4', 'Factorización'],
+    ['Samuel Díaz', '9A', '5', 'Factorización'], ['Isabella Castro', '9A', '6', 'Factorización'], ['Juan José Mora', '9A', '7', 'Factorización'], ['Mariana López', '9A', '8', 'Factorización'],
+    ['Santiago Ruiz', '9A', '9', 'Factorización'], ['Daniela Muñoz', '9A', '10', 'Factorización'], ['Nicolás Vela', '9A', '11', 'Factorización'], ['Gabriela Narváez', '9A', '12', 'Calentamiento'],
+    ['Tomás Erazo', '9A', '13', 'Calentamiento'], ['Sara Benavides', '9A', '14', 'Calentamiento'], ['Emiliano Paz', '6B', '1', 'Fracciones'], ['Lucía Gómez', '6B', '2', 'Fracciones'],
+    ['Martín Chamorro', '6B', '3', 'Fracciones'], ['Antonella Ruano', '6B', '4', 'Fracciones']];
+  const LISTA_EXTRA = [['Pedro Insuasty', '9A', '15'], ['Camila Rosales', '9A', '16'], ['Felipe Jojoa', '6B', '5']];
+  const C = {
+    'Factorización': { acts: [['Factor común', 'Paso a paso'], ['Factor común', 'En tu cuaderno'], ['Trinomio cuadrado perfecto', 'Paso a paso'], ['Trinomio cuadrado perfecto', '¿Es o no es TCP?'], ['Trinomio cuadrado perfecto', 'En tu cuaderno'], ['Ticket de salida', 'Ticket de salida']],
+      ejs: ['7x+21', '6x^2-9x', '12m^3+8m^2-4m', 'x^2+10x+25', '9x^2+12x+4', 'x^2-14x+49', '3x^2+18x+27'], errs: ['linealización', 'olvidó el 1', 'MCD incompleto', 'signo del binomio', 'raíz mal sacada', 'no dividió todos los términos'] },
+    'Fracciones': { acts: [['Operaciones con fracciones', 'Suma y resta'], ['Operaciones con fracciones', 'Igual denominador'], ['Problemas en contexto', 'Problemas de suma']],
+      ejs: ['1/2 + 1/3', '3/4 − 1/8', '2/5 + 3/10', '5/6 − 1/4', '7/8 + 1/2'], errs: ['sumó numeradores y denominadores', 'no buscó el común denominador', 'no simplificó', 'error al amplificar'] },
+    'Calentamiento': { acts: [['Calentamiento', 'Cuadrado de un binomio'], ['Calentamiento', 'Raíces de monomios'], ['Calentamiento', 'Doble producto']],
+      ejs: ['(x+3)^2', '√(16x^2)', '2·x·5', '(2x+1)^2', '(m−4)^2'], errs: ['linealización', 'raíz mal sacada', 'olvidó el doble producto'] }
+  };
+  const pick = a => a[Math.floor(Math.random() * a.length)], iso = t => new Date(t).toISOString();
   const t0 = Date.now(); const ev = []; const st = {};
-  nombres.forEach((n, i) => { st[n] = { s: 'd' + i, ses: 'demo' + i, a: 0, est: 'activo', resp: 0, ok: 0, t: 0, fuera: 0, tf: 0, nivel: 'Inicial', dev: i % 3 ? 'celular o tableta' : 'computador', skill: .45 + Math.random() * .5 };
-    ev.push({ fecha: new Date(t0 - (60 - i) * 1000).toISOString(), app: 'Factorización', evento: 'ingreso', estudiante: n, grado: i < 12 ? '9A' : '9B', sesion: 'demo' + i }); });
+  E.forEach(([n, g, cod, app], i) => {
+    st[i] = { ses: 'demo' + i, n, g, cod, app, est: 'activo', resp: 0, ok: 0, t: 30 + i * 5, fuera: 0, tf: 0, nivel: 'Inicial', dev: i % 3 ? 'celular o tableta' : 'computador', skill: .4 + Math.random() * .55, ultimo: t0, sec: 'Mapa', act: '', ayudas: 0 };
+    ev.push({ fecha: iso(t0 - (240 - i * 7) * 1000), app, evento: 'ingreso', estudiante: n, grado: g, codigo: cod, sesion: 'demo' + i });
+  });
+  const push = (o, evento, extra, t) => ev.push(Object.assign({ fecha: iso(t || Date.now()), app: o.app, evento, estudiante: o.n, grado: o.g, codigo: o.cod, sesion: o.ses, seccion: o.sec, leccion: o.act }, extra || {}));
+  const pendiente = o => { let a = -1, r = -1; ev.forEach((e, i) => { if (e.sesion !== o.ses) return; if (e.evento === 'ayuda' || e.evento === 'atasco') a = i; if (e.evento === 'ayuda_atendida') r = i; }); return a > r; };
+  const enCola = () => Object.values(st).filter(pendiente).length;
+  // Arranque con algo que mostrar: dos piden ayuda (una hace rato), uno en otra app, una cerró la app
+  push(st[3], 'ayuda', { ejercicio: '9x^2+12x+4', resultado: 'pidió ayuda' }, t0 - 95000); st[3].ayudas++;
+  push(st[15], 'atasco', { ejercicio: '3/4 − 1/8', resultado: '2 intentos fallidos' }, t0 - 40000); st[15].ayudas++;
+  st[7].est = 'fuera'; st[7].fuera = 1; push(st[7], 'salio_app', { resultado: 'otra ventana' }, t0 - 25000);
+  st[13].est = 'salió'; push(st[13], 'salida', { resultado: 'cerró la app' }, t0 - 60000);
+  let n = 0;
   function paso() {
-    const now = Date.now();
-    nombres.forEach((n, i) => { const o = st[n]; const g = i < 12 ? '9A' : '9B';
+    const now = Date.now(); n++;
+    Object.values(st).forEach((o, i) => {
       if (o.est === 'salió') return;
-      if (o.est === 'fuera') { if (Math.random() < .35) { o.est = 'activo'; const dt = 10 + Math.round(Math.random() * 60); o.tf += dt; ev.push({ fecha: new Date(now).toISOString(), app: 'Factorización', evento: 'volvio_app', estudiante: n, grado: g, sesion: o.ses, tiempo: dt }); } return; }
+      if (i === 10 && n > 10) return; // Nicolás pierde la conexión después de ~50 s (deja de enviar datos)
+      o.ultimo = now;
+      if (o.est === 'fuera') { if (Math.random() < .3) { o.est = 'activo'; const dt = 10 + Math.round(Math.random() * 50); o.tf += dt; push(o, 'volvio_app', { tiempo: dt, resultado: 'estuvo fuera ' + dt + ' s' }); } return; }
       o.t += 5;
-      const r = Math.random();
-      if (r < .05) { o.est = 'fuera'; o.fuera++; ev.push({ fecha: new Date(now).toISOString(), app: 'Factorización', evento: 'salio_app', estudiante: n, grado: g, sesion: o.ses, resultado: 'otra ventana' }); return; }
-      if (r < .08) { ev.push({ fecha: new Date(now).toISOString(), app: 'Factorización', evento: 'ayuda', estudiante: n, grado: g, sesion: o.ses, ejercicio: ejs[Math.floor(Math.random() * ejs.length)] }); return; }
-      if (r < .45) { const ok = Math.random() < o.skill; o.resp++; if (ok) o.ok++; const [sec, act] = acts[Math.min(acts.length - 1, Math.floor(o.resp / 3))];
-        ev.push({ fecha: new Date(now).toISOString(), app: 'Factorización', evento: 'respuesta', estudiante: n, grado: g, sesion: o.ses, seccion: sec, leccion: act, ejercicio: ejs[Math.floor(Math.random() * ejs.length)], acierto: ok ? 1 : 0, resultado: ok ? 'Correcto' : 'Incorrecto', error: ok ? '' : errs[Math.floor(Math.random() * errs.length)] });
-        if (o.resp % 4 === 0 && ok) { const k = Math.min(3, NIV.indexOf(o.nivel) + 1); o.nivel = NIV[k]; ev.push({ fecha: new Date(now).toISOString(), app: 'Factorización', evento: 'subio_nivel', estudiante: n, grado: g, sesion: o.ses, resultado: o.nivel, nivel: o.nivel }); }
-        o.sec = sec; o.act = act; }
+      if (pendiente(o) && Math.random() < .92) return; // quien pidió ayuda espera a su profe (casi siempre)
+      const r = Math.random(), K = C[o.app];
+      if (r < .04) { o.est = 'fuera'; o.fuera++; push(o, 'salio_app', { resultado: 'otra ventana' }); return; }
+      if (r < .065 && !pendiente(o) && enCola() < 4) { o.ayudas++; push(o, 'ayuda', { ejercicio: pick(K.ejs), resultado: 'pidió ayuda' }); return; }
+      if (r < .45) {
+        const ok = Math.random() < o.skill; o.resp++; if (ok) o.ok++;
+        [o.sec, o.act] = K.acts[Math.min(K.acts.length - 1, Math.floor(o.resp / 3))];
+        push(o, 'respuesta', { ejercicio: pick(K.ejs), acierto: ok ? 1 : 0, resultado: ok ? 'Correcto' : 'Incorrecto', error: ok ? '' : pick(K.errs) });
+        if (!ok && Math.random() < .12 && !pendiente(o) && enCola() < 4) { o.ayudas++; push(o, 'atasco', { ejercicio: pick(K.ejs), resultado: '2 intentos fallidos' }); }
+        if (o.resp % 4 === 0 && ok) { o.nivel = NIV[Math.min(3, NIV.indexOf(o.nivel) + 1)]; push(o, 'subio_nivel', { resultado: o.nivel, nivel: o.nivel }); }
+      }
     });
   }
-  return { estado() { paso(); const now = Date.now();
-    return { ok: true, ahora: new Date(now).toISOString(), lista: nombres.concat(['Pedro Insuasty', 'Camila Rosales']).map((n, i) => ({ estudiante: n, grado: i < 12 || n === 'Pedro Insuasty' ? '9A' : '9B' })),
-      presencia: nombres.map((n, i) => { const o = st[n]; return { sesion: o.ses, app: 'Factorización', estudiante: n, grado: i < 12 ? '9A' : '9B', dispositivo: o.dev, ingreso: new Date(t0).toISOString(), ultimo: new Date(now - 2000).toISOString(), estado: o.est, seccion: o.sec || 'Mapa', actividad: o.act || '', respondidas: o.resp, correctas: o.ok, tiempoActivo: o.t, vecesFuera: o.fuera, tiempoFuera: o.tf, nivel: o.nivel, ayudas: ev.filter(e => e.sesion === o.ses && e.evento === 'ayuda').length }; }),
-      eventos: ev.slice(-800) }; } };
+  return {
+    estado() {
+      paso(); const now = Date.now();
+      return { ok: true, ahora: iso(now),
+        lista: E.map(([n, g, cod]) => ({ codigo: cod, estudiante: n, grado: g })).concat(LISTA_EXTRA.map(([n, g, cod]) => ({ codigo: cod, estudiante: n, grado: g }))),
+        presencia: Object.values(st).map(o => ({ sesion: o.ses, app: o.app, estudiante: o.n, grado: o.g, codigo: o.cod, dispositivo: o.dev, ingreso: ev.find(e => e.sesion === o.ses).fecha, ultimo: iso(o.ultimo - 2000),
+          estado: o.est, seccion: o.sec, actividad: o.act, respondidas: o.resp, correctas: o.ok, tiempoActivo: o.t, vecesFuera: o.fuera, tiempoFuera: o.tf, nivel: o.app === 'Fracciones' ? '' : o.nivel, ayudas: o.ayudas })),
+        eventos: ev.slice(-900) };
+    },
+    atender(ses, estado) { const o = Object.values(st).find(x => x.ses === ses); if (o) push(o, estado === 'voy' ? 'profe_en_camino' : 'ayuda_atendida', { resultado: estado === 'voy' ? 'el docente va en camino' : 'el docente atendió la ayuda' }); return { ok: true }; }
+  };
 })();
 
 /* ---------- Arranque ---------- */
