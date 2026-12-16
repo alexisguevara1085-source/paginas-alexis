@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calentamiento · Cuadrado de un binomio</title>
+<meta name="theme-color" content="#12304A">
+<style>
+:root{--navy:#12304A;--teal:#0E7C86;--orange:#F26B38;--gold:#FFC145;--red:#E11D48;--ok:#16A34A;--light:#EEF6F7;--ink:#1B2A3A;--muted:#5B6B7A;--line:#D5DEE6;
+  --font:"Nunito","Segoe UI",Roboto,system-ui,sans-serif;--math:"Cambria Math","Cambria","Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--ink);min-height:100vh;background:radial-gradient(circle at 15% 10%,#FFE8D9 0,transparent 40%),radial-gradient(circle at 90% 80%,#D7F3F5 0,transparent 45%),#F7FAFB}
+button{font-family:inherit;cursor:pointer;border:none}
+.hidden{display:none!important}
+header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0}
+header .grow{flex:1}
+.chip{background:rgba(255,255,255,.14);border-radius:999px;padding:5px 11px;font-weight:900;font-size:14px}
+main{max-width:640px;margin:0 auto;padding:16px 14px 90px}
+.card{background:#fff;border-radius:22px;box-shadow:0 10px 30px rgba(18,48,74,.10);padding:20px}
+.intro h2{margin:0 0 6px;color:var(--navy);font-size:26px}
+.intro p{color:var(--muted);font-weight:700;line-height:1.45;margin:0 0 14px}
+.big{display:block;width:100%;padding:15px;border-radius:16px;font-weight:900;font-size:18px;background:var(--orange);color:#fff;box-shadow:0 6px 0 #C2410C}
+.big:active{transform:translateY(4px);box-shadow:none}
+.big.teal{background:var(--teal);box-shadow:0 6px 0 #075E66}
+.dots{display:flex;gap:6px;justify-content:center;margin:0 0 12px}
+.dots i{width:12px;height:12px;border-radius:50%;background:#E2E8F0;transition:.3s}
+.dots i.cur{background:var(--navy);transform:scale(1.25)}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--red)}
+.tipo{font-size:13px;font-weight:900;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;text-align:center}
+.q{font-size:20px;font-weight:800;text-align:center;margin:6px 0 8px;color:var(--navy)}
+.expr{font-family:var(--math);font-size:40px;text-align:center;margin:8px 0 16px;color:var(--ink)}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.ops{grid-template-columns:1fr}}
+.op{background:var(--light);border:3px solid transparent;border-radius:16px;padding:14px 10px;font-family:var(--math);font-size:24px;color:var(--navy);transition:transform .12s}
+.op:hover{transform:translateY(-2px);border-color:#A5F3FC}
+.op.ok{background:#DCFCE7;border-color:var(--ok);animation:pop .35s}
+.op.no{background:#FFE4E6;border-color:var(--red);animation:shake .4s}
+.op:disabled{cursor:default}
+.fb{margin-top:14px;border-radius:14px;padding:12px 14px;font-weight:800;line-height:1.45}
+.fb.ok{background:#DCFCE7;color:#14532D}.fb.no{background:#FFF1F2;color:#9F1239}
+.fb .m{font-family:var(--math);font-size:19px;font-weight:400}
+@keyframes pop{50%{transform:scale(1.06)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.res{text-align:center}
+.res .score{font-size:64px;font-weight:900;color:var(--navy);line-height:1}
+.res .lvl{display:inline-block;margin:10px 0 14px;padding:6px 14px;border-radius:999px;color:#fff;font-weight:900}
+.res p{color:var(--muted);font-weight:700}
+.tile{display:inline-block;vertical-align:middle;margin:2px}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.racha{font-size:13px;font-weight:900;color:var(--orange);text-align:center;min-height:18px}
+</style>
+</head>
+<body>
+<header><h1>🔥 Calentamiento</h1><div class="grow"></div><span class="chip" id="chip">⭐ 0</span></header>
+<main>
+  <section class="card intro" id="scr-intro">
+    <h2>Cuadrado de un binomio en 3 minutos</h2>
+    <p>8 preguntas rápidas para calentar antes de factorizar: potencias, raíces, doble producto y <b>(a + b)²</b>. Cada ronda trae preguntas distintas.</p>
+    <svg viewBox="0 0 300 120" width="100%" style="max-height:150px;margin:0 0 14px" aria-hidden="true">
+      <rect x="20" y="10" width="70" height="70" rx="6" fill="#0E7C86"/><text x="55" y="52" fill="#fff" font-size="20" font-weight="800" text-anchor="middle">a²</text>
+      <rect x="92" y="10" width="28" height="70" rx="5" fill="#F26B38"/><text x="106" y="52" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">ab</text>
+      <rect x="20" y="82" width="70" height="28" rx="5" fill="#F26B38"/><text x="55" y="101" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">ab</text>
+      <rect x="92" y="82" width="28" height="28" rx="5" fill="#FFC145"/><text x="106" y="101" fill="#12304A" font-size="13" font-weight="800" text-anchor="middle">b²</text>
+      <text x="150" y="55" fill="#12304A" font-size="22" font-weight="800">(a + b)² =</text>
+      <text x="150" y="90" fill="#12304A" font-size="18" font-weight="700">a² + 2ab + b²</text>
+    </svg>
+    <button class="big" id="b-go">¡Empezar! 🚀</button>
+  </section>
+
+  <section class="card hidden" id="scr-q">
+    <div class="dots" id="dots"></div>
+    <div class="tipo" id="tipo"></div>
+    <div class="q" id="q"></div>
+    <div class="expr" id="expr"></div>
+    <div class="ops" id="ops"></div>
+    <div class="racha" id="racha"></div>
+    <div id="fbx"></div>
+    <button class="big teal hidden" id="b-next" style="margin-top:14px">Siguiente →</button>
+  </section>
+
+  <section class="card res hidden" id="scr-res">
+    <div style="font-size:15px;font-weight:900;color:var(--muted)">Tu resultado</div>
+    <div class="score" id="score"></div>
+    <div class="lvl" id="lvl"></div>
+    <p id="msg"></p>
+    <button class="big" id="b-again">🔄 Otra ronda (preguntas nuevas)</button>
+  </section>
+</main>
+<div id="confetti"></div>
+
+<script>
+/* =========================================================
+   CALENTAMIENTO · Prof. Gilber Alexis Guevara Matabanchoy
+   Conectada al Monitor docente con UNA línea (ver el final del archivo).
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sup = n => String(n).replace(/2/g, '²').replace(/3/g, '³').replace(/4/g, '⁴');
+const c1 = (c, v) => (c === 1 ? '' : c) + v; // 1x -> x
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const NIVELES = [['Inicial', '#7DB6F7'], ['Esperado básico', '#16A34A'], ['Esperado alto', '#F26B38'], ['Superior', '#E11D48']];
+
+/* Cada generador devuelve: tipo, pregunta, expresión, opciones [texto, error] (la primera es la correcta) y explicación */
+const GEN = {
+  binomio() { const a = ri(2, 9), v = pick(['x', 'a', 'm']), s = pick(['+', '+', '−']);
+    return { tipo: 'Cuadrado de un binomio', q: 'Desarrolla:', e: `(${v} ${s} ${a})²`,
+      ops: [[`${v}² ${s} ${2 * a}${v} + ${a * a}`, ''], [`${v}² + ${a * a}`, 'linealización'], [`${v}² ${s} ${a}${v} + ${a * a}`, 'olvidó el doble producto'], [`${v}² ${s === '+' ? '−' : '+'} ${2 * a}${v} + ${a * a}`, 'signo del binomio']],
+      exp: `(${v} ${s} ${a})² = (${v} ${s} ${a})(${v} ${s} ${a}): el cuadrado del primero, <b>${s === '+' ? 'más' : 'menos'} el doble producto</b> (2·${v}·${a} = ${2 * a}${v}) y el cuadrado del segundo. ¡No es solo ${v}² + ${a * a}!` }; },
+  binomio2() { const a = ri(2, 4), b = ri(1, 5), s = pick(['+', '−']);
+    return { tipo: 'Cuadrado de un binomio', q: 'Desarrolla:', e: `(${a}x ${s} ${b})²`,
+      ops: [[`${a * a}x² ${s} ${2 * a * b}x + ${b * b}`, ''], [`${a}x² ${s} ${2 * a * b}x + ${b * b}`, 'cuadrado del coeficiente'], [`${a * a}x² + ${b * b}`, 'linealización'], [`${a * a}x² ${s} ${a * b}x + ${b * b}`, 'olvidó el doble producto']],
+      exp: `(${a}x)² = ${a * a}x² (el ${a} también se eleva), doble producto 2·${a}x·${b} = ${2 * a * b}x y ${b}² = ${b * b}.` }; },
+  raiz() { const k = ri(2, 9), v = pick(['x', 'm', 'y']);
+    return { tipo: 'Raíz de un monomio', q: '¿Cuánto es?', e: `√(${k * k}${v}²)`,
+      ops: [[`${k}${v}`, ''], [`${k * k}${v}`, 'raíz mal sacada'], [`${k}${v}²`, 'raíz mal sacada'], [`${2 * k}${v}`, 'raíz mal sacada']],
+      exp: `√${k * k} = ${k} y √${v}² = ${v}. Por eso √(${k * k}${v}²) = ${k}${v}: comprueba que (${k}${v})² = ${k * k}${v}².` }; },
+  doble() { const a = ri(2, 6), b = ri(2, 9);
+    return { tipo: 'Doble producto', q: 'Calcula el doble producto:', e: `2 · ${c1(a, 'x')} · ${b}`,
+      ops: [[`${2 * a * b}x`, ''], [`${a * b}x`, 'olvidó el doble producto'], [`${2 * a * b}x²`, 'potencias'], [`${2 + a + b}x`, 'sumó en vez de multiplicar']],
+      exp: `Se multiplican los números: 2 · ${a} · ${b} = ${2 * a * b}, y queda la x: <b>${2 * a * b}x</b>. Es el término del medio del trinomio.` }; },
+  potencia() { const a = ri(2, 6), b = ri(2, 6);
+    return { tipo: 'Multiplicar monomios', q: '¿Cuánto es?', e: `${a}x · ${b}x`,
+      ops: [[`${a * b}x²`, ''], [`${a * b}x`, 'potencias'], [`${a + b}x²`, 'sumó en vez de multiplicar'], [`${a * b}x³`, 'potencias']],
+      exp: `${a} · ${b} = ${a * b} y x · x = x² (se suman los exponentes 1 + 1). Ojo: x · x no es 2x.` }; },
+  cuadrado() { const n = ri(4, 15);
+    return { tipo: 'Cuadrados perfectos', q: '¿Qué número elevado al cuadrado da…?', e: `${n * n}`,
+      ops: [[`${n}`, ''], [`${n % 2 ? 2 * n : n * n / 2}`, 'raíz mal sacada'], [`${n + 1}`, 'raíz mal sacada'], [`${n - 1}`, 'raíz mal sacada']],
+      exp: `${n} · ${n} = ${n * n}. Saber de memoria los cuadrados hasta 15² ayuda muchísimo a reconocer un TCP.` }; },
+  mcd() { let a, b, g; do { g = pick([2, 3, 4, 5, 6]); a = g * ri(2, 6); b = g * ri(2, 7); } while (a === b || gcd(a, b) !== g);
+    const d = [2, 3].find(x => g % x === 0 && x < g) || 1;
+    return { tipo: 'Factor común', q: '¿Cuál es el MCD (el mayor divisor común)?', e: `${a} y ${b}`,
+      ops: [[`${g}`, ''], [`${d}`, 'MCD incompleto'], [`${a * b / g}`, 'confundió MCD con mcm'], [`${Math.min(a, b)}`, 'MCD incompleto']].filter((o, i, A) => A.findIndex(x => x[0] === o[0]) === i),
+      exp: `${a} = ${g} · ${a / g} y ${b} = ${g} · ${b / g}. El mayor número que divide a ambos es <b>${g}</b>. ¡Saca siempre el más grande!` }; },
+  esTcp() { const a = ri(2, 8), si = Math.random() < .5, mid = si ? 2 * a : pick([a, a + 1, 2 * a + 2]);
+    return { tipo: '¿Es un trinomio cuadrado perfecto?', q: '¿Este trinomio es (x + ' + a + ')²?', e: `x² + ${mid}x + ${a * a}`,
+      ops: si ? [['Sí', ''], ['No', 'reconocer TCP']] : [['No', ''], ['Sí', 'reconocer TCP']],
+      exp: si ? `Sí: x² es el cuadrado de x, ${a * a} es el cuadrado de ${a} y el del medio es 2·x·${a} = ${2 * a}x. ✔✔✔` : `No: para ser (x + ${a})² el término del medio debe ser 2·x·${a} = ${2 * a}x, y aquí es ${mid}x.` }; }
+};
+const ORDEN = ['potencia', 'cuadrado', 'raiz', 'doble', 'binomio', 'mcd', 'binomio2', 'esTcp'];
+
+const ST = { qs: [], i: 0, ok: 0, racha: 0, total: 0 };
+const nueva = k => { let q; do { q = GEN[k](); } while (new Set(q.ops.map(o => o[0])).size !== q.ops.length); return q; }; // sin opciones repetidas
+function ronda() { ST.qs = ORDEN.map(nueva); ST.i = 0; ST.ok = 0; ST.racha = 0; show('#scr-q'); pinta(); }
+function show(id) { ['#scr-intro', '#scr-q', '#scr-res'].forEach(s => $(s).classList.toggle('hidden', s !== id)); }
+function pinta() {
+  const q = ST.qs[ST.i];
+  $('#dots').innerHTML = ST.qs.map((x, i) => `<i class="${i === ST.i ? 'cur' : x.r === true ? 'ok' : x.r === false ? 'no' : ''}"></i>`).join('');
+  $('#tipo').textContent = q.tipo; $('#q').textContent = q.q; $('#expr').textContent = q.e;
+  $('#fbx').innerHTML = ''; $('#b-next').classList.add('hidden');
+  $('#ops').innerHTML = shuffle(q.ops.map((o, k) => ({ t: o[0], err: o[1], k }))).map(o => `<button class="op" data-k="${o.k}">${o.t}</button>`).join('');
+  $('#ops').style.gridTemplateColumns = q.ops.length === 2 ? '1fr 1fr' : '';
+  if (window.MonitorDocente) MonitorDocente.lugar('Calentamiento', q.tipo);
+}
+$('#ops').addEventListener('click', e => {
+  const b = e.target.closest('.op'); if (!b || b.disabled) return;
+  const q = ST.qs[ST.i], k = +b.dataset.k, ok = k === 0;
+  q.r = ok; ST.total++; if (ok) { ST.ok++; ST.racha++; } else ST.racha = 0;
+  document.querySelectorAll('.op').forEach(x => { x.disabled = true; if (+x.dataset.k === 0) x.classList.add('ok'); });
+  if (!ok) b.classList.add('no');
+  $('#fbx').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? '✅ ¡Correcto! ' : '❌ Casi. '}<span>${q.exp}</span></div>`;
+  $('#racha').textContent = ST.racha >= 3 ? `🔥 ¡Racha de ${ST.racha}!` : '';
+  $('#chip').textContent = '⭐ ' + ST.ok;
+  $('#b-next').classList.remove('hidden'); $('#b-next').textContent = ST.i === ST.qs.length - 1 ? 'Ver mi resultado 🏁' : 'Siguiente →';
+  if (window.MonitorDocente) MonitorDocente.respuesta({ ok, ejercicio: q.e, respuesta: q.ops[k][0], error: ok ? '' : q.ops[k][1], seccion: 'Calentamiento', actividad: q.tipo });
+});
+$('#b-next').onclick = () => { if (ST.i < ST.qs.length - 1) { ST.i++; pinta(); } else fin(); };
+function fin() {
+  const n = ST.qs.length, p = ST.ok / n, lv = p >= .9 ? 3 : p >= .7 ? 2 : p >= .5 ? 1 : 0;
+  $('#score').textContent = `${ST.ok}/${n}`;
+  $('#lvl').textContent = NIVELES[lv][0]; $('#lvl').style.background = NIVELES[lv][1];
+  $('#msg').textContent = lv >= 2 ? '¡Listo para factorizar! Ya reconoces las piezas de un trinomio cuadrado perfecto.' : 'Buen calentamiento. Revisa sobre todo el doble producto: es la clave del TCP.';
+  show('#scr-res'); if (lv >= 2) confeti();
+  if (window.MonitorDocente) MonitorDocente.evento('actividad_completa', { resultado: `${ST.ok} de ${n}`, nivel: NIVELES[lv][0], seccion: 'Calentamiento', leccion: 'Ronda completa' });
+}
+function confeti() { const c = $('#confetti'); const cols = ['#0E7C86', '#F26B38', '#FFC145', '#E11D48', '#16A34A'];
+  for (let i = 0; i < 70; i++) { const d = document.createElement('i'); d.style.left = Math.random() * 100 + 'vw'; d.style.background = pick(cols); d.style.animationDelay = Math.random() * .6 + 's'; c.appendChild(d); setTimeout(() => d.remove(), 3200); } }
+$('#b-go').onclick = ronda; $('#b-again').onclick = ronda;
+</script>
+
+<!-- ===== CONEXIÓN CON EL MONITOR DOCENTE: esta única línea conecta la app ===== -->
+<script src="conector-monitor.js" data-app="Calentamiento"></script>
+</body>
+</html>
