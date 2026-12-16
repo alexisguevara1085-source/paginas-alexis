@@ -26,7 +26,7 @@
 (function () {
   'use strict';
   // Pega aquí la URL de tu Apps Script (termina en /exec) si no la pones en data-hoja ni en el enlace ?hoja=
-  var HOJA_URL = '';
+  var HOJA_URL = 'https://script.google.com/macros/s/AKfycbxSSp17gUAbCojBiHBI2q94tK4THChA3-klxtGmrKBMLJAFi3WrfTjqbYCHT_T-9JUw/exec';
 
   var me = document.currentScript || {};
   // También se puede configurar antes de cargar el conector: window.MONITOR_CONFIG = { app: 'Mi app', hoja: 'https://…/exec', pedirNombre: 'no', ayuda: 'si' }
