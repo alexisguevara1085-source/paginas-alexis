@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Taller de Factorización · 9.°</title>
+<meta name="theme-color" content="#12304A">
+<style>
+:root{
+  --navy:#12304A; --teal:#0E7C86; --teal2:#14A3AE; --orange:#F26B38; --gold:#FFC145;
+  --blue:#7DB6F7; --green:#6EE7A0; --yellow:#FCD34D; --red:#E11D48; --ok:#16A34A;
+  --light:#EEF6F7; --ink:#1B2A3A; --muted:#5B6B7A; --card:#FFFFFF; --line:#D5DEE6;
+  --r:18px; --shadow:0 10px 30px rgba(18,48,74,.12); --font:"Nunito","Segoe UI",Roboto,system-ui,-apple-system,sans-serif;
+  --math:"Cambria Math",Cambria,"Times New Roman",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);color:var(--ink);background:
+  radial-gradient(circle at 10% 0%,#D7F0F2 0,transparent 40%),radial-gradient(circle at 95% 15%,#FDE7DD 0,transparent 35%),
+  linear-gradient(180deg,#F6FAFB,#EEF4F7);min-height:100%;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Ctext x='10' y='30' font-size='22' font-family='serif' fill='%2312304A'%3Ex²%3C/text%3E%3Ctext x='70' y='60' font-size='20' font-family='serif' fill='%2312304A'%3E( )%3C/text%3E%3Ctext x='20' y='100' font-size='20' font-family='serif' fill='%2312304A'%3E+%3C/text%3E%3C/svg%3E")}
+button{font-family:inherit;cursor:pointer;border:none}
+.hidden{display:none!important}
+.wrap{max-width:820px;margin:0 auto;padding:14px 16px 140px}
+.screen{display:none;animation:fadeUp .45s ease both}
+.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(22,163,74,.55)}100%{box-shadow:0 0 0 16px rgba(22,163,74,0)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes flyIn{from{opacity:0;transform:translateY(-40px) scale(.5) rotate(-20deg)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.shake{animation:shake .45s}
+.glow{animation:glow .9s}
+/* ---------- barra superior ---------- */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(18,48,74,.96);color:#fff;backdrop-filter:blur(6px)}
+.topbar .in{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:9px 14px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;letter-spacing:.2px}
+.brand svg{width:34px;height:34px}
+.grow{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:800;background:rgba(255,255,255,.14);color:#fff;white-space:nowrap}
+.chip.lv{background:var(--gold);color:var(--navy)}
+.chip.sync.off{background:#FDE68A;color:#7C2D12}
+.btn-ic{background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:7px 10px;font-weight:800}
+/* ---------- tarjetas y botones ---------- */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin:14px 0;position:relative}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:14px;font-weight:900;font-size:17px;
+  background:var(--teal);color:#fff;box-shadow:0 5px 0 #0A5B62;transition:transform .08s, box-shadow .08s, filter .15s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0A5B62}
+.btn:hover{filter:brightness(1.06)}
+.btn.orange{background:var(--orange);box-shadow:0 5px 0 #B84A22}
+.btn.ghost{background:#fff;color:var(--navy);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn.green{background:var(--ok);box-shadow:0 5px 0 #0F7A35}
+.btn.small{padding:9px 14px;font-size:15px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.center{text-align:center}
+h1{font-size:30px;margin:6px 0;color:var(--navy);line-height:1.15}
+h2{font-size:22px;margin:4px 0 8px;color:var(--navy)}
+h3{font-size:18px;margin:2px 0 6px;color:var(--navy)}
+p{line-height:1.45}
+.muted{color:var(--muted)}
+.m{font-family:var(--math);font-weight:700}
+.m sup{font-size:.62em}
+input.txt{width:100%;padding:13px 14px;border-radius:12px;border:2px solid var(--line);font-size:17px;font-family:inherit}
+input.txt:focus{outline:none;border-color:var(--teal)}
+label.l{font-weight:800;font-size:14px;color:var(--muted);display:block;margin:10px 0 4px}
+/* ---------- bienvenida ---------- */
+.hero{text-align:center;padding:10px 0 0}
+.hero .mascot{width:150px;height:150px;margin:0 auto;animation:bob 2.6s ease-in-out infinite}
+.notice{background:#FFF7E6;border:2px dashed #F6C26B;border-radius:14px;padding:10px 12px;font-size:14px;margin-top:12px}
+.route{background:linear-gradient(90deg,var(--orange),#F59E0B);color:#fff;border-radius:16px;padding:12px 14px;margin:10px 0;font-weight:800}
+.route .stops{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.route .stop{background:rgba(255,255,255,.22);padding:4px 10px;border-radius:999px;font-size:13px}
+/* ---------- mapa ---------- */
+.greet{display:flex;align-items:center;gap:12px}
+.greet .mascot{width:70px;height:70px;flex:none;animation:bob 3s ease-in-out infinite}
+.secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:10px}
+.sec{background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:16px;position:relative;overflow:hidden;animation:fadeUp .5s both}
+.sec .band{position:absolute;inset:0 0 auto 0;height:7px}
+.sec .ttl{display:flex;align-items:center;gap:10px}
+.sec .num{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:19px;flex:none}
+.sec h3{margin:0}
+.sec .sub{font-size:13px;color:var(--muted);margin:2px 0 0}
+.sec.off{opacity:.5;filter:grayscale(.4)}
+.sec.today:after{content:"Hoy";position:absolute;top:12px;right:-30px;background:var(--orange);color:#fff;font-weight:900;font-size:12px;padding:3px 34px;transform:rotate(35deg)}
+.acts{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.act{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;background:var(--light);font-weight:800;font-size:15px;text-align:left;color:var(--ink);transition:transform .12s}
+.act:hover{transform:translateX(3px)}
+.act .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:14px;flex:none;background:#fff}
+.act.done{background:#DCF5E5}
+.act.done .ic{background:var(--ok);color:#fff}
+.act.lock{opacity:.6}
+.act .tag{margin-left:auto;font-size:11px;padding:2px 7px;border-radius:999px;background:#fff;color:var(--muted)}
+.ring{width:46px;height:46px;margin-left:auto;flex:none}
+/* ---------- lección ---------- */
+.lhead{display:flex;align-items:center;gap:10px;margin:6px 0 4px}
+.lhead .back{background:#fff;border-radius:12px;padding:8px 12px;font-weight:900;color:var(--navy);box-shadow:0 3px 0 var(--line)}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line);transition:all .3s}
+.dot.cur{background:var(--orange);transform:scale(1.3)}
+.dot.ok{background:var(--ok)}
+.dot.bad{background:var(--gold)}
+.expr{font-family:var(--math);font-weight:700;font-size:38px;color:var(--navy);text-align:center;padding:12px 6px;line-height:1.2;word-break:break-word}
+.expr sup{font-size:.6em}
+.term{display:inline-block;padding:2px 8px;border-radius:10px;margin:0 2px;transition:all .3s}
+.step{border-left:6px solid var(--line);background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:14px 14px 12px;margin:12px 0;animation:slideIn .4s both}
+.step.ok{border-left-color:var(--ok)}
+.step.cur{border-left-color:var(--orange)}
+.step .sh{display:flex;align-items:center;gap:10px;font-weight:900;color:var(--navy);font-size:17px}
+.step .n{width:30px;height:30px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+.step.ok .n{background:var(--ok)}
+.step .body{margin-top:10px}
+.line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-family:var(--math);font-weight:700;font-size:24px;margin:8px 0}
+.line sup{font-size:.6em}
+/* casillas */
+.box{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle}
+input.mi{width:96px;min-width:60px;height:52px;border-radius:12px;border:3px dashed #9FB3C4;background:#F8FBFD;text-align:center;font-family:var(--math);font-weight:700;font-size:24px;color:var(--navy);transition:all .2s}
+input.mi.w{width:150px}
+input.mi.xs{width:70px}
+input.mi:focus{outline:none;border-style:solid;border-color:var(--orange);background:#FFF4EE;box-shadow:0 0 0 4px rgba(242,107,56,.15)}
+input.mi.good{border-style:solid;border-color:var(--ok);background:#DCF5E5;color:#0F5E2E}
+input.mi.bad{border-style:solid;border-color:var(--red);background:#FFE6EC}
+.prev{font-family:var(--math);font-size:14px;color:var(--muted);min-height:18px;margin-top:2px;display:none}
+input.mi.w + .prev{display:block}
+.prev sup{font-size:.65em}
+.paren{font-size:56px;font-weight:300;color:var(--navy);line-height:1;font-family:var(--math)}
+.sq{font-size:28px;align-self:flex-start;font-family:var(--math);font-weight:700;color:var(--navy)}
+.sign{width:46px;height:46px;border-radius:12px;background:var(--navy);color:#fff;font-size:26px;font-weight:900;display:grid;place-items:center}
+.sign.pick{background:#fff;color:var(--navy);border:3px dashed #9FB3C4}
+.opts{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
+.opt{padding:11px 16px;border-radius:14px;background:#fff;border:3px solid var(--line);font-family:var(--math);font-weight:700;font-size:21px;color:var(--navy);transition:all .15s}
+.opt.txt{font-family:var(--font);font-size:16px;font-weight:800}
+.opt.sel{border-color:var(--orange);background:#FFF4EE;transform:translateY(-2px)}
+.opt.good{border-color:var(--ok);background:#DCF5E5}
+.opt.bad{border-color:var(--red);background:#FFE6EC}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.cchip{padding:8px 14px;border-radius:12px;background:var(--light);font-family:var(--math);font-weight:700;font-size:22px;animation:pop .4s both}
+.fb{margin-top:10px;padding:10px 12px;border-radius:12px;font-weight:800;font-size:15px;animation:pop .3s}
+.fb.ok{background:#DCF5E5;color:#0F5E2E}
+.fb.no{background:#FFE6EC;color:#9F1239}
+.fb.info{background:#E0F2FE;color:#075985}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.help{background:#FFF7E6;color:#7C2D12;box-shadow:0 4px 0 #F6C26B}
+/* baldosas */
+.tiles-wrap{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:680px){.tiles-wrap{grid-template-columns:240px 1fr}}
+.inv{display:flex;flex-direction:column;gap:8px}
+.invr{display:flex;align-items:center;gap:10px;font-weight:900;background:var(--light);border-radius:12px;padding:8px 10px}
+.invr .need{margin-left:auto;font-size:13px;padding:3px 8px;border-radius:999px;background:#fff}
+.invr.okk .need{background:var(--ok);color:#fff}
+.invr.bad .need{background:var(--red);color:#fff}
+.mat{background:#fff;border-radius:16px;border:2px dashed var(--line);min-height:260px;display:grid;place-items:center;padding:10px;overflow:auto}
+.mat svg rect.tile{animation:pop .35s both}
+.stepper{display:flex;align-items:center;gap:8px;background:var(--light);border-radius:14px;padding:6px 8px;font-weight:900}
+.stepper button{width:38px;height:38px;border-radius:10px;background:#fff;font-size:22px;font-weight:900;color:var(--navy);box-shadow:0 3px 0 var(--line)}
+.stepper .v{font-family:var(--math);font-size:24px;min-width:70px;text-align:center;color:var(--navy)}
+.tog{padding:8px 12px;border-radius:10px;background:#fff;font-weight:900;border:2px solid var(--line)}
+.tog.on{background:var(--green);border-color:#22C55E}
+/* mascota y globo */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;pointer-events:none}
+.dock .in{max-width:820px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;padding:0 12px 10px}
+.dock .mascot{width:74px;height:74px;flex:none;pointer-events:auto;cursor:pointer;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+.bubble{pointer-events:none;background:#fff;border-radius:18px 18px 18px 4px;box-shadow:var(--shadow);padding:10px 14px;font-weight:800;font-size:15px;max-width:520px;animation:pop .35s both;border:2px solid var(--light);margin-bottom:24px}
+.bubble.warn{border-color:#F6C26B;background:#FFFBEB}
+.bubble.good{border-color:#86EFAC;background:#F0FDF4}
+.mascot .eye{transform-origin:center;animation:blink 4s infinite}
+/* teclado */
+.kp{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#0D2236;padding:8px 8px calc(8px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s ease;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+.kp.show{transform:none}
+.kp .g{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.kp button{height:46px;border-radius:10px;background:#1E3A55;color:#fff;font-size:21px;font-weight:800;font-family:var(--math)}
+.kp button.v{background:#2B6E77}
+.kp button.op{background:#3A4F66}
+.kp button.ok{background:var(--orange);font-family:var(--font);font-size:16px}
+.kp button.del{background:#5B3341}
+.kp .pv{max-width:560px;margin:0 auto 6px;color:#fff;font-family:var(--math);font-size:20px;min-height:26px;text-align:center}
+.kp .pv sup{font-size:.6em}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(9,25,40,.55);z-index:80;display:grid;place-items:center;padding:18px;animation:fadeUp .25s}
+.modal{background:#fff;border-radius:22px;max-width:460px;width:100%;padding:22px;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.3);animation:pop .35s both}
+.modal .mascot{width:110px;height:110px;margin:-70px auto 4px}
+.badge{display:inline-block;padding:8px 16px;border-radius:999px;font-weight:900;color:#fff;margin:6px 0}
+.stars{font-size:34px;letter-spacing:4px}
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;z-index:90;animation:pop .3s;box-shadow:var(--shadow)}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:85}
+/* intro */
+.people{display:flex;justify-content:center;gap:18px;margin:10px 0}
+.person{text-align:center;font-weight:800;color:var(--teal)}
+.person svg{width:70px;height:70px}
+.gl{transition:all .9s cubic-bezier(.5,-0.3,.4,1.4)}
+.grid12{display:grid;gap:4px;justify-content:center;margin:12px auto;transition:all .5s}
+.grid12 i{width:30px;height:30px;background:var(--yellow);border:2px solid var(--navy);border-radius:4px;display:block;transition:all .5s}
+.media{border-radius:16px;overflow:hidden;background:var(--light);display:grid;place-items:center}
+.media img,.media video,.media iframe{width:100%;max-height:360px;object-fit:contain;border:0;display:block}
+.media iframe{aspect-ratio:16/9;max-height:none}
+.media svg{width:100%;height:auto;max-height:300px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:var(--light);border-radius:14px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:26px;color:var(--navy)}
+.small{font-size:13px}
+@media(max-width:520px){ .expr{font-size:30px} .line{font-size:20px} input.mi{width:78px;height:48px;font-size:21px} input.mi.w{width:120px} .paren{font-size:46px} h1{font-size:25px} }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <div class="brand" id="brand"></div>
+  <div class="grow"></div>
+  <span class="chip hidden" id="chip-name"></span>
+  <span class="chip lv hidden" id="chip-lv"></span>
+  <span class="chip sync hidden" id="chip-sync" title="Conexión con tu profe"></span>
+</div></div>
+
+<div class="wrap">
+  <!-- BIENVENIDA -->
+  <section class="screen active" id="scr-welcome">
+    <div class="hero">
+      <div class="mascot" id="hero-mascot"></div>
+      <h1>Taller de Factorización</h1>
+      <p class="muted" style="margin:4px 0 0">Factor común · Trinomio cuadrado perfecto · Grado 9.°</p>
+    </div>
+    <div id="route-welcome"></div>
+    <div class="card">
+      <label class="l" for="in-name">¿Cómo te llamas?</label>
+      <input class="txt" id="in-name" maxlength="40" placeholder="Nombre y apellido" autocomplete="off">
+      <label class="l" for="in-grade">Grado</label>
+      <input class="txt" id="in-grade" maxlength="8" placeholder="Ej.: 9A" autocomplete="off">
+      <div class="notice" id="notice">
+        🔎 <b>Tu profe acompaña tu trabajo.</b> La app le cuenta tu avance, el tiempo que llevas aquí y si sales a otra aplicación. Es para ayudarte a tiempo, no para castigarte. Solo usamos tu nombre y tu grado.
+      </div>
+      <div class="actions"><button class="btn orange" id="btn-start" style="width:100%">¡Empezar! 🚀</button></div>
+    </div>
+  </section>
+
+  <!-- MAPA -->
+  <section class="screen" id="scr-map">
+    <div class="greet">
+      <div class="mascot" id="map-mascot"></div>
+      <div><h2 id="map-hello" style="margin:0">¡Hola!</h2><div class="muted" id="map-sub">Elige por dónde empezar.</div></div>
+    </div>
+    <div id="route-map"></div>
+    <div class="kpis" style="margin-top:10px">
+      <div class="kpi"><b id="k-done">0</b><span class="small muted">ejercicios resueltos</span></div>
+      <div class="kpi"><b id="k-acc">–</b><span class="small muted">acierto al primer intento</span></div>
+      <div class="kpi"><b id="k-time">0'</b><span class="small muted">tiempo en la app</span></div>
+    </div>
+    <div class="secs" id="secs"></div>
+    <p class="center small muted" style="margin-top:18px">Prof. Gilber Alexis Guevara · Matemáticas · Paz y Bien</p>
+  </section>
+
+  <!-- LECCIÓN -->
+  <section class="screen" id="scr-lesson">
+    <div class="lhead">
+      <button class="back" id="btn-back">← Mapa</button>
+      <div class="grow">
+        <div class="small muted" id="l-sec"></div>
+        <div style="font-weight:900;font-size:19px;color:var(--navy)" id="l-title"></div>
+      </div>
+      <button class="btn small help" id="btn-ayuda" title="Avisar al profe que necesitas ayuda">✋ Ayuda</button>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div id="stage"></div>
+  </section>
+</div>
+
+<div class="dock"><div class="in"><div class="mascot" id="dock-mascot" title="Gafitas"></div><div id="bubble-slot"></div></div></div>
+
+<div class="kp" id="kp">
+  <div class="pv" id="kp-pv"></div>
+  <div class="g" id="kp-g"></div>
+</div>
+<canvas id="confetti"></canvas>
+<script>
+/* =========================================================
+   MOTOR ALGEBRAICO · polinomios, lectura de respuestas y errores típicos
+   ========================================================= */
+const ALG = (() => {
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+  const vkey = v => Object.keys(v).filter(k => v[k]).sort().map(k => k + (v[k] > 1 ? '^' + v[k] : '')).join('*');
+  const deg = v => Object.values(v).reduce((s, e) => s + e, 0);
+
+  class Poly {
+    constructor() { this.t = new Map(); }
+    static num(n) { const p = new Poly(); if (n) p.t.set('', { c: n, v: {} }); return p; }
+    static vr(x) { const p = new Poly(); p.t.set(x, { c: 1, v: { [x]: 1 } }); return p; }
+    clone() { const p = new Poly(); this.t.forEach((m, k) => p.t.set(k, { c: m.c, v: { ...m.v } })); return p; }
+    addTerm(c, v) {
+      const k = vkey(v); const cur = this.t.get(k);
+      const nc = (cur ? cur.c : 0) + c;
+      if (nc === 0) this.t.delete(k); else this.t.set(k, { c: nc, v: { ...v } });
+      return this;
+    }
+    add(p) { const r = this.clone(); p.t.forEach(m => r.addTerm(m.c, m.v)); return r; }
+    neg() { const r = new Poly(); this.t.forEach(m => r.addTerm(-m.c, m.v)); return r; }
+    sub(p) { return this.add(p.neg()); }
+    mul(p) {
+      const r = new Poly();
+      this.t.forEach(a => p.t.forEach(b => {
+        const v = { ...a.v }; Object.keys(b.v).forEach(k => v[k] = (v[k] || 0) + b.v[k]);
+        r.addTerm(a.c * b.c, v);
+      }));
+      return r;
+    }
+    pow(n) { let r = Poly.num(1); for (let i = 0; i < n; i++) r = r.mul(this); return r; }
+    isZero() { return this.t.size === 0; }
+    equals(p) { return this.sub(p).isZero(); }
+    terms() {
+      return [...this.t.values()].sort((a, b) => {
+        const d = deg(b.v) - deg(a.v); if (d) return d;
+        const ka = vkey(a.v), kb = vkey(b.v); return ka < kb ? -1 : ka > kb ? 1 : 0;
+      });
+    }
+    size() { return this.t.size; }
+    isMono() { return this.t.size <= 1; }
+    content() { let g = 0; this.t.forEach(m => g = gcd(g, m.c)); return g; }
+    commonVars() {
+      const ts = [...this.t.values()]; if (!ts.length) return {};
+      const out = {};
+      Object.keys(ts[0].v).forEach(k => { const e = Math.min(...ts.map(m => m.v[k] || 0)); if (e > 0) out[k] = e; });
+      return out;
+    }
+    isPrimitive() { return this.content() === 1 && !Object.keys(this.commonVars()).length; }
+    deg() { let d = 0; this.t.forEach(m => d = Math.max(d, deg(m.v))); return d; }
+    lead() { return this.terms()[0]; }
+    key() { return this.terms().map(m => m.c + ':' + vkey(m.v)).join('|'); }
+    evalAt(vals) { let s = 0; this.t.forEach(m => { let x = m.c; Object.keys(m.v).forEach(k => x *= Math.pow(vals[k] ?? 0, m.v[k])); s += x; }); return s; }
+    toStr() { return polyStr(this.terms()); }
+  }
+  function monoStr(m, first) {
+    const a = Math.abs(m.c), vs = vkey(m.v);
+    let s = (m.c < 0 ? (first ? '-' : ' - ') : (first ? '' : ' + '));
+    s += (a === 1 && vs ? '' : a) + vs.replace(/\*/g, '');
+    return s;
+  }
+  const polyStr = ts => ts.length ? ts.map((m, i) => monoStr(m, i === 0)).join('') : '0';
+  const monoPoly = m => { const p = new Poly(); p.addTerm(m.c, m.v); return p; };
+
+  /* ---------- Lectura de lo que escribe el estudiante ---------- */
+  function norm(s) {
+    return String(s).toLowerCase()
+      .replace(/[−–—]/g, '-').replace(/[·×∙⋅]/g, '*')
+      .replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁴/g, '^4').replace(/⁵/g, '^5')
+      .replace(/\[/g, '(').replace(/\]/g, ')').replace(/\s+/g, '');
+  }
+  function tokenize(s) {
+    s = norm(s); const out = []; let i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if (/[0-9]/.test(ch)) { let j = i; while (j < s.length && /[0-9]/.test(s[j])) j++; out.push({ k: 'n', v: +s.slice(i, j) }); i = j; continue; }
+      if (/[a-z]/.test(ch)) {
+        out.push({ k: 'v', v: ch }); i++;
+        // x2 -> x^2 (el estudiante escribe el exponente pegado)
+        if (i < s.length && /[0-9]/.test(s[i])) { out.push({ k: '^' }); }
+        continue;
+      }
+      if ('+-*^()'.includes(ch)) {
+        out.push({ k: ch }); i++;
+        // (x+3)2 -> (x+3)^2 (el estudiante escribe el cuadrado pegado al paréntesis)
+        if (ch === ')' && i < s.length && /[2-4]/.test(s[i]) && !/[0-9a-z(]/.test(s[i + 1] || '')) out.push({ k: '^' });
+        continue;
+      }
+      throw new Error('símbolo no válido: ' + ch);
+    }
+    return out;
+  }
+  function parse(str) {
+    const tk = tokenize(str); let p = 0;
+    if (!tk.length) throw new Error('vacío');
+    const peek = () => tk[p], eat = k => { if (!tk[p] || tk[p].k !== k) throw new Error('se esperaba ' + k); return tk[p++]; };
+    function expr() {
+      const items = [];
+      let s = 1;
+      if (peek() && (peek().k === '+' || peek().k === '-')) { s = peek().k === '-' ? -1 : 1; p++; }
+      items.push({ s, n: term() });
+      while (peek() && (peek().k === '+' || peek().k === '-')) { const sg = peek().k === '-' ? -1 : 1; p++; items.push({ s: sg, n: term() }); }
+      return items.length === 1 && items[0].s === 1 ? items[0].n : { t: 'sum', items };
+    }
+    function term() {
+      const f = [factor()];
+      while (peek() && (peek().k === '*' || peek().k === 'n' || peek().k === 'v' || peek().k === '(')) {
+        if (peek().k === '*') p++;
+        f.push(factor());
+      }
+      return f.length === 1 ? f[0] : { t: 'prod', f };
+    }
+    function factor() {
+      let b = base();
+      while (peek() && peek().k === '^') { p++; const e = eat('n').v; if (e > 8) throw new Error('exponente grande'); b = { t: 'pow', b, e }; }
+      return b;
+    }
+    function base() {
+      const t = peek(); if (!t) throw new Error('incompleto');
+      if (t.k === 'n') { p++; return { t: 'num', v: t.v }; }
+      if (t.k === 'v') { p++; return { t: 'var', n: t.v }; }
+      if (t.k === '(') { p++; const e = expr(); eat(')'); return { t: 'par', e }; }
+      if (t.k === '-') { p++; return { t: 'prod', f: [{ t: 'num', v: -1 }, factor()] }; }
+      throw new Error('inesperado ' + t.k);
+    }
+    const ast = expr();
+    if (p < tk.length) throw new Error('sobra ' + tk[p].k);
+    return ast;
+  }
+  function ev(a) {
+    switch (a.t) {
+      case 'num': return Poly.num(a.v);
+      case 'var': return Poly.vr(a.n);
+      case 'par': return ev(a.e);
+      case 'pow': return ev(a.b).pow(a.e);
+      case 'prod': return a.f.reduce((r, x) => r.mul(ev(x)), Poly.num(1));
+      case 'sum': return a.items.reduce((r, it) => { const v = ev(it.n); return r.add(it.s < 0 ? v.neg() : v); }, new Poly());
+    }
+  }
+  const P = s => ev(parse(s));
+  function tryP(s) { try { return ev(parse(s)); } catch (e) { return null; } }
+
+  /* Descompone una respuesta en: monomio de afuera + factores polinomiales */
+  function factorsOf(ast) {
+    let mono = Poly.num(1); const polys = [];
+    let isSum = false;
+    if (ast.t === 'sum' && ast.items.length === 1) { mono = Poly.num(ast.items[0].s); ast = ast.items[0].n; }
+    (function walk(a, times) {
+      if (a.t === 'par') return walk(a.e, times);
+      if (a.t === 'sum') {
+        const v = ev(a);
+        if (v.isMono()) { mono = mono.mul(v.pow(times)); return; }
+        for (let i = 0; i < times; i++) polys.push(v);
+        return;
+      }
+      if (a.t === 'prod') { a.f.forEach(x => walk(x, times)); return; }
+      if (a.t === 'pow') { return walk(a.b, times * a.e); }
+      mono = mono.mul(ev(a).pow(times));
+    })(ast, 1);
+    if (ast.t === 'sum' && ast.items.length > 1) isSum = true;
+    return { mono, polys, isSum };
+  }
+  function canon(f) {
+    let mono = f.mono.clone(); const keys = [];
+    f.polys.forEach(q => {
+      let c = q.content(); const cv = q.commonVars();
+      let qq = q;
+      if (c > 1 || Object.keys(cv).length) {
+        const d = new Poly(); d.addTerm(c, cv);
+        mono = mono.mul(d);
+        const r = new Poly(); q.t.forEach(m => { const v = { ...m.v }; Object.keys(cv).forEach(k => v[k] -= cv[k]); r.addTerm(m.c / c, v); });
+        qq = r;
+      }
+      if (qq.lead().c < 0) { qq = qq.neg(); mono = mono.neg(); }
+      keys.push(qq.key());
+    });
+    return { mono: mono.key(), polys: keys.sort().join('#') };
+  }
+
+  /* ---------- Comparar la respuesta con la factorización esperada ---------- */
+  function check(answer, expected) {
+    const target = P(expected);
+    let ast;
+    try { ast = parse(answer); } catch (e) { return { ok: false, equiv: false, tipo: 'escritura' }; }
+    const A = ev(ast);
+    if (!A.equals(target)) return { ok: false, equiv: false, tipo: classify(ast, A, target, expected) };
+    const F = factorsOf(ast);
+    if (F.isSum || (!F.polys.length && target.size() > 1)) return { ok: false, equiv: true, tipo: 'no factorizado' };
+    if (F.polys.some(q => !q.isPrimitive())) {
+      return { ok: false, equiv: true, tipo: F.polys.length === 1 && factorsOf(parse(expected)).polys.length === 1 ? 'MCD incompleto' : 'factorización incompleta' };
+    }
+    const ce = canon(factorsOf(parse(expected))), ca = canon(F);
+    if (ce.mono === ca.mono && ce.polys === ca.polys) return { ok: true, equiv: true, tipo: '' };
+    if (ca.polys.split('#').length < ce.polys.split('#').length) return { ok: false, equiv: true, tipo: 'factorización incompleta' };
+    return { ok: true, equiv: true, tipo: '' };
+  }
+  function classify(ast, A, T, expected) {
+    const ts = T.terms(), as = A.terms();
+    const same = (m, t) => m.c === t.c && vkey(m.v) === vkey(t.v);
+    if (A.equals(T.neg())) return 'signos';
+    // (a+b)^2 = a^2 + b^2  -> se olvidó el doble producto
+    if (ts.length === 3) {
+      const mid = monoPoly(ts[1]);
+      if (A.equals(T.sub(mid))) return 'linealización';
+      if (A.equals(T.sub(mid).sub(mid))) return 'signo del binomio';
+    }
+    let F = null; try { F = factorsOf(ast); } catch (e) {}
+    const E = factorsOf(parse(expected));
+    if (!F || F.isSum) return 'no equivalente';
+    if (E.mono.size() && !E.mono.equals(Poly.num(1)) && A.mul(E.mono).equals(T)) return 'olvidó el factor común';
+    if (F.polys.length === 1 && E.polys.length === 1) {
+      const inner = F.polys[0], einner = E.polys[0];
+      if (A.equals(T.sub(E.mono))) return 'olvidó el 1';
+      if (F.mono.equals(E.mono)) {
+        if (inner.terms().some(m => ts.some(t => same(m, t)) && !einner.terms().some(e => same(e, m)))) return 'no dividió todos los términos';
+        if (inner.size() === einner.size() && inner.terms().every(m => einner.terms().some(e => Math.abs(e.c) === Math.abs(m.c) && vkey(e.v) === vkey(m.v)))) return 'signos';
+        return 'división mal hecha';
+      }
+      if (F.mono.deg() > E.mono.deg()) return 'exponente mayor';
+      if (F.mono.deg() < E.mono.deg()) return 'letra común incompleta';
+      return 'MCD equivocado';
+    }
+    if (F.polys.length && F.polys.length === E.polys.length) {
+      if (as.length === ts.length && as.every((m, i) => Math.abs(m.c) === Math.abs(ts[i].c) && vkey(m.v) === vkey(ts[i].v))) return 'signos';
+      return 'raíz mal sacada';
+    }
+    return 'no equivalente';
+  }
+
+  /* Para respuestas que no son factorizaciones (por ejemplo, "el lado mide x + 3") */
+  function checkEquiv(answer, expected) {
+    const a = tryP(answer); if (!a) return { ok: false, tipo: 'escritura' };
+    return a.equals(P(expected)) ? { ok: true, tipo: '' } : { ok: false, tipo: 'no equivalente' };
+  }
+
+  const HINTS = {
+    'escritura': 'No pude leer tu respuesta. Revisa los paréntesis y usa el teclado de la app.',
+    'no factorizado': 'Tu respuesta es igual, pero todavía es una SUMA. Factorizar es escribirla como una multiplicación.',
+    'MCD incompleto': '¡Vas bien! Pero dentro del paréntesis todavía se repite algo. ¿Puedes sacar un factor más grande?',
+    'factorización incompleta': 'Es equivalente, pero falta factorizar. ¿Hay factor común? ¿Lo que queda es un cuadrado perfecto?',
+    'linealización': 'Se te olvidó el término del medio (el doble producto). (a + b)² no es a² + b²: prueba con x = 1.',
+    'signo del binomio': 'Mira el signo del término del medio: ese es el signo que va dentro del paréntesis.',
+    'olvidó el 1': 'Cuando un término es igual al factor común, al dividir queda 1. ¡No lo dejes por fuera!',
+    'no dividió todos los términos': 'Dividiste un término pero el otro no. Multiplica tu respuesta: ¿te da lo mismo?',
+    'signos': 'Los números están bien; revisa los signos (ley de los signos).',
+    'división mal hecha': 'El factor está bien; revisa la división de cada término entre el factor común.',
+    'exponente mayor': 'Se saca la letra con el exponente MÁS PEQUEÑO, porque es el que está en todos los términos.',
+    'olvidó el factor común': 'Casi: primero había que sacar el factor común de toda la expresión. ¡No lo olvides en tu respuesta!',
+    'letra común incompleta': 'Revisa la letra común: ¿puedes sacar un exponente más grande que esté en todos los términos?',
+    'MCD equivocado': 'Revisa el MCD: ¿cuál es el número más grande que divide a todos los coeficientes?',
+    'raíz mal sacada': 'Revisa las raíces: ¿cuál es la raíz de cada cuadrado perfecto? (la raíz de 4x² es 2x).',
+    'no equivalente': 'Multiplica tu respuesta y compárala con la expresión. Si no da lo mismo, hay un error.'
+  };
+
+  /* ---------- Formato bonito (respeta el orden original) ---------- */
+  function fmt(s) {
+    return String(s)
+      .replace(/\s+/g, '').replace(/[−–]/g, '-')
+      .replace(/\^(\d)/g, '<sup>$1</sup>')
+      .replace(/\+/g, ' + ').replace(/-/g, ' − ')
+      .replace(/^ − /, '−').replace(/\( − /g, '(−')
+      .replace(/\*/g, '·');
+  }
+  function fmtPoly(p) { return fmt(p.toStr().replace(/\s/g, '')); }
+
+  return { Poly, P, tryP, parse, ev, factorsOf, check, checkEquiv, classify, HINTS, fmt, fmtPoly, gcd, vkey, monoPoly };
+})();
+if (typeof module !== 'undefined') module.exports = ALG;
+/* =========================================================
+   TALLER DE FACTORIZACIÓN · Prof. Gilber Alexis Guevara Matabanchoy
+   ---------------------------------------------------------
+   CONFIGURACIÓN DEL DOCENTE
+   1) Pega aquí la URL de tu Apps Script (termina en /exec).
+      También puedes ponerla en el enlace: factorizacion.html?hoja=URL
+   2) Enlace de clase (ejemplos):
+      factorizacion.html?grado=9A&ruta=1,2          → ruta de hoy: secciones 1 y 2
+      factorizacion.html?ruta=1,2&retos=libres      → los retos se abren desde el inicio
+      factorizacion.html?ruta=2&bloquear=1          → solo se puede entrar a la sección 2
+   ========================================================= */
+const HOJA_URL = '';
+const APP_NOMBRE = 'Factorización';
+const NIVELES = ['Inicial', 'Esperado básico', 'Esperado alto', 'Superior'];
+const NIVEL_COL = ['#7DB6F7', '#16A34A', '#F26B38', '#E11D48'];
+
+/* ---------- La mascota: Gafitas ---------- */
+function mascotSVG(mood = 'happy') {
+  const mouth = mood === 'sad' ? 'M40 72 Q50 64 60 72' : mood === 'think' ? 'M42 70 L58 70' : 'M38 66 Q50 80 62 66';
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <ellipse cx="50" cy="94" rx="24" ry="4" fill="#000" opacity=".12"/>
+  <path d="M50 8 C76 8 90 28 90 52 C90 78 72 92 50 92 C28 92 10 78 10 52 C10 28 24 8 50 8Z" fill="#0E7C86"/>
+  <path d="M50 8 C66 8 78 16 84 28 C70 20 58 18 44 20 C34 22 24 26 16 32 C22 18 34 8 50 8Z" fill="#14A3AE"/>
+  <circle cx="34" cy="45" r="15" fill="#fff" stroke="#12304A" stroke-width="5"/>
+  <circle cx="66" cy="45" r="15" fill="#fff" stroke="#12304A" stroke-width="5"/>
+  <path d="M49 44 h2" stroke="#12304A" stroke-width="5" stroke-linecap="round"/>
+  <path d="M19 42 L10 38 M81 42 L90 38" stroke="#12304A" stroke-width="4" stroke-linecap="round"/>
+  <g class="eye"><circle cx="35" cy="46" r="5.5" fill="#12304A"/><circle cx="67" cy="46" r="5.5" fill="#12304A"/>
+  <circle cx="37" cy="44" r="1.8" fill="#fff"/><circle cx="69" cy="44" r="1.8" fill="#fff"/></g>
+  <path d="${mouth}" stroke="#12304A" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <circle cx="24" cy="64" r="5" fill="#F26B38" opacity=".45"/><circle cx="76" cy="64" r="5" fill="#F26B38" opacity=".45"/>
+  <text x="50" y="88" text-anchor="middle" font-family="Cambria,serif" font-weight="700" font-size="13" fill="#FFC145">x²</text>
+  </svg>`;
+}
+
+/* ---------- Secciones y actividades ----------
+   Tipos: intro · aprende · pasofc · pasotcp · pasoag · baldosas · cuaderno · esono · cazador · contexto · ticket
+   En "cuaderno" y en los retos: e = expresión, f = factorización esperada. */
+const SECCIONES = [
+  { id: 0, titulo: '¿Qué es factorizar?', sub: 'Las gafas, el 12 y el rectángulo', color: '#14A3AE', icono: '👓',
+    acts: [{ id: 'intro', tipo: 'intro', titulo: 'Descubre la idea' }] },
+  { id: 1, titulo: 'Factor común', sub: 'Lo que se repite en todos, sale', color: '#0E7C86', icono: '1',
+    acts: [
+      { id: 's1-aprende', tipo: 'aprende', titulo: 'Aprende con un ejemplo', caso: 'fc', e: '6x^2+9x' },
+      { id: 's1-paso', tipo: 'pasofc', titulo: 'Paso a paso', items: ['5x+10', '3x^2+6x', '8a+12', '6x^2-9x', '12x^3+8x^2', '15m^4-10m^3+5m^2'] },
+      { id: 's1-baldosas', tipo: 'baldosas', titulo: 'Arma el rectángulo', items: [
+        { e: '3x+12', p: { x2: 0, x: 3, u: 12 } }, { e: '2x+8', p: { x2: 0, x: 2, u: 8 } },
+        { e: 'x^2+3x', p: { x2: 1, x: 3, u: 0 } }, { e: 'x^2+5x', p: { x2: 1, x: 5, u: 0 } }] },
+      { id: 's1-cuaderno', tipo: 'cuaderno', titulo: 'En tu cuaderno', items: [
+        { e: '7x+21', f: '7(x+3)' }, { e: '9a-12', f: '3(3a-4)' }, { e: 'x^2+9x', f: 'x(x+9)' },
+        { e: '10y^2-15y', f: '5y(2y-3)' }, { e: '4m^3+8m^2', f: '4m^2(m+2)' }, { e: '18x^2y-12xy^2', f: '6xy(3x-2y)' },
+        { e: '2x^3-6x^2+10x', f: '2x(x^2-3x+5)' }, { e: 'ab+ac', f: 'a(b+c)' }] },
+      { id: 's1-reto', tipo: 'reto', titulo: 'Reto de la sección', reto: true, items: [
+        { t: 'cazador', e: '12x+18', intento: '2(6x+9)', ok: false, error: 'MCD incompleto', f: '6(2x+3)' },
+        { t: 'cuaderno', e: '20a^3b^2-30a^2b^3+10a^2b^2', f: '10a^2b^2(2a-3b+1)' },
+        { t: 'cazador', e: 'x^2+x', intento: 'x(x)', ok: false, error: 'olvidó el 1', f: 'x(x+1)' },
+        { t: 'cuaderno', e: 'x(a+b)+3(a+b)', f: '(a+b)(x+3)' }] }
+    ] },
+  { id: 2, titulo: 'Trinomio cuadrado perfecto', sub: 'El rectángulo que resultó cuadrado', color: '#7C3AED', icono: '2',
+    acts: [
+      { id: 's2-aprende', tipo: 'aprende', titulo: 'Aprende con un ejemplo', caso: 'tcp', e: 'x^2+6x+9' },
+      { id: 's2-paso', tipo: 'pasotcp', titulo: 'Paso a paso', items: ['x^2+6x+9', 'x^2+10x+25', 'x^2-8x+16', '4x^2+12x+9', '9a^2-30a+25', '25y^2+20y+4'] },
+      { id: 's2-baldosas', tipo: 'baldosas', titulo: 'Arma el cuadrado', items: [
+        { e: 'x^2+6x+9', p: { x2: 1, x: 6, u: 9 } }, { e: 'x^2+4x+4', p: { x2: 1, x: 4, u: 4 } }, { e: 'x^2+2x+1', p: { x2: 1, x: 2, u: 1 } }] },
+      { id: 's2-esono', tipo: 'esono', titulo: '¿Es o no es TCP?', items: [
+        { e: 'x^2+6x+9', si: true }, { e: 'x^2+5x+9', si: false }, { e: '4x^2+12x+9', si: true }, { e: 'x^2+9', si: false },
+        { e: 'x^2-10x+25', si: true }, { e: 'x^2+6x-9', si: false }, { e: '9y^2+6y+1', si: true }, { e: 'x^2+4x+16', si: false }] },
+      { id: 's2-cuaderno', tipo: 'cuaderno', titulo: 'En tu cuaderno', items: [
+        { e: 'x^2+14x+49', f: '(x+7)^2' }, { e: 'm^2-12m+36', f: '(m-6)^2' }, { e: '16x^2+8x+1', f: '(4x+1)^2' },
+        { e: '4a^2-20a+25', f: '(2a-5)^2' }, { e: '49+14y+y^2', f: '(y+7)^2' }, { e: 'x^2+2xy+y^2', f: '(x+y)^2' }] },
+      { id: 's2-reto', tipo: 'reto', titulo: 'Reto de la sección', reto: true, items: [
+        { t: 'cazador', e: 'x^2+6x+9', intento: 'x^2+9', ok: false, error: 'linealización', f: '(x+3)^2', pregunta: '(x + 3)² = x² + 9' },
+        { t: 'cuaderno', e: '2x^2+12x+18', f: '2(x+3)^2' },
+        { t: 'cuaderno', e: '3a^2-30a+75', f: '3(a-5)^2' },
+        { t: 'cuaderno', e: '16x^4-40x^2y+25y^2', f: '(4x^2-5y)^2' }] }
+    ] },
+  { id: 3, titulo: 'Agrupación y mezcla', sub: 'Nivel Superior: combina los casos', color: '#E11D48', icono: '3',
+    acts: [
+      { id: 's3-paso', tipo: 'pasoag', titulo: 'Agrupación paso a paso', items: [
+        { e: 'ax+ay+bx+by', g: ['ax+ay', 'bx+by'], f: '(x+y)(a+b)' },
+        { e: '2mx+2my+3x+3y', g: ['2mx+2my', '3x+3y'], f: '(x+y)(2m+3)' },
+        { e: 'x^2-3x+2x-6', g: ['x^2-3x', '2x-6'], f: '(x-3)(x+2)' }] },
+      { id: 's3-cuaderno', tipo: 'cuaderno', titulo: '¿Qué caso es? En tu cuaderno', items: [
+        { e: '5x^2+20x+20', f: '5(x+2)^2' }, { e: '7ab+14a', f: '7a(b+2)' }, { e: 'mx+nx+my+ny', f: '(m+n)(x+y)' },
+        { e: '2x^3+12x^2+18x', f: '2x(x+3)^2' }, { e: 'a^2-2ab+b^2', f: '(a-b)^2' }] },
+      { id: 's3-reto', tipo: 'reto', titulo: 'Gran reto final', reto: true, items: [
+        { t: 'cazador', e: '4x^2+12x+9', intento: '(4x+9)^2', ok: false, error: 'raíz mal sacada', f: '(2x+3)^2' },
+        { t: 'cuaderno', e: '3x^3-12x^2+12x', f: '3x(x-2)^2' },
+        { t: 'cazador', e: '6x^2+9x', intento: '3x(2x+3)', ok: true, f: '3x(2x+3)' },
+        { t: 'cuaderno', e: '2ax+2ay+bx+by', f: '(x+y)(2a+b)' }] }
+    ] },
+  { id: 4, titulo: 'Problemas con contexto', sub: 'Imágenes, videos y la vida real', color: '#F26B38', icono: '🖼️',
+    acts: [{ id: 's4-contexto', tipo: 'contexto', titulo: 'La huerta, el patio y más' }] },
+  { id: 5, titulo: 'Ticket de salida', sub: 'Cuéntale a tu profe cómo te fue', color: '#12304A', icono: '🎟️',
+    acts: [{ id: 'ticket', tipo: 'ticket', titulo: 'Ticket de salida' }] }
+];
+
+/* ---------- PROBLEMAS CON CONTEXTO (multimedia) ----------
+   Para agregar tus imágenes o videos:
+   · Imagen: sube la foto a la carpeta img/ del repositorio y usa  tipo:'imagen', src:'img/mi_foto.jpg'
+   · Video propio: tipo:'video', src:'img/mi_video.mp4'
+   · YouTube: tipo:'youtube', src:'https://www.youtube.com/embed/CODIGO'
+   · Dibujo incluido: tipo:'svg', svg:'huerta' | 'patio' | 'parcelas' | 'cartel'
+   modo: 'fact' (respuesta = factorización), 'expr' (expresión equivalente), 'num' (número). */
+const CONTEXTOS = [
+  { titulo: 'La huerta del colegio', tipo: 'svg', svg: 'huerta',
+    texto: 'La huerta del colegio es cuadrada y su área es <span class="m">x<sup>2</sup> + 6x + 9</span> m². ¿Cuánto mide cada lado?',
+    modo: 'expr', respuesta: 'x+3', pista: 'Factoriza el área. ¿Es un trinomio cuadrado perfecto? El lado es lo que va dentro del paréntesis.' },
+  { titulo: 'El cartel de la Feria', tipo: 'svg', svg: 'cartel',
+    texto: 'Un cartel rectangular tiene un área de <span class="m">6x<sup>2</sup> + 9x</span> y su altura mide <span class="m">3x</span>. ¿Cuánto mide la base?',
+    modo: 'expr', respuesta: '2x+3', pista: 'Saca el factor común 3x: lo que queda dentro del paréntesis es la base.' },
+  { titulo: 'El patio cuadrado', tipo: 'svg', svg: 'patio',
+    texto: 'El patio cuadrado tiene un área de <span class="m">x<sup>2</sup> + 14x + 49</span> m². Si <span class="m">x = 3</span> m, ¿cuál es el área en m²?',
+    modo: 'num', respuesta: '100', pista: 'El lado es x + 7. Si x = 3, el lado mide 10 m. ¿Cuánto es 10 × 10?' },
+  { titulo: 'La plantilla roja: dos parcelas', tipo: 'svg', svg: 'parcelas',
+    texto: 'La huerta mide <span class="m">2x<sup>2</sup> + 12x + 18</span> m² y está formada por 2 parcelas cuadradas iguales. Si <span class="m">x = 2</span> m, ¿cuántos metros de malla se necesitan para cercar UNA parcela?',
+    modo: 'num', respuesta: '20', pista: '2x² + 12x + 18 = 2(x + 3)². Cada parcela tiene lado x + 3 = 5 m. El perímetro es 4 × 5.' }
+  // Ejemplo para tus propios recursos (quita las barras // para activarlo):
+  // ,{ titulo:'Mi video: el área de la cancha', tipo:'youtube', src:'https://www.youtube.com/embed/CODIGO',
+  //    texto:'Mira el video y factoriza el área de la cancha: x² + 8x + 16', modo:'fact', respuesta:'(x+4)^2', pista:'¿Es un TCP?' }
+];
+
+/* ---------- Dibujos incluidos ---------- */
+const DIBUJOS = {
+  huerta: `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="260" fill="#E0F2FE"/>
+    <circle cx="360" cy="50" r="28" fill="#FFC145"/><rect y="190" width="420" height="70" fill="#86EFAC"/>
+    <rect x="110" y="40" width="200" height="200" rx="6" fill="#A16207" stroke="#12304A" stroke-width="4"/>
+    ${[0, 1, 2, 3].map(i => [0, 1, 2, 3].map(j => `<g transform="translate(${140 + i * 45},${70 + j * 45})"><path d="M0 14 q-10 -14 0 -24 q10 10 0 24" fill="#16A34A"/><path d="M0 14 q12 -8 14 -20 q-12 2 -14 20" fill="#22C55E"/></g>`).join('')).join('')}
+    <text x="210" y="30" text-anchor="middle" font-family="Cambria,serif" font-size="22" font-weight="700" fill="#E11D48">¿ ?</text>
+    <text x="330" y="146" font-family="Cambria,serif" font-size="22" font-weight="700" fill="#E11D48">¿ ?</text>
+    <text x="210" y="146" text-anchor="middle" font-family="Cambria,serif" font-size="20" font-weight="700" fill="#fff">x² + 6x + 9</text></svg>`,
+  cartel: `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="260" fill="#FFF7E6"/>
+    <rect x="40" y="200" width="10" height="60" fill="#5B6B7A"/><rect x="370" y="200" width="10" height="60" fill="#5B6B7A"/>
+    <rect x="30" y="40" width="360" height="160" rx="10" fill="#0E7C86" stroke="#12304A" stroke-width="4"/>
+    <text x="210" y="105" text-anchor="middle" font-family="Nunito,Segoe UI,sans-serif" font-size="30" font-weight="900" fill="#fff">FERIA DE LA CIENCIA</text>
+    <text x="210" y="145" text-anchor="middle" font-family="Nunito,Segoe UI,sans-serif" font-size="20" font-weight="800" fill="#FFC145">Paz y Bien</text>
+    <text x="400" y="126" font-family="Cambria,serif" font-size="20" font-weight="700" fill="#E11D48" transform="rotate(90 400 126)">3x</text>
+    <text x="210" y="228" text-anchor="middle" font-family="Cambria,serif" font-size="22" font-weight="700" fill="#E11D48">base = ¿ ?</text></svg>`,
+  patio: `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="260" fill="#F1F5F9"/>
+    <rect x="100" y="25" width="220" height="220" fill="#E2E8F0" stroke="#12304A" stroke-width="4"/>
+    ${[...Array(36)].map((_, k) => `<rect x="${100 + (k % 6) * 36.6}" y="${25 + Math.floor(k / 6) * 36.6}" width="36.6" height="36.6" fill="${(k + Math.floor(k / 6)) % 2 ? '#CBD5E1' : '#E2E8F0'}" stroke="#94A3B8"/>`).join('')}
+    <circle cx="210" cy="135" r="34" fill="none" stroke="#fff" stroke-width="5"/>
+    <text x="210" y="142" text-anchor="middle" font-family="Cambria,serif" font-size="19" font-weight="700" fill="#12304A">x² + 14x + 49</text>
+    <text x="340" y="140" font-family="Cambria,serif" font-size="22" font-weight="700" fill="#E11D48">x + ?</text></svg>`,
+  parcelas: `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="260" fill="#ECFDF5"/>
+    <rect x="40" y="50" width="160" height="160" fill="#BBF7D0" stroke="#16A34A" stroke-width="4"/>
+    <rect x="220" y="50" width="160" height="160" fill="#BBF7D0" stroke="#16A34A" stroke-width="4"/>
+    <rect x="34" y="44" width="172" height="172" fill="none" stroke="#A16207" stroke-width="3" stroke-dasharray="8 6"/>
+    <text x="120" y="136" text-anchor="middle" font-family="Cambria,serif" font-size="22" font-weight="700" fill="#12304A">Parcela 1</text>
+    <text x="300" y="136" text-anchor="middle" font-family="Cambria,serif" font-size="22" font-weight="700" fill="#12304A">Parcela 2</text>
+    <text x="120" y="36" text-anchor="middle" font-family="Nunito,Segoe UI,sans-serif" font-size="15" font-weight="800" fill="#A16207">malla</text>
+    <text x="210" y="245" text-anchor="middle" font-family="Cambria,serif" font-size="20" font-weight="700" fill="#E11D48">Área total: 2x² + 12x + 18</text></svg>`
+};
+/* =========================================================
+   UTILIDADES
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const M = s => `<span class="m">${ALG.fmt(s)}</span>`;
+const plain = s => String(s ?? '').replace(/<sup>(\d)<\/sup>/g, '^$1').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+const Q = new URLSearchParams(location.search);
+const RUTA = (Q.get('ruta') || '').split(/[,;\s]+/).map(Number).filter(n => n >= 0 && n <= 5);
+const RETOS_LIBRES = /^(libres?|si|1)$/i.test(Q.get('retos') || '');
+const BLOQUEAR = Q.get('bloquear') === '1' && RUTA.length > 0;
+
+/* Términos de una expresión, en el orden en que está escrita */
+function splitTerms(expr) {
+  const s = String(expr).replace(/\s+/g, '').replace(/[−–]/g, '-');
+  return (s.match(/[+-]?[^+-]+/g) || []).map(t => {
+    const p = ALG.P(t); const m = p.terms()[0];
+    return { str: t.replace(/^\+/, ''), p, m };
+  });
+}
+const monoP = m => ALG.monoPoly(m);
+const monoStr = m => monoP(m).toStr().replace(/\s/g, '');
+function gcfOf(terms) {
+  let g = 0; terms.forEach(t => g = ALG.gcd(g, t.m.c));
+  const v = {};
+  Object.keys(terms[0].m.v).forEach(k => { const e = Math.min(...terms.map(t => t.m.v[k] || 0)); if (e > 0) v[k] = e; });
+  return { c: g, v };
+}
+function divMono(m, g) { const v = { ...m.v }; Object.keys(g.v).forEach(k => { v[k] -= g.v[k]; if (!v[k]) delete v[k]; }); return { c: m.c / g.c, v }; }
+function sqrtMono(m) {
+  const r = Math.round(Math.sqrt(Math.abs(m.c)));
+  if (m.c < 0 || r * r !== m.c) return null;
+  const v = {}; for (const k in m.v) { if (m.v[k] % 2) return null; v[k] = m.v[k] / 2; }
+  return { c: r, v };
+}
+const varsOf = expr => [...new Set(String(expr).replace(/[^a-z]/g, '').split(''))].slice(0, 4);
+
+/* =========================================================
+   ESTADO DEL ESTUDIANTE (se guarda en el dispositivo)
+   ========================================================= */
+const PKEY = 'factorizacion:datos';
+const S = { name: '', grade: '', key: '', prog: {}, stats: { resueltos: 0, primer: 0, intentos: 0 }, niv: {}, ticket: null };
+function loadAll() { try { return JSON.parse(localStorage.getItem(PKEY) || '{}'); } catch (e) { return {}; } }
+function save() {
+  if (!S.key) return;
+  try { const all = loadAll(); all[S.key] = { prog: S.prog, stats: S.stats, niv: S.niv, ticket: S.ticket }; localStorage.setItem(PKEY, JSON.stringify(all)); } catch (e) {}
+}
+function loadUser() {
+  const d = loadAll()[S.key] || {};
+  S.prog = d.prog || {}; S.stats = d.stats || { resueltos: 0, primer: 0, intentos: 0 }; S.niv = d.niv || {}; S.ticket = d.ticket || null;
+}
+const isDone = id => !!(S.prog[id] && S.prog[id].done);
+function globalLevel() {
+  if (S.ticket) return S.ticket.nivel;
+  const ls = Object.values(S.niv); return ls.length ? Math.max(...ls) : 0;
+}
+
+/* =========================================================
+   MONITOREO EN VIVO: conexión con la hoja y el monitor del docente
+   ========================================================= */
+const MON = {
+  url: '', key: 'factorizacion:pendientes', busy: false, fails: 0,
+  sesion: (() => { try { let s = sessionStorage.getItem('factorizacion:sesion'); if (!s) { s = Math.random().toString(36).slice(2, 9); sessionStorage.setItem('factorizacion:sesion', s); } return s; } catch (e) { return Math.random().toString(36).slice(2, 9); } })(),
+  away: false, awayAt: 0, vecesFuera: 0, tiempoFuera: 0, tActivo: 0, lastAct: Date.now(), idle: false, blurT: null,
+  dispositivo: /Mobi|Android|iPhone|iPad|Tablet/i.test(navigator.userAgent) ? 'celular o tableta' : 'computador',
+  started: false
+};
+(function initMon() {
+  let u = (Q.get('hoja') || '').trim();
+  try { if (u) localStorage.setItem('factorizacion:hoja', u); else u = HOJA_URL || localStorage.getItem('factorizacion:hoja') || ''; } catch (e) { u = u || HOJA_URL; }
+  MON.url = u.trim();
+})();
+function queue() { try { return JSON.parse(localStorage.getItem(MON.key) || '[]'); } catch (e) { return []; } }
+function setQueue(a) { try { localStorage.setItem(MON.key, JSON.stringify(a.slice(-600))); } catch (e) {} }
+function currentPlace() {
+  if (!CUR) return { seccion: 'Mapa', leccion: '' };
+  return { seccion: SECCIONES[CUR.sec].titulo, leccion: CUR.act.titulo };
+}
+function baseRow(evento) {
+  const pl = currentPlace();
+  return {
+    fecha: new Date().toISOString(), app: APP_NOMBRE, evento, estudiante: S.name, grado: S.grade,
+    seccion: pl.seccion, leccion: pl.leccion, nivel: NIVELES[CUR && S.niv[CUR.sec] !== undefined ? S.niv[CUR.sec] : globalLevel()],
+    sesion: MON.sesion, dispositivo: MON.dispositivo
+  };
+}
+function logEvent(evento, o = {}, urgent = false) {
+  if (!MON.url || !MON.started) return;
+  const row = Object.assign(baseRow(evento), o);
+  if (row.error) row.error = plain(row.error);
+  if (row.ejercicio) row.ejercicio = plain(row.ejercicio);
+  const a = queue(); a.push(row); setQueue(a); syncChip();
+  if (urgent) pulse(true);
+}
+function pulseRow() {
+  const r = baseRow('pulso');
+  r.estado = MON.away ? 'fuera' : MON.idle ? 'inactivo' : 'activo';
+  r.enFoco = MON.away ? 0 : 1;
+  r.respondidas = S.stats.resueltos; r.correctas = S.stats.primer; r.intentos = S.stats.intentos;
+  r.tiempoActivo = MON.tActivo; r.vecesFuera = MON.vecesFuera;
+  r.tiempoFuera = MON.tiempoFuera + (MON.away ? Math.round((Date.now() - MON.awayAt) / 1000) : 0);
+  r.nivelGlobal = NIVELES[globalLevel()];
+  return r;
+}
+function pulse(now) {
+  if (!MON.url || !MON.started) return;
+  const a = queue().filter(r => r.evento !== 'pulso'); a.push(pulseRow()); setQueue(a);
+  if (now) flush();
+}
+function flush() {
+  if (!MON.url || MON.busy) return;
+  const a = queue();
+  if (!a.length || navigator.onLine === false) { syncChip(); return; }
+  MON.busy = true;
+  const batch = a.slice(0, 40);
+  fetch(MON.url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ rows: batch }) })
+    .then(() => { const rest = queue(); setQueue(rest.slice(batch.length)); MON.fails = 0; })
+    .catch(() => { MON.fails++; })
+    .finally(() => {
+      MON.busy = false; syncChip();
+      if (queue().length && navigator.onLine !== false) setTimeout(flush, MON.fails ? Math.min(30000, 2000 * MON.fails) : 400);
+    });
+}
+function syncChip() {
+  const c = $('#chip-sync'); if (!c) return;
+  if (!MON.url || !MON.started) { c.classList.add('hidden'); return; }
+  const n = queue().filter(r => r.evento !== 'pulso').length;
+  c.classList.remove('hidden'); c.classList.toggle('off', n > 0);
+  c.textContent = n > 0 ? `☁️ ${n}` : '☁️ ✓';
+  c.title = n > 0 ? `${n} dato(s) por enviar a tu profe` : 'Tu profe está recibiendo tu avance';
+}
+function goAway(motivo) {
+  if (MON.away || !MON.started) return;
+  MON.away = true; MON.awayAt = Date.now(); MON.vecesFuera++;
+  logEvent('salio_app', { resultado: motivo }, true);
+}
+function comeBack() {
+  if (!MON.away) return;
+  const dt = Math.round((Date.now() - MON.awayAt) / 1000);
+  MON.away = false; MON.tiempoFuera += dt; MON.lastAct = Date.now();
+  logEvent('volvio_app', { tiempo: dt, resultado: `fuera ${dt} s` }, true);
+  if (dt >= 5) modal(`${mascotSVG('think')}<h2>¡Volviste! 👋</h2><p>Estuviste <b>${dt < 60 ? dt + ' segundos' : Math.round(dt / 60) + ' minutos'}</b> fuera de la app.</p><p class="muted small">Tu profe puede ver cuándo sales. Si necesitabas algo, usa el botón ✋ Ayuda.</p>`, [{ t: '¡Sigamos! 💪', cls: 'btn' }]);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) goAway('cambió de pestaña o de aplicación'); else comeBack(); });
+window.addEventListener('blur', () => {
+  clearTimeout(MON.blurT);
+  MON.blurT = setTimeout(() => {
+    const ae = document.activeElement;
+    if (!document.hasFocus() && !(ae && ae.tagName === 'IFRAME') && !document.hidden) goAway('otra ventana');
+  }, 4000);
+});
+window.addEventListener('focus', () => { clearTimeout(MON.blurT); comeBack(); });
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => {
+  MON.lastAct = Date.now(); if (MON.idle) { MON.idle = false; pulse(); }
+}, { passive: true }));
+setInterval(() => {
+  if (!MON.started) return;
+  if (!MON.away && document.visibilityState === 'visible') MON.tActivo++;
+  if (!MON.idle && Date.now() - MON.lastAct > 90000) { MON.idle = true; pulse(); }
+  const t = $('#k-time'); if (t) t.textContent = Math.floor(MON.tActivo / 60) + "'";
+}, 1000);
+setInterval(() => pulse(), 15000);  // el pulso viaja con el envío cada 8 s
+setInterval(flush, 8000);
+window.addEventListener('online', flush);
+window.addEventListener('pagehide', () => {
+  if (!MON.url || !MON.started) return;
+  const a = queue().filter(r => r.evento !== 'pulso');
+  const sal = baseRow('salida'); sal.tiempo = MON.tActivo; sal.resultado = 'cerró la app';
+  const fin = pulseRow(); fin.estado = 'salió';
+  a.push(sal, fin);
+  try {
+    if (navigator.sendBeacon(MON.url, new Blob([JSON.stringify({ rows: a })], { type: 'text/plain;charset=utf-8' }))) setQueue([]);
+    else setQueue(a);
+  } catch (e) { setQueue(a); }
+});
+
+/* =========================================================
+   MASCOTA, MENSAJES, MODALES Y CONFETI
+   ========================================================= */
+let sayT = null;
+function say(msg, kind = '', ms = 6500) {
+  const slot = $('#bubble-slot'); clearTimeout(sayT);
+  slot.innerHTML = `<div class="bubble ${kind}">${msg}</div>`;
+  $('#dock-mascot').innerHTML = mascotSVG(kind === 'warn' ? 'think' : 'happy');
+  if (ms) sayT = setTimeout(() => { slot.innerHTML = ''; }, ms);
+}
+function toast(msg) { const t = el(`<div class="toast">${msg}</div>`); document.body.appendChild(t); setTimeout(() => t.remove(), 2400); }
+function modal(html, buttons = [{ t: 'Continuar', cls: 'btn' }]) {
+  return new Promise(res => {
+    const ov = el(`<div class="ov"><div class="modal">${html}<div class="actions" style="justify-content:center"></div></div></div>`);
+    const box = $('.actions', ov);
+    buttons.forEach((b, i) => { const bt = el(`<button class="${b.cls || 'btn'}">${b.t}</button>`); bt.onclick = () => { ov.remove(); res(i); }; box.appendChild(bt); });
+    document.body.appendChild(ov);
+    const m = $('.modal svg', ov); if (m) { m.classList.add('mascot'); m.style.width = '110px'; m.style.height = '110px'; m.style.margin = '-70px auto 4px'; m.style.display = 'block'; }
+  });
+}
+function confetti(n = 120) {
+  const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#0E7C86', '#F26B38', '#FFC145', '#7DB6F7', '#6EE7A0', '#E11D48'];
+  const ps = [...Array(n)].map(() => ({ x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .35, vx: (Math.random() - .5) * 12, vy: -Math.random() * 12 - 4, s: 5 + Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)], r: Math.random() * 6, vr: (Math.random() - .5) * .3 }));
+  let f = 0;
+  (function draw() {
+    x.clearRect(0, 0, c.width, c.height);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .35; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); x.restore(); });
+    if (++f < 110) requestAnimationFrame(draw); else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+
+/* =========================================================
+   TECLADO MATEMÁTICO
+   ========================================================= */
+const KP = { input: null, vars: ['x'] };
+const pretty = v => String(v).replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/\^4/g, '⁴').replace(/-/g, '−');
+function buildKeypad() {
+  const v = (KP.vars.length ? KP.vars : ['x']).concat(['x', 'y', 'a', 'b']).filter((c, i, a) => a.indexOf(c) === i).slice(0, 3);
+  const keys = ['7', '8', '9', '(', ')', '⌫', '4', '5', '6', '+', '−', 'C', '1', '2', '3', '²', '³', '·', '0', ...v, 'OK'];
+  $('#kp-g').innerHTML = keys.map(k => `<button data-k="${k}" class="${/^[a-z]$/.test(k) ? 'v' : '+−()²³·'.includes(k) ? 'op' : k === 'OK' ? 'ok' : k === '⌫' || k === 'C' ? 'del' : ''}">${k === 'OK' ? 'Comprobar ✓' : k}</button>`).join('');
+  $('#kp-g').style.gridTemplateColumns = 'repeat(6,1fr)';
+  const ok = $('#kp-g [data-k="OK"]'); if (ok) ok.style.gridColumn = `span ${6 - ((keys.length - 1) % 6)}`;
+}
+function setVars(expr) { KP.vars = varsOf(expr); buildKeypad(); }
+function kpShow(inp) {
+  KP.input = inp; $('#kp').classList.add('show'); document.body.style.paddingBottom = '260px';
+  kpPreview();
+  setTimeout(() => {
+    const host = inp.closest('.step,.card') || inp; const r = host.getBoundingClientRect();
+    const top = window.innerHeight - $('#kp').offsetHeight - 12;
+    if (r.bottom > top || r.top < 60) window.scrollBy({ top: r.bottom > top ? Math.min(r.bottom - top, r.top - 70) : r.top - 70, behavior: 'smooth' });
+  }, 120);
+}
+function kpHide() { $('#kp').classList.remove('show'); document.body.style.paddingBottom = ''; KP.input = null; }
+function kpPreview() { $('#kp-pv').innerHTML = KP.input ? (KP.input.value ? ALG.fmt(KP.input.value.replace(/·/g, '*')) : '<span style="opacity:.5">escribe aquí…</span>') : ''; }
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('#kp button'); if (!b) return;
+  e.preventDefault(); const inp = KP.input; if (!inp) return;
+  const k = b.dataset.k;
+  if (k === 'OK') {
+    const st = inp.closest('.step,.card'); const chk = st && st.querySelector('[data-check]');
+    inp.blur(); kpHide(); if (chk) setTimeout(() => chk.click(), 60); return;
+  }
+  if (k === 'C') inp.value = '';
+  else if (k === '⌫') { const s = inp.selectionStart ?? inp.value.length; if (s > 0) { inp.value = inp.value.slice(0, s - 1) + inp.value.slice(s); inp.setSelectionRange(s - 1, s - 1); } }
+  else { const s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? s; inp.setRangeText(k === '−' ? '−' : k, s, en, 'end'); }
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+});
+document.addEventListener('focusin', e => { if (e.target.matches('input.mi')) kpShow(e.target); });
+document.addEventListener('focusout', e => { if (e.target.matches('input.mi')) setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input.mi')) kpHide(); }, 150); });
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.matches('input.mi')) return;
+  const pos = t.selectionStart; const nv = pretty(t.value);
+  if (nv !== t.value) { const d = t.value.length - nv.length; t.value = nv; try { t.setSelectionRange(pos - d, pos - d); } catch (er) {} }
+  t.classList.remove('good', 'bad');
+  const pv = t.parentElement.querySelector('.prev'); if (pv) pv.innerHTML = t.value ? ALG.fmt(t.value.replace(/·/g, '*')) : '';
+  if (t === KP.input) kpPreview();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input.mi')) { const st = e.target.closest('.step,.card'); const b = st && st.querySelector('[data-check]'); if (b) b.click(); } });
+const coarse = matchMedia('(pointer:coarse)').matches;
+function mi(cls = '', ph = '') { return `<span class="box"><input class="mi ${cls}" ${coarse ? 'inputmode="none"' : ''} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ph}"><span class="prev"></span></span>`; }
+const val = inp => inp.value.replace(/·/g, '*').trim();
+/* =========================================================
+   PANTALLAS: bienvenida y mapa
+   ========================================================= */
+let CUR = null;
+function show(id) { $$('.screen').forEach(s => s.classList.toggle('active', s.id === id)); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function routeHTML() {
+  if (!RUTA.length) return '';
+  const stops = RUTA.map(n => SECCIONES[n]).filter(Boolean).map(s => `<span class="stop">${s.icono} ${s.titulo}</span>`).join('<span>→</span>');
+  return `<div class="route">🧭 Ruta de hoy con tu profe<div class="stops">${stops}${RETOS_LIBRES ? '' : '<span>→</span><span class="stop">🏆 Reto de cada sección</span>'}</div></div>`;
+}
+function ring(pct, col) {
+  const r = 18, c = 2 * Math.PI * r;
+  return `<svg class="ring" viewBox="0 0 46 46"><circle cx="23" cy="23" r="${r}" fill="none" stroke="#E2E8F0" stroke-width="6"/>
+  <circle cx="23" cy="23" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct)}" transform="rotate(-90 23 23)" style="transition:stroke-dashoffset 1s"/>
+  <text x="23" y="27" text-anchor="middle" font-size="11" font-weight="900" fill="#12304A">${Math.round(pct * 100)}%</text></svg>`;
+}
+function retoLocked(sec, act) {
+  if (!act.reto || RETOS_LIBRES) return false;
+  return sec.acts.filter(a => !a.reto && a.tipo !== 'aprende').some(a => !isDone(a.id));
+}
+function renderMap() {
+  $('#map-mascot').innerHTML = mascotSVG();
+  $('#map-hello').textContent = `¡Hola, ${S.name.split(' ')[0]}!`;
+  const next = nextInRoute();
+  $('#map-sub').innerHTML = next ? `Tu siguiente paso: <b>${next.act.titulo}</b> (${next.sec.titulo})` : 'Elige una sección para practicar.';
+  $('#route-map').innerHTML = routeHTML();
+  $('#k-done').textContent = S.stats.resueltos;
+  $('#k-acc').textContent = S.stats.resueltos ? Math.round(100 * S.stats.primer / S.stats.resueltos) + '%' : '–';
+  const box = $('#secs'); box.innerHTML = '';
+  SECCIONES.forEach((sec, si) => {
+    const inRoute = !RUTA.length || RUTA.includes(sec.id);
+    const done = sec.acts.filter(a => isDone(a.id)).length;
+    const card = el(`<div class="sec ${inRoute ? '' : 'off'} ${RUTA.length && inRoute ? 'today' : ''}" style="animation-delay:${si * 60}ms">
+      <div class="band" style="background:${sec.color}"></div>
+      <div class="ttl"><div class="num" style="background:${sec.color}">${sec.icono}</div>
+        <div><h3>${sec.titulo}</h3><p class="sub">${sec.sub}</p></div>${sec.acts.length > 1 ? ring(done / sec.acts.length, sec.color) : ''}</div>
+      ${S.niv[sec.id] !== undefined ? `<div style="margin-top:8px"><span class="badge" style="background:${NIVEL_COL[S.niv[sec.id]]};padding:3px 10px;font-size:12px">Nivel: ${NIVELES[S.niv[sec.id]]}</span></div>` : ''}
+      <div class="acts"></div></div>`);
+    const acts = $('.acts', card);
+    sec.acts.forEach(a => {
+      const lock = retoLocked(sec, a) || (BLOQUEAR && !inRoute);
+      const ic = isDone(a.id) ? '✓' : lock ? '🔒' : { intro: '👓', aprende: '💡', pasofc: '🪜', pasotcp: '🪜', pasoag: '🪜', baldosas: '🧩', cuaderno: '📒', esono: '❓', reto: '🏆', contexto: '🖼️', ticket: '🎟️' }[a.tipo] || '•';
+      const b = el(`<button class="act ${isDone(a.id) ? 'done' : ''} ${lock ? 'lock' : ''}"><span class="ic">${ic}</span>${a.titulo}${a.reto ? '<span class="tag">reto</span>' : ''}</button>`);
+      b.onclick = () => {
+        if (lock) { say(BLOQUEAR && !inRoute ? 'Hoy tu profe pidió trabajar otra sección. ¡Mira la ruta de hoy! 🧭' : 'El reto se abre cuando termines las actividades de esta sección. ¡Tú puedes! 💪', 'warn'); return; }
+        openAct(si, a);
+      };
+      acts.appendChild(b);
+    });
+    box.appendChild(card);
+  });
+  const lv = $('#chip-lv'); lv.classList.remove('hidden'); lv.textContent = '⭐ ' + NIVELES[globalLevel()];
+}
+function nextInRoute() {
+  const secs = (RUTA.length ? RUTA : [0, 1, 2, 3, 4, 5]).map(n => SECCIONES[n]).filter(Boolean);
+  for (const sec of secs) for (const a of sec.acts) if (!isDone(a.id) && !retoLocked(sec, a)) return { sec, act: a };
+  return null;
+}
+function startApp() {
+  const n = $('#in-name').value.trim().replace(/\s+/g, ' ');
+  const g = $('#in-grade').value.trim().toUpperCase();
+  if (n.length < 3) { $('#in-name').classList.add('shake'); setTimeout(() => $('#in-name').classList.remove('shake'), 500); say('Escribe tu nombre para que tu profe sepa quién eres 🙂', 'warn'); return; }
+  S.name = n; S.grade = g; S.key = n.toLowerCase() + '|' + g; loadUser();
+  try { localStorage.setItem('factorizacion:ultimo', JSON.stringify({ n, g })); } catch (e) {}
+  MON.started = true;
+  $('#chip-name').textContent = '👤 ' + n.split(' ')[0]; $('#chip-name').classList.remove('hidden');
+  logEvent('ingreso', { resultado: RUTA.length ? 'ruta ' + RUTA.join(',') : '' }, true);
+  renderMap(); show('scr-map');
+  say(`¡Bienvenido, ${n.split(' ')[0]}! Soy <b>Gafitas</b> 👓. Te acompaño en cada paso. ${RUTA.length ? 'Sigue la ruta de hoy.' : 'Empieza por la sección que quieras.'}`, 'good');
+}
+
+/* =========================================================
+   EJECUTOR DE ACTIVIDADES
+   ========================================================= */
+function openAct(si, act) {
+  CUR = { sec: si, act, idx: 0, res: [], t0: Date.now() };
+  $('#l-sec').textContent = SECCIONES[si].titulo;
+  $('#l-title').textContent = act.titulo;
+  $('#dots').innerHTML = '';
+  show('scr-lesson');
+  logEvent('inicio_actividad', {}, false); pulse();
+  ENGINES[act.tipo](act);
+}
+function dots(n) { $('#dots').innerHTML = [...Array(n)].map((_, i) => `<span class="dot ${i < CUR.res.length ? (CUR.res[i] ? 'ok' : 'bad') : i === CUR.idx ? 'cur' : ''}"></span>`).join(''); }
+function stage(html) { const s = $('#stage'); s.innerHTML = html; return s; }
+/* Corre una lista de ejercicios: render(item, i, done) */
+function runItems(items, render) {
+  CUR.items = items; CUR.idx = 0; CUR.res = [];
+  const step = () => {
+    if (CUR.idx >= items.length) return finishAct();
+    dots(items.length); CUR.tItem = Date.now();
+    render(items[CUR.idx], CUR.idx, (r) => {
+      CUR.res.push(!!r.ok);
+      S.stats.resueltos++; if (r.ok) S.stats.primer++; save();
+      if (r.log !== false) logEvent('respuesta', {
+        resultado: r.resultado || (r.ok ? 'Correcto' : 'Con errores'), acierto: r.acierto !== undefined ? r.acierto : (r.ok ? 1 : 0),
+        ejercicio: r.ejercicio || '', respuesta: r.respuesta || '', error: (r.errores || []).filter(Boolean).join(', '),
+        tiempo: Math.round((Date.now() - CUR.tItem) / 1000)
+      });
+      pulse();
+      dots(items.length);
+      CUR.idx++;
+      const nx = el(`<div class="actions" style="justify-content:center;margin-top:16px"><button class="btn orange">${CUR.idx >= items.length ? 'Terminar 🏁' : 'Siguiente ejercicio →'}</button></div>`);
+      $('#stage').appendChild(nx); $('button', nx).onclick = step;
+      setTimeout(() => nx.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
+    });
+  };
+  step();
+}
+async function finishAct() {
+  const a = CUR.act, si = CUR.sec, n = CUR.res.length, ok = CUR.res.filter(Boolean).length;
+  const pct = n ? ok / n : 1;
+  S.prog[a.id] = { done: true, ok, n, fecha: Date.now() }; save();
+  logEvent('actividad_completa', { resultado: n ? `${ok}/${n}` : 'vista', acierto: n ? +(pct.toFixed(2)) : '' });
+  const before = S.niv[si];
+  updateLevel(si);
+  const after = S.niv[si];
+  const subio = after !== undefined && after > (before ?? 0);
+  const stars = n ? (pct >= .85 ? 3 : pct >= .5 ? 2 : 1) : 3;
+  confetti(stars * 50);
+  await modal(`${mascotSVG()}<h2>${a.reto ? '🏆 ¡Reto superado!' : '¡Actividad completada!'}</h2>
+    <div class="stars">${'★'.repeat(stars)}<span style="opacity:.25">${'★'.repeat(3 - stars)}</span></div>
+    ${n ? `<p><b>${ok} de ${n}</b> al primer intento.</p>` : ''}
+    ${subio ? `<p>Subiste a</p><span class="badge" style="background:${NIVEL_COL[after]}">Nivel ${NIVELES[after]}</span>` : ''}`,
+    [{ t: 'Volver al mapa', cls: 'btn ghost' }, { t: 'Siguiente →', cls: 'btn orange' }]).then(i => {
+      if (subio) logEvent('subio_nivel', { resultado: NIVELES[after], nivel: NIVELES[after] }, true);
+      CUR = null; renderMap();
+      const nx = nextInRoute();
+      if (i === 1 && nx) openAct(SECCIONES.indexOf(nx.sec), nx.act); else show('scr-map');
+      pulse();
+    });
+}
+function updateLevel(si) {
+  const sec = SECCIONES[si]; if (si < 1 || si > 3) return;
+  const pr = id => S.prog[id]; const acc = id => pr(id) && pr(id).n ? pr(id).ok / pr(id).n : 0;
+  const by = t => sec.acts.find(a => a.tipo === t);
+  let lv = 0;
+  const paso = sec.acts.find(a => /^paso/.test(a.tipo)), cuad = by('cuaderno'), reto = by('reto');
+  if (paso && isDone(paso.id)) lv = 1;
+  if (cuad && isDone(cuad.id) && acc(cuad.id) >= .6) lv = 2;
+  if (reto && isDone(reto.id) && acc(reto.id) >= .6 && lv >= 1) lv = 3;
+  if (S.niv[si] === undefined || lv > S.niv[si]) S.niv[si] = lv;
+  save();
+}
+$('#btn-back').onclick = () => { if (CUR) logEvent('salio_actividad', { resultado: `${CUR.res.length} de ${(CUR.items || []).length}` }); CUR = null; kpHide(); renderMap(); show('scr-map'); pulse(); };
+$('#btn-ayuda').onclick = () => {
+  const ex = CUR && CUR.items && CUR.items[CUR.idx];
+  logEvent('ayuda', { ejercicio: ex ? (ex.e || ex) : '', resultado: 'pidió ayuda' }, true);
+  toast('✋ Le avisamos a tu profe. Mientras llega, mira la pista.');
+  say('Tu profe ya sabe que necesitas ayuda. Mientras tanto, lee la pista y revisa paso por paso 🔎', 'warn');
+};
+
+/* Tarjeta de paso (numerada) */
+function stepCard(n, titulo, body) {
+  return el(`<div class="step cur"><div class="sh"><span class="n">${n}</span>${titulo}</div><div class="body">${body}</div></div>`);
+}
+function okStep(st) { st.classList.remove('cur'); st.classList.add('ok'); $('.n', st).textContent = '✓'; $$('[data-check],[data-hint]', st).forEach(b => b.remove()); $$('input', st).forEach(i => i.readOnly = true); }
+function fb(st, msg, kind) { let f = $('.fb', st); if (!f) { f = el('<div class="fb"></div>'); $('.body', st).appendChild(f); } f.className = 'fb ' + kind; f.innerHTML = msg; }
+function bad(elm) { elm.classList.remove('shake'); void elm.offsetWidth; elm.classList.add('shake'); }
+const btns = (hint = true) => `<div class="actions"><button class="btn" data-check>Comprobar ✓</button>${hint ? '<button class="btn ghost small" data-hint>💡 Pista</button>' : ''}</div>`;
+/* =========================================================
+   DIBUJOS DE BALDOSAS (SVG)
+   alto = a·x + p   base = b·x + q
+   ========================================================= */
+function tilesSVG(a, p, b, q, o = {}) {
+  const X = o.X || 110, U = o.U || 26, pad = 30;
+  const W = b * X + q * U, H = a * X + p * U;
+  if (!W || !H) return `<svg viewBox="0 0 200 120" width="200"><text x="100" y="64" text-anchor="middle" font-size="15" fill="#5B6B7A">Elige el alto y la base</text></svg>`;
+  let s = '', k = 0;
+  const rect = (x, y, w, h, fill, lab, fs, miss) => {
+    const st = miss ? `fill="#FFE6EC" stroke="#E11D48" stroke-dasharray="5 4"` : `fill="${fill}" stroke="#12304A"`;
+    s += `<rect class="tile" x="${pad + x}" y="${pad + y}" width="${w}" height="${h}" ${st} stroke-width="2" rx="2" style="animation-delay:${(k++) * 28}ms"/>`;
+    if (lab && !miss) s += `<text x="${pad + x + w / 2}" y="${pad + y + h / 2 + fs * .35}" text-anchor="middle" font-family="Cambria,serif" font-weight="700" font-size="${fs}" fill="#12304A">${lab}</text>`;
+  };
+  if (a) {
+    if (b) rect(0, 0, X, X, '#7DB6F7', 'x²', 26);
+    for (let j = 0; j < q; j++) rect(b * X + j * U, 0, U, X, '#6EE7A0', 'x', 14, o.missing);
+  }
+  for (let r = 0; r < p; r++) {
+    const y = a * X + r * U;
+    if (b) rect(0, y, X, U, '#6EE7A0', 'x', 14, o.missing);
+    for (let j = 0; j < q; j++) rect(b * X + j * U, y, U, U, '#FCD34D', '1', 11);
+  }
+  const lab = (x, y, t, rot) => s += `<text x="${x}" y="${y}" text-anchor="middle" font-family="Cambria,serif" font-weight="700" font-size="17" fill="#F26B38" ${rot ? `transform="rotate(-90 ${x} ${y})"` : ''}>${t}</text>`;
+  if (b) lab(pad + X / 2, pad - 9, 'x'); if (q) lab(pad + b * X + q * U / 2, pad - 9, q);
+  if (a) lab(pad - 10, pad + X / 2 + 5, 'x', true); if (p) lab(pad - 10, pad + a * X + p * U / 2 + 5, p, true);
+  return `<svg viewBox="0 0 ${W + pad * 2} ${H + pad * 2}" width="${Math.min(W + pad * 2, o.max || 420)}" style="max-width:100%">${s}</svg>`;
+}
+function termsHTML(T) {
+  return T.map((t, i) => {
+    const neg = t.m.c < 0, body = t.str.replace(/^[-+]/, '');
+    return `${i === 0 ? (neg ? '−' : '') : (neg ? ' − ' : ' + ')}<span class="term" data-i="${i}">${ALG.fmt(body)}</span>`;
+  }).join('');
+}
+const divisors = n => [...Array(n)].map((_, i) => i + 1).filter(d => n % d === 0);
+function divisorsHTML(cs) {
+  const ds = cs.map(divisors); const common = ds[0].filter(d => ds.every(l => l.includes(d))); const g = Math.max(...common);
+  return cs.map((c, i) => `<div>Divisores de <b>${c}</b>: ${ds[i].map(d => d === g ? `<b style="color:#fff;background:#F26B38;border-radius:6px;padding:0 5px">${d}</b>` : common.includes(d) ? `<b style="color:#F26B38">${d}</b>` : d).join(', ')}</div>`).join('') + `<div>Los comunes están en naranja; el <b>más grande</b> es el MCD.</div>`;
+}
+const SIGN = s => s === '-' ? '−' : '+';
+const absMono = m => ({ c: Math.abs(m.c), v: m.v });
+const letras = v => Object.keys(v).length ? monoStr({ c: 1, v }) : '';
+
+const ENGINES = {};
+/* =========================================================
+   1) ¿QUÉ ES FACTORIZAR? (intro animada)
+   ========================================================= */
+ENGINES.intro = function () {
+  const person = (glasses, n) => `<div class="person"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="33" fill="${glasses ? '#0E7C86' : '#A9B6C2'}"/><circle cx="35" cy="28" r="12" fill="#fff"/><path d="M14 60 q21 -26 42 0" fill="#fff"/>${glasses ? '<g class="gl"><circle cx="29" cy="28" r="5.5" fill="none" stroke="#12304A" stroke-width="3"/><circle cx="41" cy="28" r="5.5" fill="none" stroke="#12304A" stroke-width="3"/><path d="M34.5 28h1" stroke="#12304A" stroke-width="3"/></g>' : ''}</svg><div>${n}</div></div>`;
+  const slides = [
+    () => `<div class="card center"><h2>El factor común “humano” 👓</h2><div class="people">${person(1, 'Ana')}${person(1, 'Luis')}${person(1, 'Sofía')}</div>
+      <div class="expr" id="g1" style="font-size:26px">👓·Ana + 👓·Luis + 👓·Sofía</div>
+      <div class="expr hidden" id="g2" style="font-size:28px;color:#F26B38">👓 · (Ana + Luis + Sofía)</div>
+      <p id="g3" class="hidden"><b>Lo que se repite en todos sale UNA vez</b> y queda multiplicando al grupo. ¡Eso es factorizar!</p>
+      <button class="btn orange" id="g-btn">¡Saca las gafas! 👓</button></div>`,
+    () => `<div class="card center"><h2>Multiplicar ⇄ Factorizar</h2><p>¿De cuántas formas armo un rectángulo con 12 cuadritos?</p>
+      <div class="grid12" id="g12" style="grid-template-columns:repeat(12,30px)">${'<i></i>'.repeat(12)}</div>
+      <div class="opts" style="justify-content:center"><button class="opt" data-c="12">1 × 12</button><button class="opt" data-c="6">2 × 6</button><button class="opt" data-c="4">3 × 4</button></div>
+      <p class="muted">Multiplicar: doy los lados → obtengo el área.<br><b>Factorizar: doy el área → busco los lados (los factores).</b></p></div>`,
+    () => `<div class="card center"><h2>El área de 3x + 12</h2><div id="ar">${tilesSVG(0, 3, 1, 4, { X: 120, U: 30 })}</div>
+      <p id="ar2" class="hidden expr" style="font-size:30px">3x + 12 = <span style="color:#F26B38">3(x + 4)</span></p>
+      <p class="muted">Suma de piezas = base × altura.</p><button class="btn orange" id="ar-btn">📏 Mide los lados</button></div>`,
+    () => `<div class="card center"><h2>¿Qué es factorizar?</h2><p>Elige la mejor respuesta:</p>
+      <div class="opts" style="flex-direction:column;align-items:stretch"><button class="opt txt" data-a="0">Sumar todos los términos</button><button class="opt txt" data-a="1">Escribir una expresión como una multiplicación (deshacer la multiplicación)</button><button class="opt txt" data-a="0">Elevar todo al cuadrado</button></div><div id="qfb"></div></div>`
+  ];
+  let k = 0;
+  const go = () => {
+    const s = stage(slides[k]() + `<div class="actions" style="justify-content:space-between"><button class="btn ghost" id="i-prev" ${k ? '' : 'disabled'}>← Atrás</button><button class="btn" id="i-next" ${k === 3 ? 'disabled' : ''}>Siguiente →</button></div>`);
+    $('#dots').innerHTML = slides.map((_, i) => `<span class="dot ${i < k ? 'ok' : i === k ? 'cur' : ''}"></span>`).join('');
+    $('#i-prev').onclick = () => { k--; go(); }; $('#i-next').onclick = () => { k++; go(); };
+    if (k === 0) { say('Mira: las gafas se repiten en las tres personas. ¿Qué pasa si las sacamos? 🤔'); $('#g-btn').onclick = () => { $('#g1').classList.add('hidden'); const g2 = $('#g2'); g2.classList.remove('hidden'); g2.style.animation = 'flyIn .7s both'; $('#g3').classList.remove('hidden'); $('#g-btn').remove(); confetti(40); say('¡Eso! Las gafas son el <b>factor común</b> 👓', 'good'); }; }
+    if (k === 1) { $$('[data-c]', s).forEach(b => b.onclick = () => { $('#g12').style.gridTemplateColumns = `repeat(${b.dataset.c},30px)`; $$('[data-c]', s).forEach(x => x.classList.toggle('sel', x === b)); say(`12 = ${12 / b.dataset.c} × ${b.dataset.c}: ${12 / b.dataset.c} y ${b.dataset.c} son <b>factores</b> de 12.`); }); }
+    if (k === 2) { $('#ar-btn').onclick = () => { $('#ar2').classList.remove('hidden'); $('#ar2').style.animation = 'pop .5s both'; $('#ar-btn').remove(); say('3 filas de (x + 4): la misma área escrita como multiplicación ✨', 'good'); }; }
+    if (k === 3) { $$('[data-a]', s).forEach(b => b.onclick = () => { if (b.dataset.a === '1') { b.classList.add('good'); confetti(60); $('#qfb').innerHTML = '<div class="fb ok">¡Exacto! Factorizar es deshacer la multiplicación.</div>'; setTimeout(() => finishAct(), 900); } else { b.classList.add('bad'); bad(b); $('#qfb').innerHTML = '<div class="fb no">Mmm, piensa en las gafas y en el 12 = 3 × 4.</div>'; } }); }
+  };
+  go();
+};
+
+/* =========================================================
+   2) APRENDE CON UN EJEMPLO (paso a paso animado)
+   ========================================================= */
+ENGINES.aprende = function (act) {
+  const e = act.e, T = splitTerms(e);
+  let steps;
+  if (act.caso === 'fc') {
+    const G = gcfOf(T), Qs = T.map(t => divMono(t.m, G)), cs = T.map(t => Math.abs(t.m.c));
+    const fact = monoStr(G) + '(' + Qs.map((q, i) => (i ? (q.c < 0 ? '-' : '+') : '') + monoStr(absMono(q))).join('') + ')';
+    steps = [
+      ['Mira los términos', `<div class="expr">${termsHTML(T)}</div><p>Hay ${T.length} términos. ¿Qué tienen en común?</p>`],
+      ['1. El MCD de los números', `<div class="chips">${cs.map(c => `<span class="cchip">${c}</span>`).join('')}</div>${divisorsHTML(cs)}<div class="line">MCD = <span style="color:#F26B38">${G.c}</span></div>`],
+      ['2. Las letras que se repiten', `<p>${T.map(t => M(monoStr(absMono(t.m)))).join(' y ')}: sale la letra que está en todos con el <b>menor exponente</b>.</p><div class="line">Letra común: <span style="color:#F26B38">${letras(G.v) ? ALG.fmt(letras(G.v)) : 'ninguna'}</span></div><div class="line">Factor común: <span style="color:#F26B38">${ALG.fmt(monoStr(G))}</span></div>`],
+      ['3. Divido cada término', T.map((t, i) => `<div class="line">${ALG.fmt(t.str)} ÷ ${ALG.fmt(monoStr(G))} = <span style="color:#0E7C86">${ALG.fmt(monoStr(Qs[i]))}</span></div>`).join('') + '<p class="muted small">Divido los números y resto los exponentes.</p>'],
+      ['4. Armo la factorización', `<div class="expr" style="color:#F26B38">${ALG.fmt(e)} = ${ALG.fmt(fact)}</div>`],
+      ['5. Compruebo multiplicando', Qs.map((q, i) => `<div class="line">${ALG.fmt(monoStr(G))} · ${ALG.fmt(monoStr(q))} = ${ALG.fmt(T[i].str)} <span style="color:#16A34A">✓</span></div>`).join('') + `<div class="fb ok">¡Da lo mismo! La factorización es correcta.</div>`]
+    ];
+  } else {
+    steps = [
+      ['Las piezas', `<p>Tenemos 1 cuadrado x², 6 barras x y 9 unidades.</p><div class="expr">x² + 6x + 9</div>`],
+      ['1. Las armo en un rectángulo…', `<div class="center">${tilesSVG(1, 3, 1, 3)}</div><p>¡Salió un <b>cuadrado</b>! Su lado mide x + 3.</p>`],
+      ['2. Escribo el área como producto', `<div class="expr" style="color:#F26B38">x² + 6x + 9 = (x + 3)²</div><p>Por eso se llama <b>trinomio cuadrado perfecto</b>.</p>`],
+      ['3. Sin piezas: tres preguntas', `<div class="line">√(x²) = <span style="color:#0E7C86">x</span> &nbsp; √9 = <span style="color:#0E7C86">3</span></div><div class="line">2 · x · 3 = 6x <span style="color:#16A34A">✓ es el término del medio</span></div><div class="line">Signo del medio: + → (x + 3)²</div>`],
+      ['4. ¡Cuidado con el error famoso!', `<div class="center">${tilesSVG(1, 3, 1, 3, { missing: true })}</div><div class="fb no">(x + 3)² ≠ x² + 9: ¡faltan los dos rectángulos de 3x! Es como un sándwich sin relleno 🥪</div>`],
+      ['5. Compruebo', `<div class="line">(x + 3)² = x² + 2·x·3 + 3² = x² + 6x + 9 <span style="color:#16A34A">✓</span></div>`]
+    ];
+  }
+  let k = 0; const s = stage(`<div class="card"><div class="small muted center">Ejemplo resuelto</div><div class="expr">${ALG.fmt(e)}</div></div><div id="ap"></div><div class="actions" style="justify-content:center"><button class="btn orange" id="ap-next">Siguiente paso →</button></div>`);
+  const add = () => {
+    const [t, b] = steps[k]; const st = stepCard(k ? k : '★', t, b); $('#ap').appendChild(st);
+    if (k) $$('.step', $('#ap'))[k - 1] && okStep($$('.step', $('#ap'))[k - 1]);
+    st.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('#dots').innerHTML = steps.map((_, i) => `<span class="dot ${i < k ? 'ok' : i === k ? 'cur' : ''}"></span>`).join('');
+    k++;
+    if (k >= steps.length) { okStep(st); const b2 = $('#ap-next'); b2.textContent = '¡Ahora es mi turno! 💪'; b2.onclick = () => finishAct(); confetti(50); say('¿Viste? Siempre terminamos <b>comprobando</b>. ¡Ahora inténtalo tú! 💪', 'good'); }
+  };
+  $('#ap-next').onclick = add; add();
+  say('Toca <b>Siguiente paso</b> para ver cómo se resuelve. 👀');
+};
+
+/* =========================================================
+   3) FACTOR COMÚN PASO A PASO (con casillas)
+   ========================================================= */
+ENGINES.pasofc = act => runItems(act.items, pasoFC);
+function pasoFC(e, i, done) {
+  setVars(e);
+  const T = splitTerms(e), G = gcfOf(T), Qs = T.map(t => divMono(t.m, G)), cs = T.map(t => Math.abs(t.m.c));
+  const gStr = monoStr(G);
+  const fact = gStr + '(' + Qs.map((q, k) => (k ? (q.c < 0 ? '-' : '+') : '') + monoStr(absMono(q))).join('') + ')';
+  const errs = [];
+  const s = stage(`<div class="card"><div class="small muted center">Ejercicio ${i + 1} · Factor común paso a paso</div><div class="expr">${termsHTML(T)}</div></div>`);
+  say(i === 0 ? 'Vamos paso a paso. Llena la casilla y toca <b>Comprobar</b> ✓' : 'Recuerda: lo que se repite en todos, sale. 👓');
+  // Paso 1: MCD
+  const s1 = stepCard(1, 'El MCD de los números', `<div class="chips">${cs.map(c => `<span class="cchip">${c}</span>`).join('')}</div><div class="line">MCD(${cs.join(', ')}) = ${mi('xs')}</div>${btns()}`);
+  s.appendChild(s1); let t1 = 0;
+  $('[data-hint]', s1).onclick = () => fb(s1, divisorsHTML(cs), 'info');
+  $('[data-check]', s1).onclick = () => {
+    const inp = $('input', s1), v = parseInt(val(inp), 10);
+    if (v === G.c) { inp.classList.add('good'); okStep(s1); fb(s1, `¡Exacto! ${G.c} es el número más grande que divide a ${cs.join(' y ')}.`, 'ok'); step2(); return; }
+    t1++; inp.classList.add('bad'); bad(inp);
+    const tipo = v > 0 && cs.every(c => c % v === 0) ? 'MCD incompleto' : 'MCD equivocado'; errs.push(tipo);
+    fb(s1, tipo === 'MCD incompleto' ? `${v} sí divide a todos, pero hay uno <b>más grande</b>. 🔎` : (isNaN(v) ? 'Escribe un número.' : `${v} no divide a todos los números.`) + (t1 >= 2 ? divisorsHTML(cs) : ' Toca 💡 Pista.'), 'no');
+  };
+  // Paso 2: letras
+  function step2() {
+    const L = letras(G.v) || 'ninguna';
+    const first = letras(T[0].m.v) || 'ninguna';
+    const ks = Object.keys(G.v);
+    const cands = [L, first, L === 'ninguna' ? (Object.keys(T[0].m.v)[0] || 'x') : 'ninguna'];
+    if (ks.length) cands.push(ks[0] + '^' + (G.v[ks[0]] + 1));
+    const opts = shuffle([...new Set(cands)].slice(0, 3));
+    if (!opts.includes(L)) opts[0] = L;
+    const s2 = stepCard(2, 'Las letras que se repiten (con el menor exponente)', `<p class="muted">Letras de cada término: ${T.map(t => letras(t.m.v) ? M(letras(t.m.v)) : '—').join(' · ')}</p><div class="opts">${shuffle(opts).map(o => `<button class="opt" data-o="${o}">${o === 'ninguna' ? '<span style="font-family:var(--font);font-size:16px">ninguna</span>' : ALG.fmt(o)}</button>`).join('')}</div>${btns()}`);
+    s.appendChild(s2); s2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    let sel = null;
+    $$('[data-o]', s2).forEach(b => b.onclick = () => { sel = b.dataset.o; $$('[data-o]', s2).forEach(x => x.classList.toggle('sel', x === b)); });
+    $('[data-hint]', s2).onclick = () => fb(s2, 'Sale la letra que aparece en <b>todos</b> los términos, con el exponente <b>más pequeño</b>. Si ninguna letra está en todos, elige “ninguna”.', 'info');
+    $('[data-check]', s2).onclick = () => {
+      if (!sel) { fb(s2, 'Toca una opción primero.', 'info'); return; }
+      const b = $(`[data-o="${sel}"]`, s2);
+      if (sel === L) { b.classList.add('good'); okStep(s2); fb(s2, `¡Bien! El factor común completo es ${M(gStr)}.`, 'ok'); step3(); }
+      else { b.classList.add('bad'); bad(b); setTimeout(() => b.classList.remove('bad', 'sel'), 700); sel = null; errs.push('letra común'); fb(s2, `Esa no. ${ks.length ? 'Fíjate en el exponente más pequeño 👀' : '¿Hay alguna letra en TODOS los términos?'}`, 'no'); }
+    };
+  }
+  // Paso 3: dividir
+  function step3() {
+    const rows = T.map((t, k) => `<div class="line">${ALG.fmt(t.str)} ÷ ${ALG.fmt(gStr)} = ${mi('', '?')}</div>`).join('');
+    const s3 = stepCard(3, 'Divide cada término entre el factor común', rows + btns());
+    s.appendChild(s3); s3.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('[data-hint]', s3).onclick = () => fb(s3, `Divide los números y <b>resta</b> los exponentes. Ejemplo: 6x² ÷ 3x = (6 ÷ 3)·x<sup>2−1</sup> = 2x. Si el término es igual al factor, queda <b>1</b>.`, 'info');
+    $('[data-check]', s3).onclick = () => {
+      let all = true; const msgs = [];
+      $$('input', s3).forEach((inp, k) => {
+        const exp = monoP(Qs[k]); const a = ALG.tryP(val(inp));
+        if (a && a.equals(exp)) { inp.classList.add('good'); return; }
+        all = false; inp.classList.add('bad'); bad(inp);
+        let tipo = 'división mal hecha';
+        if (!val(inp) && Qs[k].c === 1 && !Object.keys(Qs[k].v).length) tipo = 'olvidó el 1';
+        else if (a && a.isMono() && a.terms()[0]) {
+          const am = a.terms()[0];
+          if (ALG.vkey(am.v) === ALG.vkey(Qs[k].v)) tipo = Math.abs(am.c) === Math.abs(Qs[k].c) ? 'signos' : 'división de números';
+          else if (am.c === Qs[k].c) tipo = 'resta de exponentes';
+        }
+        errs.push(tipo);
+        msgs.push({ 'olvidó el 1': `${ALG.fmt(T[k].str)} ÷ ${ALG.fmt(gStr)}: cuando divides algo entre sí mismo queda <b>1</b>.`, 'signos': 'Revisa el signo: ley de los signos.', 'división de números': 'Revisa la división de los números.', 'resta de exponentes': 'Al dividir, los exponentes se <b>restan</b>.', 'división mal hecha': 'Revisa esa división.' }[tipo]);
+      });
+      if (all) { okStep(s3); fb(s3, '¡Todas las divisiones están bien! ✨', 'ok'); step4(); }
+      else fb(s3, [...new Set(msgs)].join('<br>'), 'no');
+    };
+  }
+  // Paso 4: armar con paréntesis
+  function step4() {
+    const inner = Qs.map((q, k) => (k ? `<button class="sign pick" data-s="+">+</button>` : '') + mi('', '?')).join('');
+    const s4 = stepCard(4, 'Arma la factorización (toca los signos para cambiarlos)', `<div class="line">${mi('', 'factor')}<span class="paren">(</span>${inner}<span class="paren">)</span></div>${btns()}`);
+    s.appendChild(s4); s4.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $$('[data-s]', s4).forEach(b => b.onclick = () => { b.dataset.s = b.dataset.s === '+' ? '-' : '+'; b.textContent = SIGN(b.dataset.s); b.classList.remove('pick'); });
+    $('[data-hint]', s4).onclick = () => fb(s4, `Afuera va el factor común (${M(gStr)}). Adentro, los resultados del paso 3, con sus signos.`, 'info');
+    $('[data-check]', s4).onclick = () => {
+      const ins = $$('input', s4), sg = $$('[data-s]', s4).map(b => b.dataset.s);
+      const ans = val(ins[0]) + '(' + ins.slice(1).map((x, k) => (k ? sg[k - 1] : '') + (val(x) || '?')).join('') + ')';
+      const r = ALG.check(ans, fact);
+      if (r.ok) { ins.forEach(x => x.classList.add('good')); okStep(s4); step5(); }
+      else { ins.forEach(x => bad(x)); errs.push(r.tipo); fb(s4, ALG.HINTS[r.tipo] || ALG.HINTS['no equivalente'], 'no'); }
+    };
+  }
+  // Paso 5: comprobar multiplicando
+  function step5() {
+    const s5 = stepCard(5, 'Comprueba multiplicando', `<div class="expr" style="font-size:30px;color:#F26B38">${ALG.fmt(e)} = ${ALG.fmt(fact)}</div><div id="ck"></div><div class="actions"><button class="btn orange" id="ckb">✨ Comprobar multiplicando</button></div>`);
+    s.appendChild(s5); s5.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('#ckb', s5).onclick = async () => {
+      $('#ckb', s5).remove();
+      for (let k = 0; k < Qs.length; k++) { $('#ck', s5).appendChild(el(`<div class="line" style="animation:slideIn .4s both">${ALG.fmt(gStr)} · ${ALG.fmt(monoStr(Qs[k]))} = ${ALG.fmt(T[k].str)} <span style="color:#16A34A">✓</span></div>`)); await sleep(450); }
+      okStep(s5); fb(s5, errs.length ? '¡Lo lograste! La próxima, intenta hacerlo sin errores. 💪' : '¡Perfecto, sin errores! 🌟', 'ok'); s5.classList.add('glow'); confetti(errs.length ? 40 : 90);
+      say(errs.length ? '¡Bien! Corregiste tus errores. Eso es aprender. 👏' : '¡Excelente! Factorizaste y comprobaste. 🌟', 'good');
+      done({ ok: !errs.length, errores: [...new Set(errs)], ejercicio: e, respuesta: fact, resultado: errs.length ? `Correcto con ${errs.length} error(es)` : 'Correcto' });
+    };
+  }
+}
+
+/* =========================================================
+   4) TRINOMIO CUADRADO PERFECTO PASO A PASO
+   ========================================================= */
+ENGINES.pasotcp = act => runItems(act.items, pasoTCP);
+function pasoTCP(e, i, done) {
+  setVars(e);
+  const T = splitTerms(e), A = sqrtMono(T[0].m), B = sqrtMono(T[2].m), mid = T[1].m, sg = mid.c < 0 ? '-' : '+';
+  const aS = monoStr(A), bS = monoStr(B), fact = `(${aS}${sg}${bS})^2`, dp = ALG.Poly.num(2).mul(monoP(A)).mul(monoP(B)).toStr().replace(/\s/g, '');
+  const errs = [];
+  const s = stage(`<div class="card"><div class="small muted center">Ejercicio ${i + 1} · Trinomio cuadrado perfecto</div><div class="expr">${termsHTML(T)}</div></div>`);
+  say(i === 0 ? 'Tres preguntas: raíces, doble producto y signo. ¡Vamos! 🔎' : '¿El primero y el último son cuadrados perfectos? 🤔');
+  const s1 = stepCard(1, 'Saca la raíz del primer y del último término', `<div class="line">√( ${ALG.fmt(T[0].str)} ) = ${mi('', '?')}</div><div class="line">√( ${ALG.fmt(T[2].str.replace(/^\+/, ''))} ) = ${mi('', '?')}</div>${btns()}`);
+  s.appendChild(s1);
+  $('[data-hint]', s1).onclick = () => fb(s1, `¿Qué multiplicado por sí mismo da ${M(T[0].str)}? Por ejemplo, √(4x²) = 2x porque 2x · 2x = 4x². Y √9 = 3 porque 3 · 3 = 9.`, 'info');
+  $('[data-check]', s1).onclick = () => {
+    const ins = $$('input', s1); let ok = true;
+    [A, B].forEach((R, k) => { const a = ALG.tryP(val(ins[k])); if (a && (a.equals(monoP(R)) || a.equals(monoP(R).neg()))) ins[k].classList.add('good'); else { ok = false; ins[k].classList.add('bad'); bad(ins[k]); } });
+    if (ok) { okStep(s1); fb(s1, `Raíces: ${M(aS)} y ${M(bS)} 👍`, 'ok'); step2(); }
+    else { errs.push('raíz mal sacada'); fb(s1, ALG.HINTS['raíz mal sacada'], 'no'); }
+  };
+  function step2() {
+    const s2 = stepCard(2, 'Calcula el doble producto de las raíces', `<div class="line">2 · ${ALG.fmt(aS)} · ${ALG.fmt(bS)} = ${mi('w', '?')}</div>${btns()}`);
+    s.appendChild(s2); s2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('[data-hint]', s2).onclick = () => fb(s2, `Multiplica 2 por las dos raíces: primero los números (2 · ${A.c} · ${B.c}) y luego las letras.`, 'info');
+    $('[data-check]', s2).onclick = () => {
+      const inp = $('input', s2), a = ALG.tryP(val(inp));
+      if (a && a.equals(ALG.P(dp))) { inp.classList.add('good'); okStep(s2); fb(s2, `${M(dp)} es igual al término del medio ${M(monoStr(absMono(mid)))} ✓ ¡Sí es un trinomio cuadrado perfecto!`, 'ok'); step3(); }
+      else { inp.classList.add('bad'); bad(inp); errs.push('doble producto'); fb(s2, 'Revisa: multiplica 2 × primera raíz × segunda raíz.', 'no'); }
+    };
+  }
+  function step3() {
+    const s3 = stepCard(3, '¿Qué signo lleva el binomio?', `<p>El término del medio es ${M((sg === '-' ? '-' : '+') + monoStr(absMono(mid)))}.</p><div class="opts"><button class="opt" data-o="+" style="font-size:28px;width:70px">+</button><button class="opt" data-o="-" style="font-size:28px;width:70px">−</button></div>${btns(false)}`);
+    s.appendChild(s3); s3.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    let sel = null; $$('[data-o]', s3).forEach(b => b.onclick = () => { sel = b.dataset.o; $$('[data-o]', s3).forEach(x => x.classList.toggle('sel', x === b)); });
+    $('[data-check]', s3).onclick = () => {
+      if (!sel) return fb(s3, 'Toca + o −.', 'info');
+      if (sel === sg) { $(`[data-o="${sel}"]`, s3).classList.add('good'); okStep(s3); fb(s3, 'El signo del binomio es el signo del término del medio. ✓', 'ok'); step4(); }
+      else { bad($(`[data-o="${sel}"]`, s3)); errs.push('signo del binomio'); fb(s3, ALG.HINTS['signo del binomio'], 'no'); }
+    };
+  }
+  function step4() {
+    const s4 = stepCard(4, 'Escribe el binomio al cuadrado', `<div class="line"><span class="paren">(</span>${mi('', '?')}<span class="sign">${SIGN(sg)}</span>${mi('', '?')}<span class="paren">)</span><span class="sq">2</span></div>${btns()}`);
+    s.appendChild(s4); s4.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('[data-hint]', s4).onclick = () => fb(s4, 'Adentro van las dos raíces del paso 1, con el signo del paso 3.', 'info');
+    $('[data-check]', s4).onclick = () => {
+      const ins = $$('input', s4); const ans = `(${val(ins[0]) || '?'}${sg}${val(ins[1]) || '?'})^2`; const r = ALG.check(ans, fact);
+      if (r.ok) { ins.forEach(x => x.classList.add('good')); okStep(s4); step5(); }
+      else { ins.forEach(x => bad(x)); errs.push(r.tipo); fb(s4, ALG.HINTS[r.tipo] || ALG.HINTS['no equivalente'], 'no'); }
+    };
+  }
+  function step5() {
+    const tile = A.c === 1 && ALG.vkey(A.v) === 'x' && !Object.keys(B.v).length && B.c <= 6;
+    const s5 = stepCard(5, 'Comprueba', `<div class="expr" style="font-size:30px;color:#F26B38">${ALG.fmt(e)} = ${ALG.fmt(fact)}</div><div id="ck"></div><div class="actions"><button class="btn orange" id="ckb">✨ Comprobar</button></div>`);
+    s.appendChild(s5); s5.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('#ckb', s5).onclick = async () => {
+      $('#ckb', s5).remove(); const ck = $('#ck', s5);
+      ck.appendChild(el(`<div class="line" style="animation:slideIn .4s both">(${ALG.fmt(aS)} ${SIGN(sg)} ${ALG.fmt(bS)})² = (${ALG.fmt(aS)})² ${SIGN(sg)} 2·${ALG.fmt(aS)}·${ALG.fmt(bS)} + (${ALG.fmt(bS)})²</div>`)); await sleep(600);
+      ck.appendChild(el(`<div class="line" style="animation:slideIn .4s both">= ${ALG.fmt(e)} <span style="color:#16A34A">✓</span></div>`)); await sleep(400);
+      if (tile) ck.appendChild(el(`<div class="center">${tilesSVG(1, B.c, 1, B.c, { X: 100, U: 26 })}</div>`));
+      okStep(s5); s5.classList.add('glow'); confetti(errs.length ? 40 : 90);
+      fb(s5, errs.length ? '¡Lo lograste! Revisa en qué paso te equivocaste. 💪' : '¡Perfecto! Un cuadrado perfecto. 🟦', 'ok');
+      done({ ok: !errs.length, errores: [...new Set(errs)], ejercicio: e, respuesta: fact, resultado: errs.length ? `Correcto con ${errs.length} error(es)` : 'Correcto' });
+    };
+  }
+}
+
+/* =========================================================
+   5) AGRUPACIÓN PASO A PASO
+   ========================================================= */
+ENGINES.pasoag = act => runItems(act.items, pasoAG);
+function pasoAG(it, i, done) {
+  setVars(it.e); const errs = [];
+  const s = stage(`<div class="card"><div class="small muted center">Ejercicio ${i + 1} · Factor común por agrupación</div><div class="expr"><span class="term" style="background:#DBEAFE">(${ALG.fmt(it.g[0])})</span> + <span class="term" style="background:#FDE7DD">(${ALG.fmt(it.g[1])})</span></div></div>`);
+  say('Ya agrupé los términos en dos grupos. Saca el factor común de cada grupo 👇');
+  const s1 = stepCard(1, 'Factor común en cada grupo', it.g.map((g, k) => `<div class="line"><span class="term" style="background:${k ? '#FDE7DD' : '#DBEAFE'}">${ALG.fmt(g)}</span> = ${mi('', 'factor')}<span class="paren">(</span>${mi('w', '?')}<span class="paren">)</span></div>`).join('') + btns());
+  s.appendChild(s1);
+  $('[data-hint]', s1).onclick = () => fb(s1, 'En cada grupo: MCD de los números y letra común. Lo de adentro debe quedar IGUAL en los dos grupos.', 'info');
+  let inner = null;
+  $('[data-check]', s1).onclick = () => {
+    const ins = $$('input', s1); let ok = true;
+    it.g.forEach((g, k) => {
+      const F = ALG.tryP(val(ins[2 * k])), I = ALG.tryP(val(ins[2 * k + 1]));
+      if (F && I && F.isMono() && F.mul(I).equals(ALG.P(g)) && I.isPrimitive() && I.size() > 1) { ins[2 * k].classList.add('good'); ins[2 * k + 1].classList.add('good'); if (!k) inner = val(ins[1]); }
+      else { ok = false; bad(ins[2 * k]); bad(ins[2 * k + 1]); }
+    });
+    if (ok) { okStep(s1); fb(s1, '¡Mira! El paréntesis se repite en los dos grupos 👀', 'ok'); step2(); }
+    else { errs.push('factor común del grupo'); fb(s1, 'Revisa: multiplica lo que escribiste y compáralo con el grupo. ¿Sacaste el factor completo?', 'no'); }
+  };
+  function step2() {
+    const s2 = stepCard(2, 'El paréntesis que se repite es el nuevo factor común (¡como las gafas!)', `<div class="line">Factor común: <span class="paren">(</span>${mi('w', '?')}<span class="paren">)</span></div>${btns(false)}`);
+    s.appendChild(s2); s2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('[data-check]', s2).onclick = () => {
+      const inp = $('input', s2), a = ALG.tryP(val(inp)), b = ALG.tryP(inner);
+      if (a && b && (a.equals(b) || a.equals(b.neg()))) { inp.classList.add('good'); okStep(s2); step3(); } else { bad(inp); errs.push('paréntesis común'); fb(s2, '¿Qué paréntesis aparece en los dos grupos?', 'no'); }
+    };
+  }
+  function step3() {
+    const s3 = stepCard(3, 'Escribe la factorización', `<div class="line"><span class="paren">(</span>${mi('w', '?')}<span class="paren">)</span><span class="paren">(</span>${mi('w', '?')}<span class="paren">)</span></div>${btns()}`);
+    s.appendChild(s3); s3.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('[data-hint]', s3).onclick = () => fb(s3, 'En el primer paréntesis, el factor que se repite. En el segundo, los factores que sacaste de cada grupo, con su signo.', 'info');
+    $('[data-check]', s3).onclick = () => {
+      const ins = $$('input', s3), ans = `(${val(ins[0]) || '?'})(${val(ins[1]) || '?'})`, r = ALG.check(ans, it.f);
+      if (r.ok) {
+        ins.forEach(x => x.classList.add('good')); okStep(s3); confetti(errs.length ? 40 : 90); s3.classList.add('glow');
+        fb(s3, `${ALG.fmt(it.e)} = ${ALG.fmt(it.f)} ✓ ${errs.length ? '' : '¡Sin errores! 🌟'}`, 'ok');
+        done({ ok: !errs.length, errores: [...new Set(errs)], ejercicio: it.e, respuesta: ans, resultado: errs.length ? 'Correcto con errores' : 'Correcto' });
+      } else { ins.forEach(x => bad(x)); errs.push(r.tipo); fb(s3, ALG.HINTS[r.tipo] || ALG.HINTS['no equivalente'], 'no'); }
+    };
+  }
+}
+/* =========================================================
+   6) BALDOSAS: arma el rectángulo o el cuadrado
+   ========================================================= */
+ENGINES.baldosas = act => runItems(act.items, baldosas);
+function baldosas(it, i, done) {
+  const H = it.p; const D = { a: 0, p: 1, b: 1, q: 0 }; const errs = []; let tries = 0;
+  const isTCP = H.x2 && H.u;
+  const s = stage(`<div class="card"><div class="small muted center">Ejercicio ${i + 1} · ${isTCP ? 'Arma el cuadrado' : 'Arma el rectángulo'} con TODAS las piezas</div><div class="expr">${ALG.fmt(it.e)}</div>
+    <div class="tiles-wrap"><div class="inv" id="inv"></div><div><div class="mat" id="mat"></div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <div class="stepper"><span class="small">Alto:</span><button class="tog" data-t="a">x</button><button data-d="p" data-v="-1">−</button><span class="v" id="v-alto"></span><button data-d="p" data-v="1">+</button></div>
+      <div class="stepper"><span class="small">Base:</span><button class="tog" data-t="b">x</button><button data-d="q" data-v="-1">−</button><span class="v" id="v-base"></span><button data-d="q" data-v="1">+</button></div>
+    </div></div></div>${btns()}<div id="bfb"></div></div>`);
+  say(isTCP ? 'Usa todas las piezas. Pista: pon el cuadrado x² en una esquina 🟦' : 'Cambia el alto y la base hasta usar exactamente todas las piezas 🧩');
+  const dimStr = (x, n) => x ? (n ? `x+${n}` : 'x') : `${n}`;
+  const need = () => ({ x2: D.a * D.b, x: D.a * D.q + D.b * D.p, u: D.p * D.q });
+  const draw = () => {
+    $('#mat').innerHTML = tilesSVG(D.a, D.p, D.b, D.q, { X: 100, U: 24 });
+    $('#v-alto').innerHTML = ALG.fmt(dimStr(D.a, D.p)); $('#v-base').innerHTML = ALG.fmt(dimStr(D.b, D.q));
+    $$('[data-t]', s).forEach(t => t.classList.toggle('on', !!D[t.dataset.t]));
+    const n = need();
+    $('#inv').innerHTML = [['x2', '<span class="m">x²</span>', '#7DB6F7'], ['x', 'barras <span class="m">x</span>', '#6EE7A0'], ['u', 'unidades', '#FCD34D']].map(([k, lab, c]) =>
+      `<div class="invr ${n[k] === H[k] ? 'okk' : 'bad'}"><span style="width:18px;height:18px;border-radius:4px;background:${c};border:2px solid #12304A"></span>${lab}: tienes ${H[k]}<span class="need">usas ${n[k]}</span></div>`).join('');
+  };
+  $$('[data-t]', s).forEach(t => t.onclick = () => { D[t.dataset.t] = D[t.dataset.t] ? 0 : 1; if (!D.a && !D.p) D.p = 1; if (!D.b && !D.q) D.q = 1; draw(); });
+  $$('[data-d]', s).forEach(b => b.onclick = () => { const k = b.dataset.d; D[k] = Math.max(0, Math.min(12, D[k] + +b.dataset.v)); if (k === 'p' && !D.a && !D.p) D.p = 1; if (k === 'q' && !D.b && !D.q) D.q = 1; draw(); });
+  $('[data-hint]', s).onclick = () => { $('#bfb').innerHTML = `<div class="fb info">${isTCP ? 'Las barras x se reparten: la mitad arriba a la derecha y la mitad abajo. Prueba alto = x + algo y base = x + algo.' : H.x2 ? 'El cuadrado x² y las barras quedan en una sola fila de alto x. ¿Cuántas barras van al lado?' : `Cada fila tiene una barra x. Si tienes ${H.x} barras, ¿cuántas filas hay?`}</div>`; };
+  $('[data-check]', s).onclick = () => {
+    const n = need();
+    if (n.x2 === H.x2 && n.x === H.x && n.u === H.u) {
+      const al = dimStr(D.a, D.p), ba = dimStr(D.b, D.q);
+      const wrap = t => t.includes('+') ? `(${t})` : t;
+      let f;
+      if (al === ba) f = `(${al})^2`;
+      else if (!al.includes('+')) f = `${al}${wrap(ba)}`;
+      else if (!ba.includes('+')) f = `${ba}${wrap(al)}`;
+      else f = `${wrap(al)}${wrap(ba)}`;
+      $('#bfb').innerHTML = `<div class="fb ok">${al === ba ? '¡Salió un cuadrado! 🟦' : '¡Armaste el rectángulo! 🧩'}<div class="expr" style="font-size:30px">${ALG.fmt(it.e)} = ${ALG.fmt(f)}</div>Alto ${M(al)} × base ${M(ba)}</div>`;
+      $('[data-check]', s).remove(); const hb = $('[data-hint]', s); if (hb) hb.remove(); $$('[data-t],[data-d]', s).forEach(b => b.disabled = true);
+      confetti(tries ? 40 : 90); say('¡Las piezas encajan! El área escrita como producto es la factorización ✨', 'good');
+      done({ ok: !tries, errores: errs, ejercicio: it.e, respuesta: f });
+    } else {
+      tries++; errs.push('piezas no coinciden');
+      const d = k => H[k] - n[k], msg = [];
+      [['x2', 'cuadrados x²'], ['x', 'barras x'], ['u', 'unidades']].forEach(([k, l]) => { if (d(k) > 0) msg.push(`te sobran ${d(k)} ${l}`); if (d(k) < 0) msg.push(`te faltan ${-d(k)} ${l}`); });
+      $('#bfb').innerHTML = `<div class="fb no">Todavía no: ${msg.join(', ')}.</div>`; bad($('#mat'));
+    }
+  };
+  draw();
+}
+
+/* =========================================================
+   7) EN TU CUADERNO: solo la respuesta final
+   ========================================================= */
+ENGINES.cuaderno = act => runItems(act.items, cuadernoItem);
+function pistaPara(e) {
+  const T = splitTerms(e), G = gcfOf(T);
+  if (G.c > 1 || Object.keys(G.v).length) return `Empieza por el <b>factor común</b>: el MCD de los números es ${G.c}${Object.keys(G.v).length ? ' y también se repite ' + M(monoStr({ c: 1, v: G.v })) : ''}. Después mira si lo que queda es un cuadrado perfecto.`;
+  if (T.length === 3) return 'Ordena los términos. ¿El primero y el último son cuadrados perfectos? Saca sus raíces y revisa el doble producto.';
+  if (T.length === 4) return 'Agrupa de a dos términos, saca factor común en cada grupo y busca el paréntesis que se repite.';
+  return 'Busca lo que se repite en todos los términos.';
+}
+function cuadernoItem(it, i, done, opt = {}) {
+  setVars(it.e); let tries = 0; const errs = []; const t0 = Date.now();
+  const s = stage(`<div class="card"><div class="small muted center">${opt.titulo || `Ejercicio ${i + 1} · 📒 Resuélvelo en tu cuaderno`}</div>
+    <div class="expr">${ALG.fmt(it.e)}</div>
+    ${opt.sinCuaderno ? '' : '<p class="center muted small">Haz el procedimiento en tu cuaderno y escribe aquí <b>solo la respuesta final</b>.</p>'}
+    <div class="line" style="justify-content:center">${ALG.fmt(it.e)} = ${mi('w', 'tu respuesta')}</div>
+    <div class="actions" style="justify-content:center"><button class="btn" data-check>Comprobar ✓</button>${opt.sinPista ? '' : '<button class="btn ghost small" data-hint>💡 Pista</button>'}</div><div id="cfb"></div></div>`);
+  const card = $('.card', s); const inp = $('input', s);
+  if (!opt.sinPista) $('[data-hint]', s).onclick = () => { $('#cfb').innerHTML = `<div class="fb info">${pistaPara(it.e)}</div>`; logEvent('pista', { ejercicio: it.e }); };
+  if (!opt.silencio) say(i === 0 ? 'Resuélvelo en tu cuaderno. Aquí solo va la respuesta final. ✍️' : '¡Tú puedes! Recuerda comprobar multiplicando en tu cuaderno. ✍️');
+  $('[data-check]', s).onclick = () => {
+    const ans = val(inp); if (!ans) { bad(inp); return; }
+    const r = ALG.check(ans, it.f);
+    if (r.ok) {
+      inp.classList.add('good'); card.classList.add('glow'); confetti(tries ? 40 : 90);
+      $('#cfb').innerHTML = `<div class="fb ok">${tries ? '¡Muy bien! Corregiste tu respuesta. 👏' : '¡Correcto al primer intento! 🌟'}</div>`;
+      $$('[data-check],[data-hint]', s).forEach(b => b.remove()); inp.readOnly = true;
+      if (!opt.silencio) say('¡Excelente! 🎉', 'good');
+      done({ ok: !tries, acierto: tries ? .5 : 1, errores: errs, ejercicio: it.e, respuesta: ans, resultado: tries ? `Correcto en el intento ${tries + 1}` : 'Correcto' });
+      return;
+    }
+    tries++; errs.push(r.tipo); inp.classList.add('bad'); bad(inp); S.stats.intentos++;
+    logEvent('respuesta', { resultado: 'Incorrecto', acierto: 0, ejercicio: it.e, respuesta: ans, error: r.tipo, tiempo: Math.round((Date.now() - t0) / 1000) });
+    const msg = (r.equiv ? '🟡 Vas bien: tu respuesta es equivalente. ' : '') + (ALG.HINTS[r.tipo] || ALG.HINTS['no equivalente']);
+    if (opt.unIntento) { $('#cfb').innerHTML = `<div class="fb no">No es correcto. La respuesta era ${M(it.f)}.</div>`; $$('[data-check],[data-hint]', s).forEach(b => b.remove()); inp.readOnly = true; done({ ok: false, log: false, errores: errs, ejercicio: it.e, respuesta: ans }); return; }
+    $('#cfb').innerHTML = `<div class="fb no">${msg}</div>`;
+    if (!opt.silencio) say(msg, 'warn', 9000);
+    if (tries === 2) {
+      logEvent('atasco', { ejercicio: it.e, respuesta: ans, error: errs.join(', '), resultado: '2 intentos fallidos' }, true);
+      $('#cfb').appendChild(el(`<div class="fb info">🧑‍🏫 Tu profe ya sabe que este ejercicio te está costando. Revisa tu procedimiento paso a paso.<div class="actions"><button class="btn small orange" id="ver-sol">👀 Ver la solución</button></div></div>`));
+      $('#ver-sol').onclick = () => {
+        $('#cfb').innerHTML = `<div class="fb info">La respuesta es ${M(it.f)}. Compruébalo multiplicando en tu cuaderno y busca en qué paso estuvo tu error.</div>`;
+        $$('[data-check],[data-hint]', s).forEach(b => b.remove()); inp.readOnly = true;
+        done({ ok: false, acierto: 0, errores: errs, ejercicio: it.e, respuesta: ans, resultado: 'Vio la solución' });
+      };
+    }
+  };
+}
+
+/* =========================================================
+   8) ¿ES O NO ES TCP?
+   ========================================================= */
+ENGINES.esono = act => runItems(act.items, esono);
+function explicaTCP(e) {
+  const ts = ALG.P(e).terms();
+  if (ts.length !== 3) return `Tiene ${ts.length} términos: le falta el término del medio (el doble producto).`;
+  const a = sqrtMono(ts[0]), b = sqrtMono(ts[2]);
+  if (!a || !b) return `${M(monoStr(!a ? ts[0] : ts[2]))} no es un cuadrado perfecto${(!b && ts[2].c < 0) ? ' (ningún número al cuadrado da negativo)' : ''}.`;
+  const dp = ALG.Poly.num(2).mul(monoP(a)).mul(monoP(b)), ok = dp.equals(monoP(absMono(ts[1])));
+  return `Raíces: ${M(monoStr(a))} y ${M(monoStr(b))}. Doble producto: 2·${M(monoStr(a))}·${M(monoStr(b))} = ${M(dp.toStr().replace(/\s/g, ''))}, ${ok ? 'igual al' : 'pero el'} término del medio es ${M(monoStr(absMono(ts[1])))} ${ok ? '✓' : '✗'}`;
+}
+function esono(it, i, done) {
+  const s = stage(`<div class="card center"><div class="small muted">¿Es un trinomio cuadrado perfecto?</div><div class="expr" style="font-size:44px">${ALG.fmt(it.e)}</div>
+    <div class="row" style="justify-content:center"><button class="btn green" data-r="1" style="font-size:20px">✅ Sí es TCP</button><button class="btn orange" data-r="0" style="font-size:20px">❌ No es TCP</button></div><div id="efb"></div></div>`);
+  if (i === 0) say('Mira el primero y el último: ¿son cuadrados? Luego revisa el del medio. 👀');
+  $$('[data-r]', s).forEach(b => b.onclick = () => {
+    const ok = (b.dataset.r === '1') === it.si;
+    $$('[data-r]', s).forEach(x => x.disabled = true);
+    b.classList.add(ok ? 'glow' : 'shake');
+    $('#efb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? '¡Correcto! ' : 'Uy, no. '} ${it.si ? 'Sí es TCP: ' : 'No es TCP: '}${explicaTCP(it.e)}</div>`;
+    if (ok) confetti(30);
+    done({ ok, errores: ok ? [] : ['reconocer TCP'], ejercicio: it.e, respuesta: b.dataset.r === '1' ? 'Sí' : 'No' });
+  });
+}
+
+/* =========================================================
+   9) CAZADOR DE ERRORES y RETOS
+   ========================================================= */
+const ERR_TXT = {
+  'MCD incompleto': 'No sacó el factor común más grande', 'olvidó el 1': 'Se le olvidó el 1', 'linealización': 'Olvidó el término del medio (2ab)',
+  'raíz mal sacada': 'Sacó mal la raíz', 'signos': 'Se equivocó en los signos', 'no dividió todos los términos': 'No dividió todos los términos'
+};
+const NOMBRES = ['Sofía', 'Mateo', 'Valentina', 'Samuel', 'Isabella', 'Juan José'];
+function cazador(it, i, done) {
+  setVars(it.e); const errs = []; const quien = NOMBRES[i % NOMBRES.length];
+  const s = stage(`<div class="card center"><div class="small muted">🔎 Cazador de errores</div><p><b>${quien}</b> resolvió así:</p>
+    <div class="expr" style="background:#FFF7E6;border-radius:16px">${it.pregunta ? esc(it.pregunta) : ALG.fmt(it.e) + ' = ' + ALG.fmt(it.intento)}</div>
+    <div class="row" style="justify-content:center"><button class="btn green" data-r="1">✅ Está bien</button><button class="btn orange" data-r="0">❌ Tiene un error</button></div><div id="zfb"></div></div>`);
+  say('¿Le das la razón? Compruébalo multiplicando 🔎');
+  $$('[data-r]', s).forEach(b => b.onclick = () => {
+    $$('[data-r]', s).forEach(x => x.disabled = true);
+    const dijoOk = b.dataset.r === '1';
+    if (dijoOk === it.ok) {
+      if (it.ok) { $('#zfb').innerHTML = `<div class="fb ok">¡Correcto! ${quien} lo hizo bien: si multiplicas da ${M(it.e)}. ✓</div>`; confetti(40); done({ ok: true, ejercicio: 'Cazador: ' + it.e, respuesta: 'Está bien' }); return; }
+      fase2();
+    } else {
+      errs.push('cazador'); $('#zfb').innerHTML = `<div class="fb no">${it.ok ? `Mmm, sí está bien. Multiplica: da ${M(it.e)}.` : 'Mira bien… ¡sí tiene un error! Multiplica su respuesta y compárala.'}</div>`;
+      if (it.ok) done({ ok: false, errores: errs, ejercicio: 'Cazador: ' + it.e, respuesta: 'Tiene un error' }); else setTimeout(fase2, 1300);
+    }
+  });
+  function fase2() {
+    const pool = shuffle(Object.keys(ERR_TXT).filter(k => k !== it.error)).slice(0, 2).concat(it.error);
+    const box = el(`<div class="step cur"><div class="sh"><span class="n">?</span>¿Cuál fue el error?</div><div class="body"><div class="opts" style="flex-direction:column;align-items:stretch">${shuffle(pool).map(k => `<button class="opt txt" data-e="${k}">${ERR_TXT[k]}</button>`).join('')}</div></div></div>`);
+    $('#zfb').innerHTML = ''; $('#zfb').appendChild(box);
+    $$('[data-e]', box).forEach(b => b.onclick = () => {
+      if (b.dataset.e === it.error) { b.classList.add('good'); okStep(box); fase3(); }
+      else { b.classList.add('bad'); bad(b); errs.push('identificar el error'); }
+    });
+  }
+  function fase3() {
+    const box = el(`<div class="step cur"><div class="sh"><span class="n">✍</span>Escribe la factorización correcta</div><div class="body"><div class="line">${ALG.fmt(it.e)} = ${mi('w', '?')}</div><div class="actions"><button class="btn" data-check>Comprobar ✓</button></div><div class="fb hidden"></div></div></div>`);
+    $('#zfb').appendChild(box); box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('[data-check]', box).onclick = () => {
+      const inp = $('input', box), r = ALG.check(val(inp), it.f);
+      if (r.ok) { inp.classList.add('good'); okStep(box); fb(box, `¡Corregiste a ${quien}! 🦸`, 'ok'); confetti(60); done({ ok: !errs.length, errores: errs, ejercicio: 'Cazador: ' + it.e, respuesta: val(inp) }); }
+      else { bad(inp); errs.push(r.tipo); fb(box, ALG.HINTS[r.tipo] || ALG.HINTS['no equivalente'], 'no'); }
+    };
+  }
+}
+ENGINES.reto = act => {
+  say('🏆 ¡Reto! Aquí se combinan las ideas. Sin afán: piensa y comprueba.', 'good');
+  runItems(act.items, (it, i, done) => it.t === 'cazador' ? cazador(it, i, done) : cuadernoItem(it, i, done, { titulo: `Reto ${i + 1} · 📒 En tu cuaderno` }));
+};
+
+/* =========================================================
+   10) PROBLEMAS CON CONTEXTO (imágenes y videos)
+   ========================================================= */
+ENGINES.contexto = () => {
+  const items = CONTEXTOS.filter(c => c.tipo === 'svg' ? DIBUJOS[c.svg] : !!c.src);
+  runItems(items, (c, i, done) => {
+    const media = c.tipo === 'svg' ? DIBUJOS[c.svg] : c.tipo === 'imagen' ? `<img src="${esc(c.src)}" alt="${esc(c.titulo)}">` :
+      c.tipo === 'video' ? `<video src="${esc(c.src)}" controls playsinline></video>` : `<iframe src="${esc(c.src)}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    setVars(c.respuesta + 'x'); let tries = 0; const errs = [];
+    const s = stage(`<div class="card"><div class="small muted center">Problema ${i + 1} de ${items.length}</div><h2 class="center">${c.titulo}</h2><div class="media">${media}</div>
+      <p style="font-size:18px">${c.texto}</p><div class="line" style="justify-content:center">Respuesta: ${mi('w', '?')}</div>
+      <div class="actions" style="justify-content:center"><button class="btn" data-check>Comprobar ✓</button><button class="btn ghost small" data-hint>💡 Pista</button></div><div id="xfb"></div></div>`);
+    say('Lee con calma y mira el dibujo. Resuélvelo en tu cuaderno 📒');
+    $('[data-hint]', s).onclick = () => { $('#xfb').innerHTML = `<div class="fb info">${c.pista}</div>`; };
+    $('[data-check]', s).onclick = () => {
+      const inp = $('input', s), a = val(inp);
+      const r = c.modo === 'num' ? { ok: parseFloat(a.replace(',', '.')) === parseFloat(c.respuesta), tipo: 'resultado numérico' } : c.modo === 'fact' ? ALG.check(a, c.respuesta) : ALG.checkEquiv(a, c.respuesta);
+      if (r.ok) {
+        inp.classList.add('good'); confetti(tries ? 40 : 80); $('#xfb').innerHTML = `<div class="fb ok">¡Correcto! ${tries ? '' : 'Al primer intento 🌟'}</div>`;
+        $$('[data-check],[data-hint]', s).forEach(b => b.remove());
+        done({ ok: !tries, acierto: tries ? .5 : 1, errores: errs, ejercicio: c.titulo, respuesta: a });
+      } else {
+        tries++; errs.push(r.tipo || 'contexto'); bad(inp); inp.classList.add('bad');
+        logEvent('respuesta', { resultado: 'Incorrecto', acierto: 0, ejercicio: c.titulo, respuesta: a, error: r.tipo });
+        $('#xfb').innerHTML = `<div class="fb no">Todavía no. ${tries >= 2 ? c.pista : 'Toca 💡 Pista si la necesitas.'}</div>`;
+        if (tries === 2) logEvent('atasco', { ejercicio: c.titulo, respuesta: a, resultado: '2 intentos fallidos' }, true);
+      }
+    };
+  });
+};
+
+/* =========================================================
+   11) TICKET DE SALIDA (evaluación individual, un intento)
+   ========================================================= */
+ENGINES.ticket = () => {
+  const items = [
+    { t: 'c', e: '4x+12', f: '4(x+3)' },
+    { t: 'c', e: 'x^2+8x+16', f: '(x+4)^2' },
+    { t: 'o', q: 'Sofía dice que <span class="m">(x + 4)<sup>2</sup> = x<sup>2</sup> + 16</span>. ¿Tiene razón?', o: ['Sí, tiene razón', 'No: le falta el término 8x', 'No: es x² + 4x + 16'], a: 1 },
+    { t: 'd', q: 'Pregunta Superior: ¿cuál dibujo representa <span class="m">(x + 4)<sup>2</sup></span>?' }
+  ];
+  let score = 0, bonus = false;
+  say('🎟️ Ticket de salida: un solo intento por pregunta y sin pistas. ¡Muéstrale a tu profe lo que aprendiste!', 'good', 8000);
+  runItems(items, (it, i, done) => {
+    if (it.t === 'c') return cuadernoItem(it, i, r => { if (r.ok) score++; done(r); }, { titulo: `Pregunta ${i + 1} de 4`, sinPista: true, unIntento: true, silencio: true, sinCuaderno: true });
+    if (it.t === 'o') {
+      const s = stage(`<div class="card"><div class="small muted center">Pregunta 3 de 4</div><p style="font-size:20px" class="center">${it.q}</p><div class="opts" style="flex-direction:column;align-items:stretch">${it.o.map((o, k) => `<button class="opt txt" data-k="${k}">${o}</button>`).join('')}</div></div>`);
+      $$('[data-k]', s).forEach(b => b.onclick = () => { const ok = +b.dataset.k === it.a; if (ok) score++; $$('[data-k]', s).forEach(x => x.disabled = true); b.classList.add(ok ? 'good' : 'bad'); $$('[data-k]', s)[it.a].classList.add('good'); done({ ok, ejercicio: 'Ticket: Sofía (x+4)^2', respuesta: it.o[+b.dataset.k] }); });
+      return;
+    }
+    const opts = shuffle([['ok', tilesSVG(1, 4, 1, 4, { X: 70, U: 15 })], ['no1', tilesSVG(1, 4, 1, 4, { X: 70, U: 15, missing: true })], ['no2', tilesSVG(1, 2, 1, 2, { X: 70, U: 15 })]]);
+    const s = stage(`<div class="card center"><div class="small muted">Pregunta 4 de 4 · Bonificación</div><p style="font-size:19px">${it.q}</p><div class="row" style="justify-content:center">${opts.map(([k, svg]) => `<button class="opt" data-k="${k}" style="padding:6px;width:170px">${svg}</button>`).join('')}</div></div>`);
+    $$('[data-k]', s).forEach(b => b.onclick = () => { const ok = b.dataset.k === 'ok'; bonus = ok; $$('[data-k]', s).forEach(x => x.disabled = true); b.classList.add(ok ? 'good' : 'bad'); $('[data-k="ok"]', s).classList.add('good'); done({ ok, ejercicio: 'Ticket: dibujo de (x+4)^2', respuesta: b.dataset.k }); });
+  });
+  // al terminar: nivel del ticket
+  const fin = finishAct;
+  finishAct = async function () {
+    finishAct = fin;
+    const nivel = score <= 1 ? 0 : score === 2 ? 1 : bonus ? 3 : 2;
+    S.ticket = { score, bonus, nivel, fecha: Date.now() }; S.prog.ticket = { done: true, ok: score + (bonus ? 1 : 0), n: 4 }; save();
+    logEvent('ticket', { resultado: `${score}/3${bonus ? ' + dibujo' : ''}`, acierto: +(score / 3).toFixed(2), nivel: NIVELES[nivel] }, true);
+    confetti(120);
+    await modal(`${mascotSVG()}<h2>🎟️ Ticket entregado</h2><p><b>${score} de 3</b> preguntas correctas${bonus ? ' + la pregunta Superior ⭐' : ''}.</p>
+      <span class="badge" style="background:${NIVEL_COL[nivel]};font-size:20px">Nivel ${NIVELES[nivel]}</span><p class="muted small">Muéstrale esta pantalla a tu profe. ¡Gracias por tu trabajo hoy! Paz y Bien 🕊️</p>`, [{ t: 'Volver al mapa', cls: 'btn' }]);
+    CUR = null; renderMap(); show('scr-map'); pulse();
+  };
+};
+
+/* =========================================================
+   ARRANQUE
+   ========================================================= */
+document.addEventListener('DOMContentLoaded', () => {
+  $('#brand').innerHTML = mascotSVG() + '<span>Factorización</span>';
+  $('#hero-mascot').innerHTML = mascotSVG(); $('#dock-mascot').innerHTML = mascotSVG();
+  $('#route-welcome').innerHTML = routeHTML();
+  try { const u = JSON.parse(localStorage.getItem('factorizacion:ultimo') || 'null'); if (u) { $('#in-name').value = u.n; $('#in-grade').value = u.g; } } catch (e) {}
+  if (Q.get('grado')) $('#in-grade').value = Q.get('grado').toUpperCase();
+  if (!MON.url) $('#notice').innerHTML = '🔎 Tu avance se guarda en este dispositivo. (La conexión con tu profe no está activada en este enlace).';
+  $('#btn-start').onclick = startApp;
+  $('#in-name').addEventListener('keydown', e => { if (e.key === 'Enter') startApp(); });
+  $('#dock-mascot').onclick = () => say(['¡Lo que se repite en todos, sale! 👓', '¿Cómo lo compruebo? ¡Multiplicando! ✖️', '(a + b)² no es a² + b²: ¡falta el 2ab! 🥪', 'Si te equivocas, ¡mejor! Así aprendemos. 💪'][Math.floor(Math.random() * 4)]);
+  buildKeypad();
+  setTimeout(() => say('¡Hola! Soy <b>Gafitas</b> 👓. Escribe tu nombre y empecemos.'), 600);
+});
+</script>
+</body></html>
