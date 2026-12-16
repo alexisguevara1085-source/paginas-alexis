@@ -204,9 +204,13 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:85}
 .kpi b{display:block;font-size:26px;color:var(--navy)}
 .small{font-size:13px}
 @media(max-width:520px){ .expr{font-size:30px} .line{font-size:20px} input.mi{width:78px;height:48px;font-size:21px} input.mi.w{width:120px} .paren{font-size:46px} h1{font-size:25px} }
+.aviso{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:max-content;z-index:90;background:var(--navy,#12304A);color:#fff;padding:12px 18px;border-radius:14px;font-weight:900;font-size:17px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:avin .4s;max-width:92vw;text-align:center}
+@keyframes avin{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+#btn-ayuda.esp{background:#F59E0B;color:#fff}#btn-ayuda.voy{background:#12304A;color:#fff}
 </style>
 </head>
 <body>
+<div id="aviso" class="aviso hidden">🚶 ¡Tu profe va en camino a tu puesto!</div>
 <div class="topbar"><div class="in">
   <div class="brand" id="brand"></div>
   <div class="grow"></div>
@@ -226,9 +230,11 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:85}
     <div id="route-welcome"></div>
     <div class="card">
       <label class="l" for="in-name">¿Cómo te llamas?</label>
-      <input class="txt" id="in-name" maxlength="40" placeholder="Nombre y apellido" autocomplete="off">
-      <label class="l" for="in-grade">Grado</label>
-      <input class="txt" id="in-grade" maxlength="8" placeholder="Ej.: 9A" autocomplete="off">
+      <input class="txt" id="in-name" maxlength="40" placeholder="Nombre y apellido (ej.: Ana Sofía Bravo)" autocomplete="off">
+      <div class="row" style="gap:12px;flex-wrap:nowrap">
+        <div style="flex:1"><label class="l" for="in-grade">Grado</label><input class="txt" id="in-grade" maxlength="8" placeholder="Ej.: 9A" autocomplete="off"></div>
+        <div style="flex:1"><label class="l" for="in-code" id="lbl-code">Código (número de lista)</label><input class="txt" id="in-code" maxlength="12" placeholder="Ej.: 15" inputmode="numeric" autocomplete="off"></div>
+      </div>
       <div class="notice" id="notice">
         🔎 <b>Tu profe acompaña tu trabajo.</b> La app le cuenta tu avance, el tiempo que llevas aquí y si sales a otra aplicación. Es para ayudarte a tiempo, no para castigarte. Solo usamos tu nombre y tu grado.
       </div>
@@ -553,8 +559,10 @@ if (typeof module !== 'undefined') module.exports = ALG;
       factorizacion.html?grado=9A&ruta=1,2          → ruta de hoy: secciones 1 y 2
       factorizacion.html?ruta=1,2&retos=libres      → los retos se abren desde el inicio
       factorizacion.html?ruta=2&bloquear=1          → solo se puede entrar a la sección 2
+      factorizacion.html?codigo=1                   → el código de lista es obligatorio
+      factorizacion.html?fijos=1                    → todos reciben los mismos ejercicios (sin generador)
    ========================================================= */
-const HOJA_URL = 'https://script.google.com/macros/s/AKfycby8iF9OqvTd4CKnbQ-snQKwdy6VAVQfUmgPoi8uQAMPbUcVswftQhKfBqu1YSTN3Mpa/exec';
+const HOJA_URL = '';
 const APP_NOMBRE = 'Factorización';
 const NIVELES = ['Inicial', 'Esperado básico', 'Esperado alto', 'Superior'];
 const NIVEL_COL = ['#7DB6F7', '#16A34A', '#F26B38', '#E11D48'];
@@ -587,15 +595,15 @@ const SECCIONES = [
   { id: 1, titulo: 'Factor común', sub: 'Lo que se repite en todos, sale', color: '#0E7C86', icono: '1',
     acts: [
       { id: 's1-aprende', tipo: 'aprende', titulo: 'Aprende con un ejemplo', caso: 'fc', e: '6x^2+9x' },
-      { id: 's1-paso', tipo: 'pasofc', titulo: 'Paso a paso', items: ['5x+10', '3x^2+6x', '8a+12', '6x^2-9x', '12x^3+8x^2', '15m^4-10m^3+5m^2'] },
-      { id: 's1-baldosas', tipo: 'baldosas', titulo: 'Arma el rectángulo', items: [
+      { id: 's1-paso', tipo: 'pasofc', titulo: 'Paso a paso', gen: 'fc-paso', items: ['5x+10', '3x^2+6x', '8a+12', '6x^2-9x', '12x^3+8x^2', '15m^4-10m^3+5m^2'] },
+      { id: 's1-baldosas', tipo: 'baldosas', titulo: 'Arma el rectángulo', gen: 'fc-baldosas', items: [
         { e: '3x+12', p: { x2: 0, x: 3, u: 12 } }, { e: '2x+8', p: { x2: 0, x: 2, u: 8 } },
         { e: 'x^2+3x', p: { x2: 1, x: 3, u: 0 } }, { e: 'x^2+5x', p: { x2: 1, x: 5, u: 0 } }] },
-      { id: 's1-cuaderno', tipo: 'cuaderno', titulo: 'En tu cuaderno', items: [
+      { id: 's1-cuaderno', tipo: 'cuaderno', titulo: 'En tu cuaderno', gen: 'fc-cuaderno', items: [
         { e: '7x+21', f: '7(x+3)' }, { e: '9a-12', f: '3(3a-4)' }, { e: 'x^2+9x', f: 'x(x+9)' },
         { e: '10y^2-15y', f: '5y(2y-3)' }, { e: '4m^3+8m^2', f: '4m^2(m+2)' }, { e: '18x^2y-12xy^2', f: '6xy(3x-2y)' },
         { e: '2x^3-6x^2+10x', f: '2x(x^2-3x+5)' }, { e: 'ab+ac', f: 'a(b+c)' }] },
-      { id: 's1-reto', tipo: 'reto', titulo: 'Reto de la sección', reto: true, items: [
+      { id: 's1-reto', tipo: 'reto', titulo: 'Reto de la sección', reto: true, gen: 'fc-reto', items: [
         { t: 'cazador', e: '12x+18', intento: '2(6x+9)', ok: false, error: 'MCD incompleto', f: '6(2x+3)' },
         { t: 'cuaderno', e: '20a^3b^2-30a^2b^3+10a^2b^2', f: '10a^2b^2(2a-3b+1)' },
         { t: 'cazador', e: 'x^2+x', intento: 'x(x)', ok: false, error: 'olvidó el 1', f: 'x(x+1)' },
@@ -604,16 +612,16 @@ const SECCIONES = [
   { id: 2, titulo: 'Trinomio cuadrado perfecto', sub: 'El rectángulo que resultó cuadrado', color: '#7C3AED', icono: '2',
     acts: [
       { id: 's2-aprende', tipo: 'aprende', titulo: 'Aprende con un ejemplo', caso: 'tcp', e: 'x^2+6x+9' },
-      { id: 's2-paso', tipo: 'pasotcp', titulo: 'Paso a paso', items: ['x^2+6x+9', 'x^2+10x+25', 'x^2-8x+16', '4x^2+12x+9', '9a^2-30a+25', '25y^2+20y+4'] },
-      { id: 's2-baldosas', tipo: 'baldosas', titulo: 'Arma el cuadrado', items: [
+      { id: 's2-paso', tipo: 'pasotcp', titulo: 'Paso a paso', gen: 'tcp-paso', items: ['x^2+6x+9', 'x^2+10x+25', 'x^2-8x+16', '4x^2+12x+9', '9a^2-30a+25', '25y^2+20y+4'] },
+      { id: 's2-baldosas', tipo: 'baldosas', titulo: 'Arma el cuadrado', gen: 'tcp-baldosas', items: [
         { e: 'x^2+6x+9', p: { x2: 1, x: 6, u: 9 } }, { e: 'x^2+4x+4', p: { x2: 1, x: 4, u: 4 } }, { e: 'x^2+2x+1', p: { x2: 1, x: 2, u: 1 } }] },
-      { id: 's2-esono', tipo: 'esono', titulo: '¿Es o no es TCP?', items: [
+      { id: 's2-esono', tipo: 'esono', titulo: '¿Es o no es TCP?', gen: 'tcp-esono', items: [
         { e: 'x^2+6x+9', si: true }, { e: 'x^2+5x+9', si: false }, { e: '4x^2+12x+9', si: true }, { e: 'x^2+9', si: false },
         { e: 'x^2-10x+25', si: true }, { e: 'x^2+6x-9', si: false }, { e: '9y^2+6y+1', si: true }, { e: 'x^2+4x+16', si: false }] },
-      { id: 's2-cuaderno', tipo: 'cuaderno', titulo: 'En tu cuaderno', items: [
+      { id: 's2-cuaderno', tipo: 'cuaderno', titulo: 'En tu cuaderno', gen: 'tcp-cuaderno', items: [
         { e: 'x^2+14x+49', f: '(x+7)^2' }, { e: 'm^2-12m+36', f: '(m-6)^2' }, { e: '16x^2+8x+1', f: '(4x+1)^2' },
         { e: '4a^2-20a+25', f: '(2a-5)^2' }, { e: '49+14y+y^2', f: '(y+7)^2' }, { e: 'x^2+2xy+y^2', f: '(x+y)^2' }] },
-      { id: 's2-reto', tipo: 'reto', titulo: 'Reto de la sección', reto: true, items: [
+      { id: 's2-reto', tipo: 'reto', titulo: 'Reto de la sección', reto: true, gen: 'tcp-reto', items: [
         { t: 'cazador', e: 'x^2+6x+9', intento: 'x^2+9', ok: false, error: 'linealización', f: '(x+3)^2', pregunta: '(x + 3)² = x² + 9' },
         { t: 'cuaderno', e: '2x^2+12x+18', f: '2(x+3)^2' },
         { t: 'cuaderno', e: '3a^2-30a+75', f: '3(a-5)^2' },
@@ -621,14 +629,14 @@ const SECCIONES = [
     ] },
   { id: 3, titulo: 'Agrupación y mezcla', sub: 'Nivel Superior: combina los casos', color: '#E11D48', icono: '3',
     acts: [
-      { id: 's3-paso', tipo: 'pasoag', titulo: 'Agrupación paso a paso', items: [
+      { id: 's3-paso', tipo: 'pasoag', titulo: 'Agrupación paso a paso', gen: 'ag-paso', items: [
         { e: 'ax+ay+bx+by', g: ['ax+ay', 'bx+by'], f: '(x+y)(a+b)' },
         { e: '2mx+2my+3x+3y', g: ['2mx+2my', '3x+3y'], f: '(x+y)(2m+3)' },
         { e: 'x^2-3x+2x-6', g: ['x^2-3x', '2x-6'], f: '(x-3)(x+2)' }] },
-      { id: 's3-cuaderno', tipo: 'cuaderno', titulo: '¿Qué caso es? En tu cuaderno', items: [
+      { id: 's3-cuaderno', tipo: 'cuaderno', titulo: '¿Qué caso es? En tu cuaderno', gen: 'mix-cuaderno', items: [
         { e: '5x^2+20x+20', f: '5(x+2)^2' }, { e: '7ab+14a', f: '7a(b+2)' }, { e: 'mx+nx+my+ny', f: '(m+n)(x+y)' },
         { e: '2x^3+12x^2+18x', f: '2x(x+3)^2' }, { e: 'a^2-2ab+b^2', f: '(a-b)^2' }] },
-      { id: 's3-reto', tipo: 'reto', titulo: 'Gran reto final', reto: true, items: [
+      { id: 's3-reto', tipo: 'reto', titulo: 'Gran reto final', reto: true, gen: 'mix-reto', items: [
         { t: 'cazador', e: '4x^2+12x+9', intento: '(4x+9)^2', ok: false, error: 'raíz mal sacada', f: '(2x+3)^2' },
         { t: 'cuaderno', e: '3x^3-12x^2+12x', f: '3x(x-2)^2' },
         { t: 'cazador', e: '6x^2+9x', intento: '3x(2x+3)', ok: true, f: '3x(2x+3)' },
@@ -697,6 +705,117 @@ const DIBUJOS = {
     <text x="210" y="245" text-anchor="middle" font-family="Cambria,serif" font-size="20" font-weight="700" fill="#E11D48">Área total: 2x² + 12x + 18</text></svg>`
 };
 /* =========================================================
+   GENERADOR DE EJERCICIOS (cada estudiante recibe ejercicios distintos)
+   ========================================================= */
+const GEN = (() => {
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const g2 = (a, b) => ALG.gcd(a, b), g3 = (a, b, c) => ALG.gcd(ALG.gcd(a, b), c);
+  // término: coeficiente + parte literal ("x^2", "ab^2"…). El signo lo pone join()
+  const T = (c, lit) => ({ c, lit });
+  const body = (c, lit) => (Math.abs(c) === 1 && lit ? '' : Math.abs(c)) + lit;
+  const join = ts => ts.map((t, i) => (t.c < 0 ? '-' : i ? '+' : '') + body(t.c, t.lit)).join('');
+  const pw = (v, e) => e === 0 ? '' : e === 1 ? v : `${v}^${e}`;
+  const sg = () => pick([1, -1]);
+
+  /* ---------- Factor común ---------- */
+  function fc(n, v = pick(['x', 'a', 'm', 'y'])) {
+    if (n <= 1) { const a = ri(2, 9), b = ri(1, 9), s = sg(); return { e: join([T(a, v), T(s * a * b, '')]), f: `${a}(${join([T(1, v), T(s * b, '')])})` }; }
+    if (n === 2) {
+      let p, q; do { p = ri(1, 5); q = ri(1, 9); } while (g2(p, q) !== 1);
+      const k = ri(2, 6), s = sg();
+      return { e: join([T(k * p, pw(v, 2)), T(s * k * q, v)]), f: `${k}${v}(${join([T(p, v), T(s * q, '')])})` };
+    }
+    if (n === 3) {
+      let p, q, r; do { p = ri(1, 4); q = ri(1, 7); r = pick([1, 1, ri(2, 7)]); } while (g3(p, q, r) !== 1);
+      const k = ri(2, 5), m = ri(1, 2), s1 = sg(), s2 = sg();
+      return { e: join([T(k * p, pw(v, m + 2)), T(s1 * k * q, pw(v, m + 1)), T(s2 * k * r, pw(v, m))]),
+               f: `${k}${pw(v, m)}(${join([T(p, pw(v, 2)), T(s1 * q, v), T(s2 * r, '')])})` };
+    }
+    let p, q; do { p = ri(1, 5); q = ri(1, 5); } while (g2(p, q) !== 1 || p === q);
+    const k = ri(2, 7), s = sg();
+    return { e: join([T(k * p, 'a^2b'), T(s * k * q, 'ab^2')]), f: `${k}ab(${join([T(p, 'a'), T(s * q, 'b')])})` };
+  }
+  /* ---------- Trinomio cuadrado perfecto ---------- */
+  function tcp(n, v = pick(['x', 'x', 'a', 'm', 'y'])) {
+    const s = sg();
+    if (n <= 1) { const b = ri(2, 9); return { e: join([T(1, pw(v, 2)), T(s * 2 * b, v), T(b * b, '')]), f: `(${join([T(1, v), T(s * b, '')])})^2` }; }
+    if (n === 2) { let a, b; do { a = ri(2, 5); b = ri(1, 7); } while (g2(a, b) !== 1); return { e: join([T(a * a, pw(v, 2)), T(s * 2 * a * b, v), T(b * b, '')]), f: `(${join([T(a, v), T(s * b, '')])})^2` }; }
+    if (n === 3) { const k = ri(2, 5), b = ri(1, 6); return { e: join([T(k, pw(v, 2)), T(s * 2 * k * b, v), T(k * b * b, '')]), f: `${k}(${join([T(1, v), T(s * b, '')])})^2` }; }
+    let a, b; do { a = ri(2, 4); b = ri(1, 5); } while (g2(a, b) !== 1);
+    return { e: join([T(a * a, 'x^4'), T(s * 2 * a * b, 'x^2y'), T(b * b, 'y^2')]), f: `(${join([T(a, 'x^2'), T(s * b, 'y')])})^2` };
+  }
+  /* ---------- Agrupación ---------- */
+  function ag() {
+    if (Math.random() < .5) {
+      const w = pick(['a', 'm']); let p, q; do { p = ri(1, 3); q = ri(2, 7); } while (g2(p, q) !== 1);
+      const g1 = join([T(p, w + 'x'), T(p, w + 'y')]), gg2 = join([T(q, 'x'), T(q, 'y')]);
+      return { e: g1 + '+' + gg2, g: [g1, gg2], f: `(x+y)(${join([T(p, w), T(q, '')])})` };
+    }
+    let c, d; do { c = ri(1, 7); d = ri(1, 7); } while (c === d);
+    return { e: join([T(1, 'x^2'), T(-c, 'x'), T(d, 'x'), T(-c * d, '')]), g: [join([T(1, 'x^2'), T(-c, 'x')]), join([T(d, 'x'), T(-c * d, '')])], f: `(x-${c})(x+${d})` };
+  }
+  /* ---------- Baldosas ---------- */
+  function balfc() {
+    if (Math.random() < .5) { const a = ri(2, 4), b = ri(2, 5); return { e: `${a}x+${a * b}`, p: { x2: 0, x: a, u: a * b } }; }
+    const b = ri(2, 6); return { e: `x^2+${b}x`, p: { x2: 1, x: b, u: 0 } };
+  }
+  function baltcp() { const b = ri(1, 4); return { e: join([T(1, 'x^2'), T(2 * b, 'x'), T(b * b, '')]), p: { x2: 1, x: 2 * b, u: b * b } }; }
+  /* ---------- ¿Es o no es TCP? ---------- */
+  function esono() {
+    const t = tcp(pick([1, 1, 2]), 'x');
+    if (Math.random() < .45) return { e: t.e, si: true };
+    const ts = ALG.P(t.e).terms(); const [a2, mid, b2] = ts;
+    const lit = m => ALG.vkey(m.v).replace(/\*/g, '');
+    const tipo = pick(['medio', 'medio', 'negativo', 'sinmedio', 'noCuadrado']);
+    if (tipo === 'medio') { let d; do { d = pick([-2, -1, 1, 2]); } while (Math.abs(mid.c) + d <= 0); return { e: join([T(a2.c, lit(a2)), T(Math.sign(mid.c) * (Math.abs(mid.c) + d), lit(mid)), T(b2.c, '')]), si: false }; }
+    if (tipo === 'negativo') return { e: join([T(a2.c, lit(a2)), T(mid.c, lit(mid)), T(-b2.c, '')]), si: false };
+    if (tipo === 'sinmedio') return { e: join([T(a2.c, lit(a2)), T(b2.c, '')]), si: false };
+    return { e: join([T(a2.c, lit(a2)), T(mid.c, lit(mid)), T(b2.c + pick([1, 2, 3]), '')]), si: false };
+  }
+  /* ---------- Cazador de errores ---------- */
+  const bonito = s => s.replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/\^4/g, '⁴').replace(/\+/g, ' + ').replace(/-/g, ' − ');
+  function cazador(tipos) {
+    const t = pick(tipos || ['olvidó el 1', 'MCD incompleto', 'linealización', 'raíz mal sacada', 'signos', 'bien']);
+    if (t === 'olvidó el 1') { const k = ri(2, 9), v = pick(['x', 'a', 'm']); return { t: 'cazador', e: `${k}${v}^2+${k}${v}`, intento: `${k}${v}(${v})`, ok: false, error: t, f: `${k}${v}(${v}+1)` }; }
+    if (t === 'MCD incompleto') { const a = pick([4, 6, 8, 9, 10, 12, 15]), b = ri(1, 7), ds = [2, 3, 4, 5, 6].filter(d => a % d === 0 && d < a), d = pick(ds), v = pick(['x', 'a', 'y']);
+      return { t: 'cazador', e: `${a}${v}+${a * b}`, intento: `${d}(${body(a / d, v)}+${a * b / d})`, ok: false, error: t, f: `${a}(${v}+${b})` }; }
+    if (t === 'linealización') { const b = ri(2, 9); return { t: 'cazador', e: `x^2+${2 * b}x+${b * b}`, intento: `x^2+${b * b}`, pregunta: `(x + ${b})² = x² + ${b * b}`, ok: false, error: t, f: `(x+${b})^2` }; }
+    if (t === 'raíz mal sacada') { let a, b; do { a = ri(2, 4); b = ri(2, 5); } while (g2(a, b) !== 1); return { t: 'cazador', e: `${a * a}x^2+${2 * a * b}x+${b * b}`, intento: `(${a * a}x+${b * b})^2`, ok: false, error: t, f: `(${a}x+${b})^2` }; }
+    if (t === 'signos') { const b = ri(2, 9); return { t: 'cazador', e: `x^2-${2 * b}x+${b * b}`, intento: `(x+${b})^2`, ok: false, error: t, f: `(x-${b})^2` }; }
+    const r = Math.random() < .5 ? fc(2) : tcp(1); return { t: 'cazador', e: r.e, intento: r.f, ok: true, f: r.f };
+  }
+  const cu = r => ({ t: 'cuaderno', e: r.e, f: r.f });
+  // Arma una lista sin ejercicios repetidos (vuelve a sortear el que salga igual a otro)
+  const serie = gens => { const vistos = new Set(); return gens.map(g => { let x, k = 0; do { x = g(); k++; } while (vistos.has(typeof x === 'string' ? x : x.e) && k < 30); vistos.add(typeof x === 'string' ? x : x.e); return x; }); };
+  /* ---------- Listas por actividad ---------- */
+  const LISTAS = {
+    'fc-paso': () => serie([1, 1, 2, 2, 3, 4].map(n => () => fc(n).e)),
+    'fc-cuaderno': () => serie([1, 1, 2, 2, 2, 3, 3, 4].map(n => () => fc(n))),
+    'fc-baldosas': () => serie([0, 1, 2, 3].map(() => balfc)),
+    'fc-reto': () => serie([() => cazador(['MCD incompleto', 'olvidó el 1']), () => cu(fc(3)), () => cazador(['olvidó el 1', 'MCD incompleto', 'bien']), () => cu(fc(4))]),
+    'tcp-paso': () => serie([1, 1, 1, 2, 2, 4].map(n => () => tcp(n).e)),
+    'tcp-cuaderno': () => serie([1, 1, 2, 2, 2, 4].map(n => () => tcp(n))),
+    'tcp-baldosas': () => serie([0, 1, 2].map(() => baltcp)),
+    'tcp-esono': () => serie([...Array(8)].map(() => esono)),
+    'tcp-reto': () => serie([() => cazador(['linealización']), () => cu(tcp(3)), () => cu(tcp(3)), () => cazador(['raíz mal sacada', 'signos']), () => cu(tcp(4))]),
+    'ag-paso': () => serie([ag, ag, ag]),
+    'mix-cuaderno': () => serie([() => cu(tcp(3)), () => cu(fc(4)), () => cu(ag()), () => cu((() => { const k = ri(2, 4), b = ri(1, 5); return { e: join([T(k, 'x^3'), T(2 * k * b, 'x^2'), T(k * b * b, 'x')]), f: `${k}x(x+${b})^2` }; })()), () => cu(tcp(2))]),
+    'mix-reto': () => serie([() => cazador(['linealización', 'raíz mal sacada', 'signos']), () => cu(tcp(3)), () => cazador(['olvidó el 1', 'MCD incompleto', 'bien']), () => cu(ag())])
+  };
+  /* ---------- Ticket de salida (distinto para cada estudiante) ---------- */
+  function ticket() {
+    const a = ri(2, 9), b = ri(1, 9), n = ri(2, 9), m = ri(3, 9), k = pick([2, 3, 4]);
+    return [
+      { t: 'c', e: `${a}x+${a * b}`, f: `${a}(x+${b})` },
+      { t: 'c', e: `x^2+${2 * n}x+${n * n}`, f: `(x+${n})^2` },
+      { t: 'o', q: `Sofía dice que <span class="m">(x + ${m})<sup>2</sup> = x<sup>2</sup> + ${m * m}</span>. ¿Tiene razón?`, o: ['Sí, tiene razón', `No: le falta el término ${2 * m}x`, `No: es x² + ${m}x + ${m * m}`], a: 1 },
+      { t: 'd', k, q: `Pregunta Superior: ¿cuál dibujo representa <span class="m">(x + ${k})<sup>2</sup></span>?` }
+    ];
+  }
+  return { fc, tcp, ag, balfc, baltcp, esono, cazador, LISTAS, ticket, bonito, ri, pick };
+})();
+/* =========================================================
    UTILIDADES
    ========================================================= */
 const $ = (s, r = document) => r.querySelector(s);
@@ -711,6 +830,10 @@ const Q = new URLSearchParams(location.search);
 const RUTA = (Q.get('ruta') || '').split(/[,;\s]+/).map(Number).filter(n => n >= 0 && n <= 5);
 const RETOS_LIBRES = /^(libres?|si|1)$/i.test(Q.get('retos') || '');
 const BLOQUEAR = Q.get('bloquear') === '1' && RUTA.length > 0;
+const FIJOS = Q.get('fijos') === '1';
+const CODIGO_OBLIGATORIO = Q.get('codigo') === '1';
+/* Ejercicios de una actividad: generados al azar (cada estudiante recibe distintos) o los fijos */
+function itemsFor(act) { return !FIJOS && act.gen && GEN.LISTAS[act.gen] ? GEN.LISTAS[act.gen]() : act.items; }
 
 /* Términos de una expresión, en el orden en que está escrita */
 function splitTerms(expr) {
@@ -741,7 +864,7 @@ const varsOf = expr => [...new Set(String(expr).replace(/[^a-z]/g, '').split('')
    ESTADO DEL ESTUDIANTE (se guarda en el dispositivo)
    ========================================================= */
 const PKEY = 'factorizacion:datos';
-const S = { name: '', grade: '', key: '', prog: {}, stats: { resueltos: 0, primer: 0, intentos: 0 }, niv: {}, ticket: null };
+const S = { name: '', grade: '', code: '', key: '', prog: {}, stats: { resueltos: 0, primer: 0, intentos: 0 }, niv: {}, ticket: null };
 function loadAll() { try { return JSON.parse(localStorage.getItem(PKEY) || '{}'); } catch (e) { return {}; } }
 function save() {
   if (!S.key) return;
@@ -769,7 +892,7 @@ const MON = {
 };
 (function initMon() {
   let u = (Q.get('hoja') || '').trim();
-  try { if (u) localStorage.setItem('factorizacion:hoja', u); else u = HOJA_URL || localStorage.getItem('factorizacion:hoja') || ''; } catch (e) { u = u || HOJA_URL; }
+  try { if (u) { localStorage.setItem('factorizacion:hoja', u); localStorage.setItem('monitor:hoja', u); } else u = HOJA_URL || localStorage.getItem('factorizacion:hoja') || localStorage.getItem('monitor:hoja') || ''; } catch (e) { u = u || HOJA_URL; }
   MON.url = u.trim();
 })();
 function queue() { try { return JSON.parse(localStorage.getItem(MON.key) || '[]'); } catch (e) { return []; } }
@@ -781,7 +904,7 @@ function currentPlace() {
 function baseRow(evento) {
   const pl = currentPlace();
   return {
-    fecha: new Date().toISOString(), app: APP_NOMBRE, evento, estudiante: S.name, grado: S.grade,
+    fecha: new Date().toISOString(), app: APP_NOMBRE, evento, estudiante: S.name, grado: S.grade, codigo: S.code,
     seccion: pl.seccion, leccion: pl.leccion, nivel: NIVELES[CUR && S.niv[CUR.sec] !== undefined ? S.niv[CUR.sec] : globalLevel()],
     sesion: MON.sesion, dispositivo: MON.dispositivo
   };
@@ -822,6 +945,38 @@ function flush() {
       MON.busy = false; syncChip();
       if (queue().length && navigator.onLine !== false) setTimeout(flush, MON.fails ? Math.min(30000, 2000 * MON.fails) : 400);
     });
+}
+/* ¿Mi profe ya viene? Consulta pública (?accion=aviso) que solo devuelve el estado de MI ayuda */
+const AV = { t: null, hasta: 0, visto: false, estado: '' };
+function esperarAviso() {
+  if (!MON.url) return;
+  clearInterval(AV.t); AV.hasta = Date.now() + 15 * 60000; AV.visto = false; AV.estado = 'espera';
+  $('#btn-ayuda').classList.add('esp'); $('#btn-ayuda').textContent = '⏳ Esperando';
+  AV.t = setInterval(consultarAviso, 7000); setTimeout(consultarAviso, 3000);
+}
+function finAviso(msg) {
+  clearInterval(AV.t); AV.estado = ''; $('#aviso').classList.add('hidden');
+  $('#btn-ayuda').classList.remove('esp', 'voy'); $('#btn-ayuda').textContent = '✋ Ayuda';
+  if (msg) toast(msg);
+}
+function consultarAviso() {
+  if (Date.now() > AV.hasta) return finAviso('');
+  const cb = 'av_' + Math.random().toString(36).slice(2), s = document.createElement('script');
+  const fin = () => { delete window[cb]; s.remove(); };
+  window[cb] = d => {
+    fin(); if (!d || !d.ok) { if (d && d.error) { clearInterval(AV.t); setTimeout(() => finAviso(''), 60000); } return; } // hoja con código antiguo: deja de preguntar
+    if (d.estado === 'espera' || d.estado === 'voy') AV.visto = true;
+    if (d.estado === 'voy' && AV.estado !== 'voy') {
+      $('#aviso').classList.remove('hidden'); $('#btn-ayuda').classList.add('voy'); $('#btn-ayuda').textContent = '🚶 Ya viene';
+      say('¡Tu profe va en camino a tu puesto! 🚶 Ten listo tu cuaderno para mostrarle dónde te atascaste.', '', 8000);
+      try { navigator.vibrate && navigator.vibrate(200); } catch (e) {}
+    }
+    if (d.estado === 'ok' && AV.visto) return finAviso('✅ Tu profe marcó tu ayuda como atendida');
+    AV.estado = d.estado || AV.estado;
+  };
+  s.onerror = fin; setTimeout(fin, 12000);
+  s.src = MON.url + (MON.url.includes('?') ? '&' : '?') + 'accion=aviso&sesion=' + encodeURIComponent(MON.sesion) + '&callback=' + cb + '&_=' + Date.now();
+  document.head.appendChild(s);
 }
 function syncChip() {
   const c = $('#chip-sync'); if (!c) return;
@@ -1020,9 +1175,11 @@ function nextInRoute() {
 function startApp() {
   const n = $('#in-name').value.trim().replace(/\s+/g, ' ');
   const g = $('#in-grade').value.trim().toUpperCase();
-  if (n.length < 3) { $('#in-name').classList.add('shake'); setTimeout(() => $('#in-name').classList.remove('shake'), 500); say('Escribe tu nombre para que tu profe sepa quién eres 🙂', 'warn'); return; }
-  S.name = n; S.grade = g; S.key = n.toLowerCase() + '|' + g; loadUser();
-  try { localStorage.setItem('factorizacion:ultimo', JSON.stringify({ n, g })); } catch (e) {}
+  const c = $('#in-code').value.trim();
+  if (n.length < 3 || !/\s/.test(n)) { bad($('#in-name')); say('Escribe tu <b>nombre y apellido</b> para que tu profe sepa quién eres 🙂', 'warn'); return; }
+  if (CODIGO_OBLIGATORIO && !c) { bad($('#in-code')); say('Escribe tu <b>código</b> (tu número en la lista del curso).', 'warn'); return; }
+  S.name = n; S.grade = g; S.code = c; S.key = n.toLowerCase() + '|' + g; loadUser();
+  try { localStorage.setItem('factorizacion:ultimo', JSON.stringify({ n, g, c })); } catch (e) {}
   MON.started = true;
   $('#chip-name').textContent = '👤 ' + n.split(' ')[0]; $('#chip-name').classList.remove('hidden');
   logEvent('ingreso', { resultado: RUTA.length ? 'ruta ' + RUTA.join(',') : '' }, true);
@@ -1083,11 +1240,13 @@ async function finishAct() {
     <div class="stars">${'★'.repeat(stars)}<span style="opacity:.25">${'★'.repeat(3 - stars)}</span></div>
     ${n ? `<p><b>${ok} de ${n}</b> al primer intento.</p>` : ''}
     ${subio ? `<p>Subiste a</p><span class="badge" style="background:${NIVEL_COL[after]}">Nivel ${NIVELES[after]}</span>` : ''}`,
-    [{ t: 'Volver al mapa', cls: 'btn ghost' }, { t: 'Siguiente →', cls: 'btn orange' }]).then(i => {
+    [{ t: 'Volver al mapa', cls: 'btn ghost' }].concat(a.gen && !FIJOS ? [{ t: '🔄 Más ejercicios', cls: 'btn' }] : []).concat([{ t: 'Siguiente →', cls: 'btn orange' }])).then(i => {
       if (subio) logEvent('subio_nivel', { resultado: NIVELES[after], nivel: NIVELES[after] }, true);
+      const mas = a.gen && !FIJOS && i === 1, sig = i === (a.gen && !FIJOS ? 2 : 1);
       CUR = null; renderMap();
       const nx = nextInRoute();
-      if (i === 1 && nx) openAct(SECCIONES.indexOf(nx.sec), nx.act); else show('scr-map');
+      if (mas) openAct(si, a);
+      else if (sig && nx) openAct(SECCIONES.indexOf(nx.sec), nx.act); else show('scr-map');
       pulse();
     });
 }
@@ -1108,6 +1267,7 @@ $('#btn-ayuda').onclick = () => {
   const ex = CUR && CUR.items && CUR.items[CUR.idx];
   logEvent('ayuda', { ejercicio: ex ? (ex.e || ex) : '', resultado: 'pidió ayuda' }, true);
   toast('✋ Le avisamos a tu profe. Mientras llega, mira la pista.');
+  esperarAviso();
   say('Tu profe ya sabe que necesitas ayuda. Mientras tanto, lee la pista y revisa paso por paso 🔎', 'warn');
 };
 
@@ -1240,7 +1400,7 @@ ENGINES.aprende = function (act) {
 /* =========================================================
    3) FACTOR COMÚN PASO A PASO (con casillas)
    ========================================================= */
-ENGINES.pasofc = act => runItems(act.items, pasoFC);
+ENGINES.pasofc = act => runItems(itemsFor(act), pasoFC);
 function pasoFC(e, i, done) {
   setVars(e);
   const T = splitTerms(e), G = gcfOf(T), Qs = T.map(t => divMono(t.m, G)), cs = T.map(t => Math.abs(t.m.c));
@@ -1339,7 +1499,7 @@ function pasoFC(e, i, done) {
 /* =========================================================
    4) TRINOMIO CUADRADO PERFECTO PASO A PASO
    ========================================================= */
-ENGINES.pasotcp = act => runItems(act.items, pasoTCP);
+ENGINES.pasotcp = act => runItems(itemsFor(act), pasoTCP);
 function pasoTCP(e, i, done) {
   setVars(e);
   const T = splitTerms(e), A = sqrtMono(T[0].m), B = sqrtMono(T[2].m), mid = T[1].m, sg = mid.c < 0 ? '-' : '+';
@@ -1405,7 +1565,7 @@ function pasoTCP(e, i, done) {
 /* =========================================================
    5) AGRUPACIÓN PASO A PASO
    ========================================================= */
-ENGINES.pasoag = act => runItems(act.items, pasoAG);
+ENGINES.pasoag = act => runItems(itemsFor(act), pasoAG);
 function pasoAG(it, i, done) {
   setVars(it.e); const errs = [];
   const s = stage(`<div class="card"><div class="small muted center">Ejercicio ${i + 1} · Factor común por agrupación</div><div class="expr"><span class="term" style="background:#DBEAFE">(${ALG.fmt(it.g[0])})</span> + <span class="term" style="background:#FDE7DD">(${ALG.fmt(it.g[1])})</span></div></div>`);
@@ -1449,7 +1609,7 @@ function pasoAG(it, i, done) {
 /* =========================================================
    6) BALDOSAS: arma el rectángulo o el cuadrado
    ========================================================= */
-ENGINES.baldosas = act => runItems(act.items, baldosas);
+ENGINES.baldosas = act => runItems(itemsFor(act), baldosas);
 function baldosas(it, i, done) {
   const H = it.p; const D = { a: 0, p: 1, b: 1, q: 0 }; const errs = []; let tries = 0;
   const isTCP = H.x2 && H.u;
@@ -1500,7 +1660,7 @@ function baldosas(it, i, done) {
 /* =========================================================
    7) EN TU CUADERNO: solo la respuesta final
    ========================================================= */
-ENGINES.cuaderno = act => runItems(act.items, cuadernoItem);
+ENGINES.cuaderno = act => runItems(itemsFor(act), cuadernoItem);
 function pistaPara(e) {
   const T = splitTerms(e), G = gcfOf(T);
   if (G.c > 1 || Object.keys(G.v).length) return `Empieza por el <b>factor común</b>: el MCD de los números es ${G.c}${Object.keys(G.v).length ? ' y también se repite ' + M(monoStr({ c: 1, v: G.v })) : ''}. Después mira si lo que queda es un cuadrado perfecto.`;
@@ -1550,7 +1710,7 @@ function cuadernoItem(it, i, done, opt = {}) {
 /* =========================================================
    8) ¿ES O NO ES TCP?
    ========================================================= */
-ENGINES.esono = act => runItems(act.items, esono);
+ENGINES.esono = act => runItems(itemsFor(act), esono);
 function explicaTCP(e) {
   const ts = ALG.P(e).terms();
   if (ts.length !== 3) return `Tiene ${ts.length} términos: le falta el término del medio (el doble producto).`;
@@ -1619,7 +1779,7 @@ function cazador(it, i, done) {
 }
 ENGINES.reto = act => {
   say('🏆 ¡Reto! Aquí se combinan las ideas. Sin afán: piensa y comprueba.', 'good');
-  runItems(act.items, (it, i, done) => it.t === 'cazador' ? cazador(it, i, done) : cuadernoItem(it, i, done, { titulo: `Reto ${i + 1} · 📒 En tu cuaderno` }));
+  runItems(itemsFor(act), (it, i, done) => it.t === 'cazador' ? cazador(it, i, done) : cuadernoItem(it, i, done, { titulo: `Reto ${i + 1} · 📒 En tu cuaderno` }));
 };
 
 /* =========================================================
@@ -1657,24 +1817,24 @@ ENGINES.contexto = () => {
    11) TICKET DE SALIDA (evaluación individual, un intento)
    ========================================================= */
 ENGINES.ticket = () => {
-  const items = [
+  const items = FIJOS ? [
     { t: 'c', e: '4x+12', f: '4(x+3)' },
     { t: 'c', e: 'x^2+8x+16', f: '(x+4)^2' },
     { t: 'o', q: 'Sofía dice que <span class="m">(x + 4)<sup>2</sup> = x<sup>2</sup> + 16</span>. ¿Tiene razón?', o: ['Sí, tiene razón', 'No: le falta el término 8x', 'No: es x² + 4x + 16'], a: 1 },
-    { t: 'd', q: 'Pregunta Superior: ¿cuál dibujo representa <span class="m">(x + 4)<sup>2</sup></span>?' }
-  ];
+    { t: 'd', k: 4, q: 'Pregunta Superior: ¿cuál dibujo representa <span class="m">(x + 4)<sup>2</sup></span>?' }
+  ] : GEN.ticket();
   let score = 0, bonus = false;
   say('🎟️ Ticket de salida: un solo intento por pregunta y sin pistas. ¡Muéstrale a tu profe lo que aprendiste!', 'good', 8000);
   runItems(items, (it, i, done) => {
     if (it.t === 'c') return cuadernoItem(it, i, r => { if (r.ok) score++; done(r); }, { titulo: `Pregunta ${i + 1} de 4`, sinPista: true, unIntento: true, silencio: true, sinCuaderno: true });
     if (it.t === 'o') {
       const s = stage(`<div class="card"><div class="small muted center">Pregunta 3 de 4</div><p style="font-size:20px" class="center">${it.q}</p><div class="opts" style="flex-direction:column;align-items:stretch">${it.o.map((o, k) => `<button class="opt txt" data-k="${k}">${o}</button>`).join('')}</div></div>`);
-      $$('[data-k]', s).forEach(b => b.onclick = () => { const ok = +b.dataset.k === it.a; if (ok) score++; $$('[data-k]', s).forEach(x => x.disabled = true); b.classList.add(ok ? 'good' : 'bad'); $$('[data-k]', s)[it.a].classList.add('good'); done({ ok, ejercicio: 'Ticket: Sofía (x+4)^2', respuesta: it.o[+b.dataset.k] }); });
+      $$('[data-k]', s).forEach(b => b.onclick = () => { const ok = +b.dataset.k === it.a; if (ok) score++; $$('[data-k]', s).forEach(x => x.disabled = true); b.classList.add(ok ? 'good' : 'bad'); $$('[data-k]', s)[it.a].classList.add('good'); done({ ok, ejercicio: 'Ticket: ' + plain(it.q), respuesta: it.o[+b.dataset.k] }); });
       return;
     }
-    const opts = shuffle([['ok', tilesSVG(1, 4, 1, 4, { X: 70, U: 15 })], ['no1', tilesSVG(1, 4, 1, 4, { X: 70, U: 15, missing: true })], ['no2', tilesSVG(1, 2, 1, 2, { X: 70, U: 15 })]]);
+    const kk = it.k || 4; const opts = shuffle([['ok', tilesSVG(1, kk, 1, kk, { X: 70, U: 15 })], ['no1', tilesSVG(1, kk, 1, kk, { X: 70, U: 15, missing: true })], ['no2', tilesSVG(1, kk - 1, 1, kk - 1, { X: 70, U: 15 })]]);
     const s = stage(`<div class="card center"><div class="small muted">Pregunta 4 de 4 · Bonificación</div><p style="font-size:19px">${it.q}</p><div class="row" style="justify-content:center">${opts.map(([k, svg]) => `<button class="opt" data-k="${k}" style="padding:6px;width:170px">${svg}</button>`).join('')}</div></div>`);
-    $$('[data-k]', s).forEach(b => b.onclick = () => { const ok = b.dataset.k === 'ok'; bonus = ok; $$('[data-k]', s).forEach(x => x.disabled = true); b.classList.add(ok ? 'good' : 'bad'); $('[data-k="ok"]', s).classList.add('good'); done({ ok, ejercicio: 'Ticket: dibujo de (x+4)^2', respuesta: b.dataset.k }); });
+    $$('[data-k]', s).forEach(b => b.onclick = () => { const ok = b.dataset.k === 'ok'; bonus = ok; $$('[data-k]', s).forEach(x => x.disabled = true); b.classList.add(ok ? 'good' : 'bad'); $('[data-k="ok"]', s).classList.add('good'); done({ ok, ejercicio: 'Ticket: dibujo de (x+' + kk + ')^2', respuesta: b.dataset.k }); });
   });
   // al terminar: nivel del ticket
   const fin = finishAct;
@@ -1697,8 +1857,9 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#brand').innerHTML = mascotSVG() + '<span>Factorización</span>';
   $('#hero-mascot').innerHTML = mascotSVG(); $('#dock-mascot').innerHTML = mascotSVG();
   $('#route-welcome').innerHTML = routeHTML();
-  try { const u = JSON.parse(localStorage.getItem('factorizacion:ultimo') || 'null'); if (u) { $('#in-name').value = u.n; $('#in-grade').value = u.g; } } catch (e) {}
+  try { const u = JSON.parse(localStorage.getItem('factorizacion:ultimo') || 'null'); if (u) { $('#in-name').value = u.n; $('#in-grade').value = u.g; $('#in-code').value = u.c || ''; } } catch (e) {}
   if (Q.get('grado')) $('#in-grade').value = Q.get('grado').toUpperCase();
+  if (CODIGO_OBLIGATORIO) $('#lbl-code').textContent = 'Código (tu número en la lista) *';
   if (!MON.url) $('#notice').innerHTML = '🔎 Tu avance se guarda en este dispositivo. (La conexión con tu profe no está activada en este enlace).';
   $('#btn-start').onclick = startApp;
   $('#in-name').addEventListener('keydown', e => { if (e.key === 'Enter') startApp(); });
