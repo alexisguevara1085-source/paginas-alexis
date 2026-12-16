@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor docente · En vivo</title>
+<meta name="theme-color" content="#12304A">
+<style>
+:root{--navy:#12304A;--teal:#0E7C86;--orange:#F26B38;--gold:#FFC145;--red:#E11D48;--ok:#16A34A;--amber:#F59E0B;--light:#EEF6F7;--ink:#1B2A3A;--muted:#5B6B7A;--line:#D5DEE6;
+  --font:"Nunito","Segoe UI",Roboto,system-ui,sans-serif;--shadow:0 8px 24px rgba(18,48,74,.10)}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--ink);background:#F3F7F9}
+button{font-family:inherit;cursor:pointer;border:none}
+.hidden{display:none!important}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20}
+header .in{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;display:flex;align-items:center;gap:8px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:999px}
+.live i{width:9px;height:9px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:ping 1.6s infinite}
+.live.off i{background:#F59E0B;animation:none}
+@keyframes ping{to{box-shadow:0 0 0 10px rgba(34,197,94,0)}}
+.grow{flex:1}
+.hb{background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;font-size:14px}
+.hb:hover{background:rgba(255,255,255,.24)}
+.hb.on{background:var(--gold);color:var(--navy)}
+main{max-width:1400px;margin:0 auto;padding:14px 16px 60px}
+.card{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:14px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+select,input.t{padding:9px 10px;border-radius:10px;border:2px solid var(--line);font-family:inherit;font-size:14px;font-weight:700;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:12px;border-top:5px solid var(--line)}
+.kpi b{display:block;font-size:30px;line-height:1.1}
+.kpi span{font-size:13px;color:var(--muted);font-weight:700}
+.layout{display:grid;grid-template-columns:1fr 340px;gap:14px}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.st{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:11px 12px;border-left:7px solid var(--line);position:relative;transition:transform .2s}
+.st.trabajando{border-left-color:var(--ok)}
+.st.fuera{border-left-color:var(--amber);background:#FFFBEB}
+.st.inactivo{border-left-color:#FCD34D}
+.st.salio,.st.sinconexion{border-left-color:#94A3B8;opacity:.72}
+.st.ayuda{border-left-color:var(--red);box-shadow:0 0 0 3px rgba(225,29,72,.25),var(--shadow);animation:alertp 1.6s infinite}
+@keyframes alertp{50%{box-shadow:0 0 0 6px rgba(225,29,72,.12),var(--shadow)}}
+.st .nm{font-weight:900;font-size:16px;color:var(--navy);display:flex;gap:6px;align-items:center}
+.st .gr{font-size:12px;color:var(--muted);font-weight:800}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:900;color:#fff;margin:6px 0 4px}
+.p-trabajando{background:var(--ok)} .p-fuera{background:var(--amber)} .p-inactivo{background:#EAB308} .p-salio{background:#94A3B8} .p-sinconexion{background:#64748B} .p-ayuda{background:var(--red)}
+.st .where{font-size:13px;color:var(--ink);font-weight:700;min-height:18px}
+.st .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:7px;text-align:center}
+.st .nums div{background:var(--light);border-radius:8px;padding:4px 2px;font-size:11px;color:var(--muted);font-weight:700}
+.st .nums b{display:block;font-size:16px;color:var(--navy)}
+.lv{position:absolute;top:10px;right:10px;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;color:#fff}
+.bar{height:6px;border-radius:999px;background:#E2E8F0;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#22C55E)}
+.feed{max-height:520px;overflow:auto;display:flex;flex-direction:column;gap:7px}
+.ev{display:flex;gap:9px;align-items:flex-start;padding:8px 9px;border-radius:10px;background:var(--light);font-size:13px;animation:inn .4s}
+@keyframes inn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.ev .ic{font-size:17px}
+.ev .tm{margin-left:auto;color:var(--muted);font-size:11px;white-space:nowrap}
+.ev.rojo{background:#FFE4E6}.ev.ambar{background:#FEF3C7}.ev.verde{background:#DCFCE7}
+h2{font-size:17px;margin:4px 0 10px;color:var(--navy)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 8px}
+.tab{padding:8px 12px;border-radius:10px;background:#fff;font-weight:800;color:var(--navy);box-shadow:var(--shadow)}
+.tab.on{background:var(--navy);color:#fff}
+.hbar{display:grid;grid-template-columns:200px 1fr 40px;gap:8px;align-items:center;margin:5px 0;font-size:14px;font-weight:700}
+.hbar .b{height:16px;border-radius:6px;background:#E2E8F0;overflow:hidden}.hbar .b i{display:block;height:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{background:var(--light);font-size:12px;color:var(--muted)}
+.analisis{background:linear-gradient(135deg,#ECFEFF,#FFF7ED);border:2px solid #A5F3FC;border-radius:16px;padding:14px;margin-top:12px;font-size:15px;line-height:1.5}
+.ov{position:fixed;inset:0;background:rgba(9,25,40,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:18px;max-width:720px;width:100%;padding:20px;max-height:90vh;overflow:auto}
+.btn{background:var(--teal);color:#fff;padding:11px 16px;border-radius:12px;font-weight:900;font-size:15px}
+.btn.o{background:var(--orange)} .btn.g{background:#fff;color:var(--navy);border:2px solid var(--line)}
+textarea{width:100%;min-height:260px;border-radius:12px;border:2px solid var(--line);padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.setup{max-width:620px;margin:30px auto}
+.setup label{display:block;font-weight:800;margin:10px 0 4px;color:var(--muted);font-size:14px}
+.setup input{width:100%}
+.demo{background:#FEF3C7;color:#7C2D12;border-radius:12px;padding:8px 12px;font-weight:800;margin-bottom:10px}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;font-weight:800;z-index:60;box-shadow:var(--shadow);animation:inn .3s;max-width:360px}
+.empty{color:var(--muted);text-align:center;padding:30px;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>📊 Monitor docente <span class="live off" id="live"><i></i><span id="live-t">sin conectar</span></span></h1>
+  <div class="grow"></div>
+  <button class="hb" id="b-proy" title="Ocultar los nombres para proyectar">🖥️ Proyección</button>
+  <button class="hb" id="b-son" title="Sonido en las alertas">🔕</button>
+  <button class="hb" id="b-excel">⬇️ Excel</button>
+  <button class="hb" id="b-mail">✉️ A mi correo</button>
+  <button class="hb" id="b-claude">🤖 Análisis para Claude</button>
+  <button class="hb" id="b-conf">⚙️</button>
+</div></header>
+
+<main>
+  <section id="setup" class="setup card hidden">
+    <h2>Conectar el monitor con tu hoja</h2>
+    <p class="muted">Pega la URL de tu Apps Script (termina en <b>/exec</b>) y tu <b>clave</b> (la muestra la función <i>configurar</i> o el menú “📊 Monitor docente → Ver mi clave”). Se guardan solo en este computador.</p>
+    <label>URL de la aplicación web</label><input class="t" id="in-url" placeholder="https://script.google.com/macros/s/…/exec">
+    <label>Clave del monitor</label><input class="t" id="in-clave" placeholder="Ej.: K7Q2MZ">
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn" id="b-conectar">Conectar</button><button class="btn g" id="b-demo">Ver una demostración</button></div>
+  </section>
+
+  <section id="dash" class="hidden">
+    <div class="demo hidden" id="demo-note">🎭 Modo demostración: estudiantes simulados para practicar. Ningún dato es real.</div>
+    <div class="filters">
+      <select id="f-app"><option value="">Todas las apps</option></select>
+      <select id="f-grado"><option value="">Todos los grados</option></select>
+      <select id="f-horas"><option value="1">Última hora</option><option value="3">Últimas 3 horas</option><option value="12" selected>Hoy (12 h)</option><option value="168">Esta semana</option></select>
+      <span class="muted" style="font-size:13px;font-weight:700" id="upd"></span>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="layout">
+      <div><div class="grid" id="grid"></div><div class="empty hidden" id="empty">Todavía no hay estudiantes conectados. Cuando entren a la app, aparecerán aquí. 👀</div></div>
+      <aside class="card"><h2>🔔 Alertas en vivo</h2><div class="feed" id="feed"></div></aside>
+    </div>
+    <div class="analisis" id="analisis"></div>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-t="errores">❗ Errores frecuentes</button>
+      <button class="tab" data-t="ejercicios">📝 Ejercicios difíciles</button>
+      <button class="tab" data-t="niveles">🏅 Niveles</button>
+      <button class="tab" data-t="falta">🙋 ¿Quién falta?</button>
+      <button class="tab" data-t="registro">📜 Registro</button>
+    </div>
+    <div class="card" id="tabbox"></div>
+  </section>
+</main>
+
+<script>
+/* =========================================================
+   MONITOR DOCENTE · Prof. Gilber Alexis Guevara Matabanchoy
+   Lee en tiempo real la hoja central (Apps Script) de todas las apps.
+   Enlace directo: monitor.html?url=URL&clave=CLAVE   ·   Demostración: monitor.html?demo=1
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/\^4/g, '⁴').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const Q = new URLSearchParams(location.search);
+const CFG = { url: Q.get('url') || localStorage.getItem('monitor:url') || '', clave: Q.get('clave') || localStorage.getItem('monitor:clave') || '', demo: Q.get('demo') === '1' };
+const ST = { data: null, seen: new Set(), proy: false, sonido: false, tab: 'errores', ok: false, lastOk: 0, first: true };
+const NIV = ['Inicial', 'Esperado básico', 'Esperado alto', 'Superior'], NIVC = { 'Inicial': '#7DB6F7', 'Esperado básico': '#16A34A', 'Esperado alto': '#F26B38', 'Superior': '#E11D48' };
+
+/* ---------- Conexión (JSONP: funciona desde GitHub Pages o desde el computador) ---------- */
+function jsonp(params) {
+  return new Promise((res, rej) => {
+    const cb = 'mon_' + Math.random().toString(36).slice(2);
+    const s = document.createElement('script');
+    const t = setTimeout(() => { clean(); rej(new Error('tiempo')); }, 15000);
+    function clean() { clearTimeout(t); delete window[cb]; s.remove(); }
+    window[cb] = d => { clean(); res(d); };
+    const q = new URLSearchParams(Object.assign({ clave: CFG.clave, callback: cb, _: Date.now() }, params));
+    s.src = CFG.url + (CFG.url.includes('?') ? '&' : '?') + q;
+    s.onerror = () => { clean(); rej(new Error('red')); };
+    document.head.appendChild(s);
+  });
+}
+async function tick() {
+  try {
+    const d = CFG.demo ? DEMO.estado() : await jsonp({ accion: 'estado', horas: $('#f-horas').value });
+    if (!d.ok) { setLive(false, d.error === 'clave' ? 'clave incorrecta' : 'error'); if (d.error === 'clave') showSetup(); return; }
+    ST.data = d; ST.ok = true; ST.lastOk = Date.now(); setLive(true, CFG.demo ? 'demostración' : 'en vivo');
+    render();
+  } catch (e) { setLive(false, 'reintentando…'); }
+}
+function setLive(on, t) { $('#live').classList.toggle('off', !on); $('#live-t').textContent = t; }
+
+/* ---------- Estado de cada estudiante ---------- */
+function ago(ms) { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? s + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : Math.round(s / 3600) + ' h'; }
+function students() {
+  const d = ST.data, now = Date.parse(d.ahora) + (Date.now() - ST.lastOk);
+  const app = $('#f-app').value, gr = $('#f-grado').value;
+  const evs = d.eventos || [];
+  return d.presencia.filter(p => p.estudiante && (!app || p.app === app) && (!gr || String(p.grado) === gr)).map(p => {
+    const mine = evs.filter(e => e.sesion === p.sesion);
+    const lastAyuda = mine.filter(e => e.evento === 'ayuda' || e.evento === 'atasco').pop();
+    const lastOut = mine.filter(e => e.evento === 'salio_app').pop();
+    const age = now - Date.parse(p.ultimo);
+    let k = 'trabajando', label = 'Trabajando';
+    if (p.estado === 'salió') { k = 'salio'; label = 'Salió de la app'; }
+    else if (age > 120000) { k = 'sinconexion'; label = 'Sin conexión hace ' + ago(age); }
+    else if (p.estado === 'fuera') { k = 'fuera'; label = 'En otra app' + (lastOut ? ' hace ' + ago(now - Date.parse(lastOut.fecha)) : ''); }
+    else if (p.estado === 'inactivo') { k = 'inactivo'; label = 'Sin actividad'; }
+    const ayuda = lastAyuda && now - Date.parse(lastAyuda.fecha) < 5 * 60000 && !mine.some(e => e.evento === 'respuesta' && Number(e.acierto) > 0 && Date.parse(e.fecha) > Date.parse(lastAyuda.fecha));
+    const resp = mine.filter(e => e.evento === 'respuesta');
+    const acc = resp.length ? resp.reduce((s, e) => s + (Number(e.acierto) || 0), 0) / resp.length : null;
+    return Object.assign({}, p, { k, label, ayuda, ayudaEj: lastAyuda && lastAyuda.ejercicio, age, acc, nresp: resp.length || Number(p.respondidas) || 0 });
+  });
+}
+const orden = { ayuda: 0, fuera: 1, inactivo: 2, trabajando: 3, sinconexion: 4, salio: 5 };
+function alias(list) { const m = {}; [...new Set(list.map(s => s.estudiante))].sort().forEach((n, i) => m[n] = 'Estudiante ' + (i + 1)); return m; }
+
+/* ---------- Pintar ---------- */
+function render() {
+  const d = ST.data;
+  fillSelect('#f-app', [...new Set(d.presencia.map(p => p.app).filter(Boolean))]);
+  fillSelect('#f-grado', [...new Set(d.presencia.map(p => String(p.grado)).filter(Boolean))].sort());
+  const ss = students(); const al = alias(ss); const name = s => ST.proy ? al[s.estudiante] : s.estudiante;
+  const c = k => ss.filter(s => s.k === k).length;
+  const evs = (d.eventos || []).filter(e => (!$('#f-app').value || e.app === $('#f-app').value) && (!$('#f-grado').value || String(e.grado) === $('#f-grado').value));
+  const resp = evs.filter(e => e.evento === 'respuesta'); const acc = resp.length ? resp.reduce((s, e) => s + (Number(e.acierto) || 0), 0) / resp.length : 0;
+  const k = [['🟢', c('trabajando'), 'Trabajando en la app', '#16A34A'], ['🟡', c('fuera'), 'En otra app', '#F59E0B'], ['😴', c('inactivo'), 'Sin actividad', '#EAB308'],
+    ['⚪', c('salio') + c('sinconexion'), 'Salieron o sin conexión', '#94A3B8'], ['✋', ss.filter(s => s.ayuda).length, 'Piden ayuda ahora', '#E11D48'],
+    ['📝', resp.length, 'Respuestas', '#0E7C86'], ['🎯', resp.length ? Math.round(acc * 100) + '%' : '–', 'Acierto', '#F26B38']];
+  $('#kpis').innerHTML = k.map(([i, v, l, col]) => `<div class="kpi" style="border-top-color:${col}"><b>${i} ${v}</b><span>${l}</span></div>`).join('');
+  const sorted = ss.sort((a, b) => (orden[a.ayuda ? 'ayuda' : a.k] - orden[b.ayuda ? 'ayuda' : b.k]) || a.estudiante.localeCompare(b.estudiante));
+  $('#empty').classList.toggle('hidden', sorted.length > 0);
+  $('#grid').innerHTML = sorted.map(s => {
+    const pct = s.nresp ? Math.round(100 * (s.acc ?? (Number(s.correctas) || 0) / s.nresp)) : 0;
+    return `<div class="st ${s.k} ${s.ayuda ? 'ayuda' : ''}">
+      ${s.nivel ? `<span class="lv" style="background:${NIVC[s.nivel] || '#64748B'}">${esc(s.nivel)}</span>` : ''}
+      <div class="nm">${/celular|tableta/.test(s.dispositivo) ? '📱' : '💻'} ${esc(name(s))}</div>
+      <div class="gr">${esc(s.grado)} · ${esc(s.app)}</div>
+      <span class="pill p-${s.ayuda ? 'ayuda' : s.k}">${s.ayuda ? '✋ Pide ayuda' + (s.ayudaEj ? ' · ' + esc(s.ayudaEj) : '') : esc(s.label)}</span>
+      <div class="where">${esc(s.seccion || '')}${s.actividad ? ' › ' + esc(s.actividad) : ''}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="nums"><div><b>${s.nresp}</b>respuestas</div><div><b>${s.nresp ? pct + '%' : '–'}</b>acierto</div><div><b>${Math.floor((Number(s.tiempoActivo) || 0) / 60)}'</b>en la app</div></div>
+      <div class="nums"><div><b>${Number(s.vecesFuera) || 0}</b>veces fuera</div><div><b>${ago((Number(s.tiempoFuera) || 0) * 1000)}</b>fuera</div><div><b>${Number(s.ayudas) || 0}</b>ayudas</div></div>
+    </div>`;
+  }).join('');
+  feed(evs, name);
+  $('#analisis').innerHTML = analisis(ss, evs, name);
+  renderTab(ss, evs, name);
+  $('#upd').textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-CO');
+  ST.first = false;
+}
+function fillSelect(sel, vals) { const s = $(sel), cur = s.value; const first = s.options[0].outerHTML; s.innerHTML = first + vals.map(v => `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join(''); }
+const EVI = { ingreso: ['👋', 'verde', 'entró a la app'], salio_app: ['🟡', 'ambar', 'salió a otra app'], volvio_app: ['↩️', '', 'volvió a la app'], salida: ['🚪', '', 'cerró la app'],
+  ayuda: ['✋', 'rojo', 'pidió ayuda'], atasco: ['🧩', 'rojo', 'se atascó (2 intentos fallidos)'], ticket: ['🎟️', 'verde', 'entregó el ticket'], subio_nivel: ['⭐', 'verde', 'subió de nivel'], actividad_completa: ['🏁', 'verde', 'terminó una actividad'] };
+function feed(evs, name) {
+  const imp = evs.filter(e => EVI[e.evento]).slice(-60).reverse();
+  const now = Date.now();
+  $('#feed').innerHTML = imp.length ? imp.map(e => { const [ic, cl, tx] = EVI[e.evento];
+    return `<div class="ev ${cl}"><span class="ic">${ic}</span><div><b>${esc(name(e))}</b> ${tx}${e.evento === 'volvio_app' && e.tiempo ? ` (estuvo fuera ${ago(e.tiempo * 1000)})` : ''}${e.ejercicio ? ` · <i>${esc(e.ejercicio)}</i>` : ''}${e.evento === 'ticket' ? ` · ${esc(e.resultado)} · ${esc(e.nivel)}` : ''}${e.evento === 'subio_nivel' ? ` a <b>${esc(e.resultado)}</b>` : ''}</div><span class="tm">${new Date(e.fecha).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}</span></div>`; }).join('') : '<div class="empty">Sin alertas todavía.</div>';
+  // avisos nuevos
+  imp.slice().reverse().forEach(e => { const key = e.sesion + e.evento + e.fecha; if (ST.seen.has(key)) return; ST.seen.add(key);
+    if (!ST.first && ['ayuda', 'atasco', 'salio_app'].includes(e.evento)) { toast(`${EVI[e.evento][0]} ${name(e)} ${EVI[e.evento][2]}`); beep(); } });
+}
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4500); }
+function beep() { if (!ST.sonido) return; try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = .06; o.connect(g); g.connect(a.destination); o.start(); setTimeout(() => { o.stop(); a.close(); }, 160); } catch (e) {} }
+
+/* ---------- Análisis automático ---------- */
+function conteo(arr) { const m = {}; arr.forEach(x => { if (x) m[x] = (m[x] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); }
+const CONSEJO = { 'linealización': 'retomar en el tablero que (a + b)² ≠ a² + b² (el sándwich sin relleno)', 'olvidó el 1': 'recordar que un término igual al factor deja 1', 'MCD incompleto': 'insistir en sacar el MCD más grande', 'signo del binomio': 'repasar que el signo del binomio es el del término del medio', 'raíz mal sacada': 'practicar raíces de monomios (√4x² = 2x)', 'no dividió todos los términos': 'pedir que comprueben multiplicando', 'reconocer TCP': 'repasar los tres chequeos del TCP' };
+function analisis(ss, evs, name) {
+  if (!ss.length) return '🤖 <b>Análisis automático:</b> aparecerá cuando los estudiantes empiecen a trabajar.';
+  const resp = evs.filter(e => e.evento === 'respuesta'); const errs = conteo(resp.flatMap(e => String(e.error || '').split(', ')));
+  const fuera = ss.filter(s => s.k === 'fuera'), ayuda = ss.filter(s => s.ayuda), inact = ss.filter(s => s.k === 'inactivo');
+  const bajos = ss.filter(s => s.nresp >= 3 && (s.acc ?? 1) < .5);
+  let t = `🤖 <b>Análisis automático:</b> ${ss.filter(s => s.k === 'trabajando').length} de ${ss.length} estudiantes están trabajando en este momento. `;
+  if (errs.length) t += `El error más frecuente es <b>${esc(errs[0][0])}</b> (${errs[0][1]} ${errs[0][1] === 1 ? 'vez' : 'veces'})${CONSEJO[errs[0][0]] ? ': conviene ' + CONSEJO[errs[0][0]] : ''}. `;
+  if (ayuda.length) t += `Piden ayuda: <b>${ayuda.map(s => esc(name(s))).join(', ')}</b>. `;
+  if (fuera.length) t += `Están en otra aplicación: <b>${fuera.map(s => esc(name(s))).join(', ')}</b>. `;
+  if (inact.length) t += `Sin actividad hace más de 90 s: ${inact.map(s => esc(name(s))).join(', ')}. `;
+  if (bajos.length) t += `Con menos del 50 % de acierto (conviene acompañarlos): ${bajos.map(s => esc(name(s))).join(', ')}.`;
+  return t;
+}
+/* ---------- Pestañas ---------- */
+function hbars(rows, col) { const mx = Math.max(1, ...rows.map(r => r[1])); return rows.map(([l, v]) => `<div class="hbar"><span>${esc(l)}</span><span class="b"><i style="width:${100 * v / mx}%;background:${col}"></i></span><b>${v}</b></div>`).join('') || '<div class="empty">Sin datos todavía.</div>'; }
+function renderTab(ss, evs, name) {
+  const resp = evs.filter(e => e.evento === 'respuesta'); let h = '';
+  if (ST.tab === 'errores') h = '<h2>Errores más frecuentes</h2>' + hbars(conteo(resp.flatMap(e => String(e.error || '').split(', '))).slice(0, 10), '#E11D48');
+  if (ST.tab === 'ejercicios') {
+    const m = {}; resp.forEach(e => { if (!e.ejercicio) return; const o = m[e.ejercicio] || (m[e.ejercicio] = { n: 0, mal: 0 }); o.n++; if (!(Number(e.acierto) >= 1)) o.mal++; });
+    const rows = Object.entries(m).filter(([, o]) => o.mal).sort((a, b) => b[1].mal / b[1].n - a[1].mal / a[1].n).slice(0, 10).map(([k, o]) => [k + ` (${o.mal}/${o.n})`, Math.round(100 * o.mal / o.n)]);
+    h = '<h2>Ejercicios con más errores (% de intentos con error)</h2>' + hbars(rows, '#F59E0B');
+  }
+  if (ST.tab === 'niveles') { const c = NIV.map(n => [n, ss.filter(s => s.nivel === n).length]); h = '<h2>Nivel actual de cada estudiante</h2>' + c.map(([n, v]) => `<div class="hbar"><span>${n}</span><span class="b"><i style="width:${100 * v / Math.max(1, ss.length)}%;background:${NIVC[n]}"></i></span><b>${v}</b></div>`).join(''); }
+  if (ST.tab === 'falta') {
+    const lista = (ST.data.lista || []).filter(l => !/^\(/.test(l.estudiante) && (!$('#f-grado').value || l.grado === $('#f-grado').value));
+    const dentro = new Set(ss.map(s => s.estudiante.toLowerCase().trim()));
+    const faltan = lista.filter(l => !dentro.has(l.estudiante.toLowerCase().trim()));
+    h = '<h2>¿Quién falta por entrar?</h2>' + (lista.length ? (faltan.length ? faltan.map(f => `<span class="pill p-salio" style="margin:3px">${esc(ST.proy ? '•••' : f.estudiante)}</span>`).join('') : '<div class="empty">¡Están todos! 🎉</div>') : '<p class="muted">Escribe los nombres de tu curso en la hoja <b>Lista del curso</b> para ver quién falta.</p>');
+  }
+  if (ST.tab === 'registro') h = '<h2>Últimos eventos</h2><div style="overflow:auto;max-height:420px"><table><tr><th>Hora</th><th>Estudiante</th><th>Evento</th><th>Actividad</th><th>Ejercicio</th><th>Respuesta</th><th>Resultado</th><th>Error</th></tr>' +
+    evs.slice(-120).reverse().map(e => `<tr><td>${new Date(e.fecha).toLocaleTimeString('es-CO')}</td><td>${esc(name(e))}</td><td>${esc(e.evento)}</td><td>${esc(e.leccion)}</td><td>${esc(e.ejercicio)}</td><td>${esc(e.respuesta)}</td><td>${esc(e.resultado)}</td><td>${esc(e.error)}</td></tr>`).join('') + '</table></div>';
+  $('#tabbox').innerHTML = h;
+}
+$$('#tabs .tab').forEach(t => t.onclick = () => { ST.tab = t.dataset.t; $$('#tabs .tab').forEach(x => x.classList.toggle('on', x === t)); if (ST.data) render(); });
+
+/* ---------- Excel, correo y Claude ---------- */
+function loadXLSX() { return window.XLSX ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+function resumenPorEstudiante(regs, pres) {
+  const m = {};
+  regs.forEach(r => { if (!r.estudiante) return; const k = r.estudiante + '|' + r.grado; const o = m[k] || (m[k] = { Estudiante: r.estudiante, Grado: r.grado, Apps: new Set(), Respuestas: 0, ac: 0, 'Pidió ayuda': 0, 'Veces fuera de la app': 0, errores: [], Ticket: '', Nivel: '' });
+    o.Apps.add(r.app); if (r.evento === 'respuesta') { o.Respuestas++; o.ac += Number(r.acierto) || 0; if (r.error) o.errores.push(...String(r.error).split(', ')); }
+    if (r.evento === 'ayuda' || r.evento === 'atasco') o['Pidió ayuda']++; if (r.evento === 'salio_app') o['Veces fuera de la app']++;
+    if (r.evento === 'ticket') { o.Ticket = r.resultado; o.Nivel = r.nivel; } });
+  return Object.values(m).map(o => { const t = (pres || []).filter(p => p.estudiante === o.Estudiante && String(p.grado) === String(o.Grado)).reduce((s, p) => s + (Number(p.tiempoActivo) || 0), 0);
+    return { Estudiante: o.Estudiante, Grado: o.Grado, Apps: [...o.Apps].join(', '), Respuestas: o.Respuestas, '% acierto': o.Respuestas ? Math.round(100 * o.ac / o.Respuestas) : '', 'Minutos en la app': Math.round(t / 60), 'Veces fuera de la app': o['Veces fuera de la app'], 'Pidió ayuda': o['Pidió ayuda'], 'Error más frecuente': (conteo(o.errores)[0] || [''])[0], Ticket: o.Ticket, Nivel: o.Nivel }; })
+    .sort((a, b) => a.Estudiante.localeCompare(b.Estudiante));
+}
+$('#b-excel').onclick = async () => {
+  try {
+    toast('Preparando el Excel…');
+    const r = CFG.demo ? { ok: true, registros: ST.data.eventos } : await jsonp({ accion: 'registros', horas: $('#f-horas').value });
+    if (!r.ok) return toast('No se pudo leer la hoja.');
+    const regs = r.registros, pres = ST.data ? ST.data.presencia : [];
+    const resumen = resumenPorEstudiante(regs, pres);
+    const fecha = new Date().toISOString().slice(0, 10);
+    try {
+      await loadXLSX();
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(resumen), 'Resumen por estudiante');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(regs.map(e => ({ Fecha: new Date(e.fecha).toLocaleString('es-CO'), App: e.app, Evento: e.evento, Estudiante: e.estudiante, Grado: e.grado, Sección: e.seccion, Actividad: e.leccion, Nivel: e.nivel, Resultado: e.resultado, Acierto: e.acierto, Ejercicio: e.ejercicio, Respuesta: e.respuesta, 'Tipo de error': e.error, 'Tiempo (s)': e.tiempo }))), 'Registros');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pres.map(p => ({ Estudiante: p.estudiante, Grado: p.grado, App: p.app, Dispositivo: p.dispositivo, Estado: p.estado, 'Minutos activo': Math.round((Number(p.tiempoActivo) || 0) / 60), 'Veces fuera': p.vecesFuera, 'Segundos fuera': p.tiempoFuera, Respondidas: p.respondidas, Correctas: p.correctas, Nivel: p.nivel }))), 'Presencia');
+      XLSX.writeFile(wb, `Reporte_clase_${fecha}.xlsx`);
+    } catch (e) {
+      const cols = Object.keys(resumen[0] || { Estudiante: '' });
+      const csv = [cols.join(';'), ...resumen.map(o => cols.map(c => `"${String(o[c] ?? '').replace(/"/g, '""')}"`).join(';'))].join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = `Reporte_clase_${fecha}.csv`; a.click();
+    }
+  } catch (e) { toast('No se pudo generar el reporte.'); }
+};
+$('#b-mail').onclick = async () => {
+  if (CFG.demo) return toast('En la demostración no se envían correos.');
+  toast('Enviando el Excel a tu correo…');
+  try { const r = await jsonp({ accion: 'correo' }); toast(r.ok ? '✉️ Enviado a ' + r.enviado : 'No se pudo enviar.'); } catch (e) { toast('No se pudo enviar (revisa los permisos del script).'); }
+};
+$('#b-claude').onclick = () => {
+  if (!ST.data) return;
+  const ss = students(); const al = alias(ss); const evs = ST.data.eventos || []; const resp = evs.filter(e => e.evento === 'respuesta');
+  const filas = ss.map(s => `- ${al[s.estudiante]} (${s.grado}): ${s.nresp} respuestas, ${s.acc != null ? Math.round(100 * s.acc) + '% acierto' : 'sin respuestas'}, ${Math.round((Number(s.tiempoActivo) || 0) / 60)} min en la app, ${Number(s.vecesFuera) || 0} veces fuera de la app, nivel: ${s.nivel || 'sin dato'}, errores: ${conteo(resp.filter(e => e.sesion === s.sesion).flatMap(e => String(e.error || '').split(', '))).map(([k, v]) => k + ' ×' + v).join('; ') || 'ninguno'}`).join('\n');
+  const ej = {}; resp.forEach(e => { if (!e.ejercicio) return; const o = ej[e.ejercicio] || (ej[e.ejercicio] = [0, 0]); o[0]++; if (!(Number(e.acierto) >= 1)) o[1]++; });
+  const prompt = `Eres un asesor pedagógico de matemáticas. Analiza los datos de mi clase (grado 9.°, tema: factorización: factor común y trinomio cuadrado perfecto) que registró mi aplicación. Los nombres están anonimizados.
+
+Quiero:
+1. Un diagnóstico del grupo en 5 líneas.
+2. Los 3 errores conceptuales más importantes y cómo los abordo mañana en 10 minutos (con un ejemplo para el tablero).
+3. Qué estudiantes necesitan acompañamiento y qué actividad les propongo a cada grupo (por niveles: Inicial, Esperado básico, Esperado alto, Superior).
+4. Qué indican los datos de atención (tiempo en la app y salidas a otras aplicaciones) y qué ajuste haría en la dinámica.
+5. Un mensaje breve y positivo para las familias.
+
+DATOS POR ESTUDIANTE
+${filas}
+
+ERRORES MÁS FRECUENTES DEL GRUPO
+${conteo(resp.flatMap(e => String(e.error || '').split(', '))).slice(0, 8).map(([k, v]) => `- ${k}: ${v}`).join('\n') || '- (sin errores registrados)'}
+
+EJERCICIOS (intentos con error / intentos)
+${Object.entries(ej).sort((a, b) => b[1][1] - a[1][1]).slice(0, 10).map(([k, [n, m]]) => `- ${k}: ${m}/${n}`).join('\n') || '- (sin datos)'}`;
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = `<div class="modal"><h2>🤖 Análisis para Claude</h2><p class="muted">Copia este texto y pégalo en Claude. Los nombres van anonimizados (Estudiante 1, 2…).</p><textarea id="ta"></textarea><div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn o" id="cp">📋 Copiar</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener" style="text-decoration:none">Abrir Claude</a><button class="btn g" id="cl">Cerrar</button></div></div>`;
+  document.body.appendChild(ov); $('#ta', ov).value = prompt;
+  $('#cp', ov).onclick = () => { $('#ta', ov).select(); (navigator.clipboard ? navigator.clipboard.writeText(prompt) : Promise.reject()).then(() => toast('Copiado ✓'), () => { document.execCommand('copy'); toast('Copiado ✓'); }); };
+  $('#cl', ov).onclick = () => ov.remove();
+};
+$('#b-proy').onclick = () => { ST.proy = !ST.proy; $('#b-proy').classList.toggle('on', ST.proy); if (ST.data) render(); };
+$('#b-son').onclick = () => { ST.sonido = !ST.sonido; $('#b-son').textContent = ST.sonido ? '🔔' : '🔕'; $('#b-son').classList.toggle('on', ST.sonido); };
+$('#b-conf').onclick = showSetup;
+['#f-app', '#f-grado'].forEach(s => $(s).onchange = () => ST.data && render());
+$('#f-horas').onchange = tick;
+function showSetup() { $('#setup').classList.remove('hidden'); $('#dash').classList.add('hidden'); $('#in-url').value = CFG.url; $('#in-clave').value = CFG.clave; }
+$('#b-conectar').onclick = () => {
+  CFG.url = $('#in-url').value.trim(); CFG.clave = $('#in-clave').value.trim().toUpperCase(); CFG.demo = false;
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(CFG.url)) return toast('La URL debe ser la de tu Apps Script (script.google.com/…/exec).');
+  localStorage.setItem('monitor:url', CFG.url); localStorage.setItem('monitor:clave', CFG.clave); start();
+};
+$('#b-demo').onclick = () => { CFG.demo = true; start(); };
+function start() { $('#setup').classList.add('hidden'); $('#dash').classList.remove('hidden'); $('#demo-note').classList.toggle('hidden', !CFG.demo); ST.first = true; ST.seen.clear(); tick(); }
+
+/* ---------- Demostración: una clase simulada ---------- */
+const DEMO = (() => {
+  const nombres = ['Ana Sofía Bravo', 'Luis Ortega', 'Mateo Rosero', 'Valentina Pérez', 'Samuel Díaz', 'Isabella Castro', 'Juan José Mora', 'Mariana López', 'Santiago Ruiz', 'Daniela Muñoz', 'Nicolás Vela', 'Gabriela Narváez', 'Tomás Erazo', 'Sara Benavides', 'Emiliano Paz', 'Lucía Gómez'];
+  const acts = [['Factor común', 'Paso a paso'], ['Factor común', 'En tu cuaderno'], ['Trinomio cuadrado perfecto', 'Paso a paso'], ['Trinomio cuadrado perfecto', '¿Es o no es TCP?'], ['Trinomio cuadrado perfecto', 'En tu cuaderno'], ['Ticket de salida', 'Ticket de salida']];
+  const ejs = ['5x+10', '6x^2-9x', '15m^4-10m^3+5m^2', 'x^2+6x+9', '4x^2+12x+9', 'x^2-8x+16', '2x^2+12x+18'];
+  const errs = ['linealización', 'olvidó el 1', 'MCD incompleto', 'signo del binomio', 'raíz mal sacada', 'no dividió todos los términos'];
+  const t0 = Date.now(); const ev = []; const st = {};
+  nombres.forEach((n, i) => { st[n] = { s: 'd' + i, ses: 'demo' + i, a: 0, est: 'activo', resp: 0, ok: 0, t: 0, fuera: 0, tf: 0, nivel: 'Inicial', dev: i % 3 ? 'celular o tableta' : 'computador', skill: .45 + Math.random() * .5 };
+    ev.push({ fecha: new Date(t0 - (60 - i) * 1000).toISOString(), app: 'Factorización', evento: 'ingreso', estudiante: n, grado: i < 12 ? '9A' : '9B', sesion: 'demo' + i }); });
+  function paso() {
+    const now = Date.now();
+    nombres.forEach((n, i) => { const o = st[n]; const g = i < 12 ? '9A' : '9B';
+      if (o.est === 'salió') return;
+      if (o.est === 'fuera') { if (Math.random() < .35) { o.est = 'activo'; const dt = 10 + Math.round(Math.random() * 60); o.tf += dt; ev.push({ fecha: new Date(now).toISOString(), app: 'Factorización', evento: 'volvio_app', estudiante: n, grado: g, sesion: o.ses, tiempo: dt }); } return; }
+      o.t += 5;
+      const r = Math.random();
+      if (r < .05) { o.est = 'fuera'; o.fuera++; ev.push({ fecha: new Date(now).toISOString(), app: 'Factorización', evento: 'salio_app', estudiante: n, grado: g, sesion: o.ses, resultado: 'otra ventana' }); return; }
+      if (r < .08) { ev.push({ fecha: new Date(now).toISOString(), app: 'Factorización', evento: 'ayuda', estudiante: n, grado: g, sesion: o.ses, ejercicio: ejs[Math.floor(Math.random() * ejs.length)] }); return; }
+      if (r < .45) { const ok = Math.random() < o.skill; o.resp++; if (ok) o.ok++; const [sec, act] = acts[Math.min(acts.length - 1, Math.floor(o.resp / 3))];
+        ev.push({ fecha: new Date(now).toISOString(), app: 'Factorización', evento: 'respuesta', estudiante: n, grado: g, sesion: o.ses, seccion: sec, leccion: act, ejercicio: ejs[Math.floor(Math.random() * ejs.length)], acierto: ok ? 1 : 0, resultado: ok ? 'Correcto' : 'Incorrecto', error: ok ? '' : errs[Math.floor(Math.random() * errs.length)] });
+        if (o.resp % 4 === 0 && ok) { const k = Math.min(3, NIV.indexOf(o.nivel) + 1); o.nivel = NIV[k]; ev.push({ fecha: new Date(now).toISOString(), app: 'Factorización', evento: 'subio_nivel', estudiante: n, grado: g, sesion: o.ses, resultado: o.nivel, nivel: o.nivel }); }
+        o.sec = sec; o.act = act; }
+    });
+  }
+  return { estado() { paso(); const now = Date.now();
+    return { ok: true, ahora: new Date(now).toISOString(), lista: nombres.concat(['Pedro Insuasty', 'Camila Rosales']).map((n, i) => ({ estudiante: n, grado: i < 12 || n === 'Pedro Insuasty' ? '9A' : '9B' })),
+      presencia: nombres.map((n, i) => { const o = st[n]; return { sesion: o.ses, app: 'Factorización', estudiante: n, grado: i < 12 ? '9A' : '9B', dispositivo: o.dev, ingreso: new Date(t0).toISOString(), ultimo: new Date(now - 2000).toISOString(), estado: o.est, seccion: o.sec || 'Mapa', actividad: o.act || '', respondidas: o.resp, correctas: o.ok, tiempoActivo: o.t, vecesFuera: o.fuera, tiempoFuera: o.tf, nivel: o.nivel, ayudas: ev.filter(e => e.sesion === o.ses && e.evento === 'ayuda').length }; }),
+      eventos: ev.slice(-800) }; } };
+})();
+
+/* ---------- Arranque ---------- */
+if (CFG.demo || (CFG.url && CFG.clave)) start(); else showSetup();
+setInterval(() => { if (!$('#dash').classList.contains('hidden')) tick(); }, 5000);
+</script>
+</body>
+</html>
