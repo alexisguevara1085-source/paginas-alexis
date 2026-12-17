@@ -176,7 +176,7 @@ const CFG = { url: Q.get('url') || localStorage.getItem('monitor:url') || '', cl
 const ST = { data: null, seen: new Set(), proy: false, sonido: false, tab: 'errores', ok: false, lastOk: 0, first: true, filtro: '', atn: {} };
 const norm = t => String(t ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
 const gnorm = g => String(g ?? '').replace(/^grado\s*/i, '').toUpperCase().trim();
-const ICON = a => /factoriz/i.test(a) ? '🧩' : /fracci/i.test(a) ? '🍕' : /calent|binomio|notable/i.test(a) ? '🔥' : '📱';
+const ICON = a => /factoriz/i.test(a) ? '🧩' : /fracci/i.test(a) ? '🍕' : /calent/i.test(a) ? '🔥' : /caja|polinom/i.test(a) ? '📦' : '📱';
 const NIV = ['Inicial', 'Esperado básico', 'Esperado alto', 'Superior'], NIVC = { 'Inicial': '#7DB6F7', 'Esperado básico': '#16A34A', 'Esperado alto': '#F26B38', 'Superior': '#E11D48' };
 
 /* ---------- Conexión (JSONP: funciona desde GitHub Pages o desde el computador) ---------- */
@@ -331,7 +331,7 @@ function beep() { if (!ST.sonido) return; try { const a = new (window.AudioConte
 
 /* ---------- Análisis automático ---------- */
 function conteo(arr) { const m = {}; arr.forEach(x => { if (x) m[x] = (m[x] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); }
-const CONSEJO = { 'linealización': 'retomar en el tablero que (a + b)² ≠ a² + b² (el sándwich sin relleno)', 'olvidó el 1': 'recordar que un término igual al factor deja 1', 'MCD incompleto': 'insistir en sacar el MCD más grande', 'signo del binomio': 'repasar que el signo del binomio es el del término del medio', 'raíz mal sacada': 'practicar raíces de monomios (√4x² = 2x)', 'no dividió todos los términos': 'pedir que comprueben multiplicando', 'reconocer TCP': 'repasar los tres chequeos del TCP' };
+const CONSEJO = { 'pareja no suma': 'repasar el arbolito: la pareja debe multiplicar c Y sumar b', 'pareja no multiplica': 'repasar el arbolito del último término', 'signos de la pareja': 'repasar la tabla de signos: con c negativo, el mayor lleva el signo de b', 'pareja equivocada': 'volver al rectángulo de la Caja de Polinomios', 'linealización': 'retomar en el tablero que (a + b)² ≠ a² + b² (el sándwich sin relleno)', 'olvidó el 1': 'recordar que un término igual al factor deja 1', 'MCD incompleto': 'insistir en sacar el MCD más grande', 'signo del binomio': 'repasar que el signo del binomio es el del término del medio', 'raíz mal sacada': 'practicar raíces de monomios (√4x² = 2x)', 'no dividió todos los términos': 'pedir que comprueben multiplicando', 'reconocer TCP': 'repasar los tres chequeos del TCP' };
 function analisis(ss, evs, name) {
   if (!ss.length) return '🤖 <b>Análisis automático:</b> aparecerá cuando los estudiantes empiecen a trabajar.';
   const resp = evs.filter(e => e.evento === 'respuesta'); const errs = conteo(resp.flatMap(e => String(e.error || '').split(', ')));
@@ -434,7 +434,7 @@ $('#b-claude').onclick = () => {
   const ss = students(); const al = alias(ss); const evs = ST.data.eventos || []; const resp = evs.filter(e => e.evento === 'respuesta');
   const filas = ss.map(s => `- ${al[s.estudiante]} (${s.grado}, ${s.app}): ${s.nresp} respuestas, ${s.acc != null ? Math.round(100 * s.acc) + '% acierto' : 'sin respuestas'}, ${Math.round((Number(s.tiempoActivo) || 0) / 60)} min en la app, ${Number(s.vecesFuera) || 0} ${Number(s.vecesFuera) === 1 ? "vez" : "veces"} fuera de la app, nivel: ${s.nivel || 'sin dato'}, errores: ${conteo(resp.filter(e => s.sesList.includes(e.sesion)).flatMap(e => String(e.error || '').split(', '))).map(([k, v]) => k + ' ×' + v).join('; ') || 'ninguno'}`).join('\n');
   const ej = {}; resp.forEach(e => { if (!e.ejercicio) return; const o = ej[e.ejercicio] || (ej[e.ejercicio] = [0, 0]); o[0]++; if (!(Number(e.acierto) >= 1)) o[1]++; });
-  const prompt = `Eres un asesor pedagógico de matemáticas. Analiza los datos de mi clase que registraron mis aplicaciones (${[...new Set(ss.map(s => s.app))].join(', ') || 'Factorización'}; grado 9.°, tema principal: factorización: factor común y trinomio cuadrado perfecto). Los nombres están anonimizados.
+  const prompt = `Eres un asesor pedagógico de matemáticas. Analiza los datos de mi clase que registraron mis aplicaciones (${[...new Set(ss.map(s => s.app))].join(', ') || 'Factorización'}; grado 9.°, tema principal: factorización: factor común y trinomio de la forma x² + bx + c). Los nombres están anonimizados.
 
 Quiero:
 1. Un diagnóstico del grupo en 5 líneas.
@@ -481,12 +481,12 @@ const DEMO = (() => {
     ['Martín Chamorro', '6B', '3', 'Fracciones'], ['Antonella Ruano', '6B', '4', 'Fracciones']];
   const LISTA_EXTRA = [['Pedro Insuasty', '9A', '15'], ['Camila Rosales', '9A', '16'], ['Felipe Jojoa', '6B', '5']];
   const C = {
-    'Factorización': { acts: [['Factor común', 'Paso a paso'], ['Factor común', 'En tu cuaderno'], ['Trinomio cuadrado perfecto', 'Paso a paso'], ['Trinomio cuadrado perfecto', '¿Es o no es TCP?'], ['Trinomio cuadrado perfecto', 'En tu cuaderno'], ['Ticket de salida', 'Ticket de salida']],
-      ejs: ['7x+21', '6x^2-9x', '12m^3+8m^2-4m', 'x^2+10x+25', '9x^2+12x+4', 'x^2-14x+49', '3x^2+18x+27'], errs: ['linealización', 'olvidó el 1', 'MCD incompleto', 'signo del binomio', 'raíz mal sacada', 'no dividió todos los términos'] },
+    'Factorización': { acts: [['Factor común', 'Paso a paso'], ['Factor común', 'En tu cuaderno'], ['Trinomio x² + bx + c', 'Paso a paso'], ['Trinomio x² + bx + c', '¿Qué pareja es?'], ['Trinomio x² + bx + c', 'En tu cuaderno'], ['Ticket de salida', 'Ticket de salida']],
+      ejs: ['7x+21', '6x^2-9x', '12m^3+8m^2-4m', 'x^2+5x+6', 'x^2-7x+10', 'x^2+x-12', '2x^2+10x+12'], errs: ['pareja no suma', 'olvidó el 1', 'MCD incompleto', 'signos de la pareja', 'pareja no multiplica', 'no dividió todos los términos'] },
     'Fracciones': { acts: [['Operaciones con fracciones', 'Suma y resta'], ['Operaciones con fracciones', 'Igual denominador'], ['Problemas en contexto', 'Problemas de suma']],
       ejs: ['1/2 + 1/3', '3/4 − 1/8', '2/5 + 3/10', '5/6 − 1/4', '7/8 + 1/2'], errs: ['sumó numeradores y denominadores', 'no buscó el común denominador', 'no simplificó', 'error al amplificar'] },
-    'Calentamiento': { acts: [['Calentamiento', 'Cuadrado de un binomio'], ['Calentamiento', 'Raíces de monomios'], ['Calentamiento', 'Doble producto']],
-      ejs: ['(x+3)^2', '√(16x^2)', '2·x·5', '(2x+1)^2', '(m−4)^2'], errs: ['linealización', 'raíz mal sacada', 'olvidó el doble producto'] }
+    'Calentamiento': { acts: [['Calentamiento', 'Ley de los signos'], ['Calentamiento', 'Busca la pareja'], ['Calentamiento', 'Producto de binomios']],
+      ejs: ['(−3)·(−4)', 'x² + 7x + 12', '(x + 2)(x + 3)', '18', '3x · 4x'], errs: ['ley de signos', 'pareja no suma', 'pareja equivocada'] }
   };
   const pick = a => a[Math.floor(Math.random() * a.length)], iso = t => new Date(t).toISOString();
   const t0 = Date.now(); const ev = []; const st = {};
@@ -498,7 +498,7 @@ const DEMO = (() => {
   const pendiente = o => { let a = -1, r = -1; ev.forEach((e, i) => { if (e.sesion !== o.ses) return; if (e.evento === 'ayuda' || e.evento === 'atasco') a = i; if (e.evento === 'ayuda_atendida') r = i; }); return a > r; };
   const enCola = () => Object.values(st).filter(pendiente).length;
   // Arranque con algo que mostrar: dos piden ayuda (una hace rato), uno en otra app, una cerró la app
-  push(st[3], 'ayuda', { ejercicio: '9x^2+12x+4', resultado: 'pidió ayuda' }, t0 - 95000); st[3].ayudas++;
+  push(st[3], 'ayuda', { ejercicio: 'x^2+7x+12', resultado: 'pidió ayuda' }, t0 - 95000); st[3].ayudas++;
   push(st[15], 'atasco', { ejercicio: '3/4 − 1/8', resultado: '2 intentos fallidos' }, t0 - 40000); st[15].ayudas++;
   st[7].est = 'fuera'; st[7].fuera = 1; push(st[7], 'salio_app', { resultado: 'otra ventana' }, t0 - 25000);
   st[13].est = 'salió'; push(st[13], 'salida', { resultado: 'cerró la app' }, t0 - 60000);
