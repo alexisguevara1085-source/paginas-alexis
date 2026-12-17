@@ -627,6 +627,7 @@ const SECCIONES = [
         { e: '7x+21', f: '7(x+3)' }, { e: '9a-12', f: '3(3a-4)' }, { e: 'x^2+9x', f: 'x(x+9)' },
         { e: '10y^2-15y', f: '5y(2y-3)' }, { e: '4m^3+8m^2', f: '4m^2(m+2)' }, { e: '18x^2y-12xy^2', f: '6xy(3x-2y)' },
         { e: '2x^3-6x^2+10x', f: '2x(x^2-3x+5)' }, { e: 'ab+ac', f: 'a(b+c)' }] },
+      { id: 's1-sube', tipo: 'adaptativo', titulo: 'Sube de nivel 🚀', caso: 'fc', gen: 'adaptativo' },
       { id: 's1-reto', tipo: 'reto', titulo: 'Reto de la sección', reto: true, gen: 'fc-reto', items: [
         { t: 'cazador', e: '12x+18', intento: '2(6x+9)', ok: false, error: 'MCD incompleto', f: '6(2x+3)' },
         { t: 'cuaderno', e: '20a^3b^2-30a^2b^3+10a^2b^2', f: '10a^2b^2(2a-3b+1)' },
@@ -650,6 +651,7 @@ const SECCIONES = [
       { id: 's2-cuaderno', tipo: 'cuaderno', titulo: 'En tu cuaderno', gen: 'tri-cuaderno', items: [
         { e: 'x^2+8x+15', f: '(x+3)(x+5)' }, { e: 'a^2-9a+14', f: '(a-2)(a-7)' }, { e: 'x^2+2x-24', f: '(x+6)(x-4)' },
         { e: 'y^2-y-20', f: '(y-5)(y+4)' }, { e: 'x^2+10x+25', f: '(x+5)(x+5)' }, { e: '2x^2+10x+12', f: '2(x+2)(x+3)' }] },
+      { id: 's2-sube', tipo: 'adaptativo', titulo: 'Sube de nivel 🚀', caso: 'tri', gen: 'adaptativo' },
       { id: 's2-reto', tipo: 'reto', titulo: 'Reto de la sección', reto: true, gen: 'tri-reto', items: [
         { t: 'cazador', e: 'x^2+7x+12', intento: '(x+2)(x+6)', ok: false, error: 'pareja no suma', f: '(x+3)(x+4)' },
         { t: 'cuaderno', e: '3x^2+21x+30', f: '3(x+2)(x+5)' },
@@ -1114,7 +1116,7 @@ function baseRow(evento) {
   const pl = currentPlace();
   return {
     fecha: new Date().toISOString(), app: APP_NOMBRE, evento, estudiante: S.name, grado: S.grade, codigo: S.code,
-    seccion: pl.seccion, leccion: pl.leccion, nivel: NIVELES[CUR && S.niv[CUR.sec] !== undefined ? S.niv[CUR.sec] : globalLevel()],
+    seccion: pl.seccion, leccion: pl.leccion, nivel: NIVELES[CUR && CUR.nivVivo !== undefined ? CUR.nivVivo : CUR && S.niv[CUR.sec] !== undefined ? S.niv[CUR.sec] : globalLevel()],
     sesion: MON.sesion, dispositivo: MON.dispositivo
   };
 }
@@ -1364,7 +1366,7 @@ function renderMap() {
     const acts = $('.acts', card);
     sec.acts.forEach(a => {
       const lock = retoLocked(sec, a) || (BLOQUEAR && !inRoute);
-      const ic = isDone(a.id) ? '✓' : lock ? '🔒' : { intro: '👓', aprende: '💡', pasofc: '🪜', pasotri: '🪜', pasoag: '🪜', baldosas: '🧩', cuaderno: '📒', pareja: '🤝', reto: '🏆', contexto: '🖼️', ticket: '🎟️' }[a.tipo] || '•';
+      const ic = isDone(a.id) ? '✓' : lock ? '🔒' : { intro: '👓', aprende: '💡', pasofc: '🪜', pasotri: '🪜', pasoag: '🪜', baldosas: '🧩', cuaderno: '📒', pareja: '🤝', reto: '🏆', adaptativo: '🚀', contexto: '🖼️', ticket: '🎟️' }[a.tipo] || '•';
       const b = el(`<button class="act ${isDone(a.id) ? 'done' : ''} ${lock ? 'lock' : ''}"><span class="ic">${ic}</span>${a.titulo}${a.reto ? '<span class="tag">reto</span>' : ''}</button>`);
       b.onclick = () => {
         if (lock) { say(BLOQUEAR && !inRoute ? 'Hoy tu profe pidió trabajar otra sección. ¡Mira la ruta de hoy! 🧭' : 'El reto se abre cuando termines las actividades de esta sección. ¡Tú puedes! 💪', 'warn'); return; }
@@ -1468,6 +1470,7 @@ function updateLevel(si) {
   if (paso && isDone(paso.id)) lv = 1;
   if (cuad && isDone(cuad.id) && acc(cuad.id) >= .6) lv = 2;
   if (reto && isDone(reto.id) && acc(reto.id) >= .6 && lv >= 1) lv = 3;
+  if (CUR && CUR.sec === si && CUR.nivAdapt !== undefined) lv = Math.max(lv, CUR.nivAdapt);
   if (S.niv[si] === undefined || lv > S.niv[si]) S.niv[si] = lv;
   save();
 }
@@ -2094,5 +2097,60 @@ document.addEventListener('DOMContentLoaded', () => {
   buildKeypad();
   setTimeout(() => say('¡Hola! Soy <b>Gafitas</b> 👓. Escribe tu nombre y empecemos.'), 600);
 });
+
+/* ---------- SUBE DE NIVEL: práctica adaptativa ----------
+   3 aciertos seguidos al primer intento → sube de nivel (ejercicios más difíciles).
+   2 ejercicios seguidos con error → baja un nivel y el siguiente se hace paso a paso.
+   El monitor recibe el nivel en vivo y los avisos de «subió de nivel» y «necesita apoyo». */
+const ADAPT = {
+  fc: [() => GEN.fc(1), () => GEN.fc(2), () => GEN.fc(3), () => GEN.fc(4)],
+  tri: [() => GEN.tri(1), () => GEN.tri(2), () => GEN.tri(3), () => GEN.tri(GEN.pick([4, 5]))]
+};
+const ADAPT_TXT = { fc: ['números y una letra', 'con x²', 'tres términos', 'varias letras: reto Superior'],
+  tri: ['todo positivo', 'signos negativos', 'signos diferentes', 'factor común + trinomio: reto Superior'] };
+ENGINES.adaptativo = act => {
+  const si = CUR.sec, caso = act.caso || 'fc', TOTAL = 10;
+  let lv = Math.min(2, S.niv[si] ?? 0), racha = 0, fallos = 0, guiado = false;
+  CUR.items = []; CUR.idx = 0; CUR.res = []; CUR.nivVivo = lv; CUR.nivAdapt = lv;
+  const ladder = () => `<div class="card" style="padding:10px 12px;margin-bottom:10px">
+    <div class="small muted center" style="margin-bottom:6px">🚀 Sube de nivel · ejercicio ${CUR.idx + 1} de ${TOTAL}</div>
+    <div style="display:flex;gap:4px">${NIVELES.map((n, k) => `<div style="flex:1;text-align:center;padding:6px 2px;border-radius:10px;font-size:11px;font-weight:800;line-height:1.15;background:${k === lv ? NIVEL_COL[k] : k < lv ? NIVEL_COL[k] + '55' : '#E2E8F0'};color:${k === lv ? '#fff' : '#12304A'}">${k === lv ? '⭐ ' : ''}${n}</div>`).join('')}</div>
+    <div class="small center" style="margin-top:6px">${guiado ? '🤝 Este lo hacemos juntos, paso a paso' : lv < 3 ? `Racha: ${'🔥'.repeat(racha)}${'⚪'.repeat(3 - racha)} · 3 seguidas al primer intento para subir` : '🏆 ¡Estás en el nivel más alto! Sigue así.'}</div></div>`;
+  const step = () => {
+    if (CUR.idx >= TOTAL) { CUR.nivAdapt = Math.max(CUR.nivAdapt, lv); return finishAct(); }
+    CUR.tItem = Date.now(); dots(TOTAL);
+    const it = ADAPT[caso][lv](); CUR.items.push(it);
+    const fin = r => {
+      CUR.res.push(!!r.ok); S.stats.resueltos++; if (r.ok) S.stats.primer++; save();
+      if (r.log !== false) logEvent('respuesta', {
+        resultado: r.resultado || (r.ok ? 'Correcto' : 'Con errores'), acierto: r.acierto !== undefined ? r.acierto : (r.ok ? 1 : 0),
+        ejercicio: r.ejercicio || it.e || '', respuesta: r.respuesta || '', error: (r.errores || []).filter(Boolean).join(', '),
+        tiempo: Math.round((Date.now() - CUR.tItem) / 1000) });
+      let msg = '', tipoMsg = 'ok';
+      if (guiado) { guiado = false; fallos = 0; racha = r.ok ? 1 : 0; msg = '¡Bien! Ahora sigue tú solo.'; }
+      else if (r.ok) {
+        racha++; fallos = 0;
+        if (racha >= 3 && lv < 3) { lv++; racha = 0; CUR.nivVivo = lv; CUR.nivAdapt = Math.max(CUR.nivAdapt, lv); confetti(90);
+          msg = `🚀 ¡Subiste a Nivel ${NIVELES[lv]}! Ahora vienen ejercicios más retadores.`;
+          logEvent('subio_nivel', { resultado: NIVELES[lv], nivel: NIVELES[lv] }, true); }
+      } else {
+        racha = 0; fallos++;
+        if (fallos >= 2) { fallos = 0; guiado = true; if (lv > 0) lv--; CUR.nivVivo = lv; tipoMsg = 'apoyo';
+          msg = '🤝 Tranquilo, a todos nos pasa. El siguiente lo hacemos paso a paso y luego vuelves a subir.';
+          logEvent('apoyo', { resultado: 'pasos guiados · ' + NIVELES[lv], nivel: NIVELES[lv], ejercicio: r.ejercicio || it.e || '' }, true); }
+      }
+      const viejo = $('#stage > .card'); if (viejo) viejo.replaceWith(el(ladder()));
+      pulse(); CUR.idx++; dots(TOTAL);
+      const nx = el(`<div style="margin-top:14px">${msg ? `<div class="fb ${tipoMsg === 'ok' ? 'ok' : ''}" style="text-align:center;${tipoMsg === 'apoyo' ? 'background:#FEF3C7;color:#92400E;' : ''}">${msg}</div>` : ''}
+        <div class="actions" style="justify-content:center;margin-top:10px"><button class="btn orange">${CUR.idx >= TOTAL ? 'Terminar 🏁' : 'Siguiente ejercicio →'}</button></div></div>`);
+      $('#stage').appendChild(nx); $('button', nx).onclick = step;
+      setTimeout(() => nx.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
+    };
+    if (guiado) { if (caso === 'fc') pasoFC(it.e, CUR.idx, fin); else pasoTri(it, CUR.idx, fin); }
+    else cuadernoItem(it, CUR.idx, fin, { titulo: `Nivel ${NIVELES[lv]} · ${ADAPT_TXT[caso][lv]}` });
+    $('#stage').prepend(el(ladder()));
+  };
+  step();
+};
 </script>
 </body></html>
