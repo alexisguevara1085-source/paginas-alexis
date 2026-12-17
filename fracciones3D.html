@@ -846,6 +846,7 @@ path.tp:hover,circle.tp:hover{filter:brightness(.94)}
      data-pedir-nombre="no"     si tu app ya pide el nombre (usa identificar())
      data-ayuda="no"            oculta el botón ✋ Ayuda
      data-boton="#mi-boton"     usa un botón que ya existe en tu app como botón de ayuda
+   EN EL ENLACE: ?monitor=no  → la app funciona sin pedir nombre ni registrar (para proyectar en clase)
 
    API OPCIONAL PARA LA APP (para enviar respuestas y no solo presencia):
      MonitorDocente.identificar({ nombre, grado, codigo })
@@ -875,6 +876,7 @@ path.tp:hover,circle.tp:hover{filter:brightness(.94)}
   var url = (Q.get('hoja') || '').trim();
   if (url) ls.set('monitor:hoja', url);
   url = url || attr('data-hoja', '') || HOJA_URL || ls.get('monitor:hoja') || ls.get('factorizacion:hoja') || ls.get('fracciones:hoja') || '';
+  if (Q.get('monitor') === 'no') url = ''; // ?monitor=no: el profe proyecta la app sin registrarse
 
   var M = {
     app: APP, url: url.trim(), key: 'monitor:pendientes:' + slug, busy: false, fails: 0, started: false,
@@ -4601,7 +4603,7 @@ function startCake(flat){
    ========================================================= */
 // Pega aquí la URL de la aplicación web de Google Apps Script (termina en /exec).
 // También puede ir en el enlace: fracciones3D.html?hoja=URL
-const HOJA_URL = 'https://script.google.com/macros/s/AKfycbxSSp17gUAbCojBiHBI2q94tK4THChA3-klxtGmrKBMLJAFi3WrfTjqbYCHT_T-9JUw/exec';
+const HOJA_URL = 'https://script.google.com/macros/s/AKfycbwM2vnyJI2w1sFYy94ScK4PlUrqqrlzd1wAzAEUVgYu6kVXb63M4FDw8ZlyrVNsU4te/exec';
 const SYNC = { url:'', key:'fracciones:pendientes', busy:false, fails:0,
                session: Math.random().toString(36).slice(2,8) };
 (function initSync(){
