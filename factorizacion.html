@@ -225,7 +225,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:85}
     <div class="hero">
       <div class="mascot" id="hero-mascot"></div>
       <h1>Taller de Factorización</h1>
-      <p class="muted" style="margin:4px 0 0">Factor común · Trinomio cuadrado perfecto · Grado 9.°</p>
+      <p class="muted" style="margin:4px 0 0">Factor común · Trinomio x² + bx + c · Grado 9.°</p>
     </div>
     <div id="route-welcome"></div>
     <div class="card">
@@ -481,6 +481,9 @@ const ALG = (() => {
     const ts = T.terms(), as = A.terms();
     const same = (m, t) => m.c === t.c && vkey(m.v) === vkey(t.v);
     if (A.equals(T.neg())) return 'signos';
+    // Trinomio x² + bx + c respondido como (x ± p)(x ± q): ¿la pareja multiplica c? ¿suma b?
+    const tp = triPareja(ast, expected);
+    if (tp) return tp;
     // (a+b)^2 = a^2 + b^2  -> se olvidó el doble producto
     if (ts.length === 3) {
       const mid = monoPoly(ts[1]);
@@ -510,6 +513,23 @@ const ALG = (() => {
     return 'no equivalente';
   }
 
+  function triPareja(ast, expected) {
+    let F, E;
+    try { F = factorsOf(ast); E = factorsOf(parse(expected)); } catch (e) { return null; }
+    if (!F || F.isSum || F.polys.length !== 2 || E.polys.length !== 2 || !F.mono.equals(E.mono)) return null;
+    const par = q => { const t = q.terms(); if (t.length !== 2 || t[0].c !== 1) return null; return { lead: vkey(t[0].v), rest: vkey(t[1].v), k: t[1].c }; };
+    const fa = F.polys.map(par), fe = E.polys.map(par);
+    if (fa.some(x => !x) || fe.some(x => !x)) return null;
+    if (!fa.every(x => x.lead === fe[0].lead && x.rest === fe[0].rest)) return null;
+    const [p, q] = fa.map(x => x.k), [pe, qe] = fe.map(x => x.k);
+    const sa = p + q, se = pe + qe, ma = p * q, me = pe * qe;
+    if (ma === me && sa === -se) return 'signos de la pareja';
+    if (ma === me && sa !== se) return 'pareja no suma';
+    if (ma !== me && sa === se) return 'pareja no multiplica';
+    if (Math.abs(ma) === Math.abs(me)) return 'signos de la pareja';
+    return 'pareja equivocada';
+  }
+
   /* Para respuestas que no son factorizaciones (por ejemplo, "el lado mide x + 3") */
   function checkEquiv(answer, expected) {
     const a = tryP(answer); if (!a) return { ok: false, tipo: 'escritura' };
@@ -520,7 +540,7 @@ const ALG = (() => {
     'escritura': 'No pude leer tu respuesta. Revisa los paréntesis y usa el teclado de la app.',
     'no factorizado': 'Tu respuesta es igual, pero todavía es una SUMA. Factorizar es escribirla como una multiplicación.',
     'MCD incompleto': '¡Vas bien! Pero dentro del paréntesis todavía se repite algo. ¿Puedes sacar un factor más grande?',
-    'factorización incompleta': 'Es equivalente, pero falta factorizar. ¿Hay factor común? ¿Lo que queda es un cuadrado perfecto?',
+    'factorización incompleta': 'Es equivalente, pero falta factorizar. ¿Hay factor común? ¿Lo que queda es un trinomio x² + bx + c?',
     'linealización': 'Se te olvidó el término del medio (el doble producto). (a + b)² no es a² + b²: prueba con x = 1.',
     'signo del binomio': 'Mira el signo del término del medio: ese es el signo que va dentro del paréntesis.',
     'olvidó el 1': 'Cuando un término es igual al factor común, al dividir queda 1. ¡No lo dejes por fuera!',
@@ -532,6 +552,10 @@ const ALG = (() => {
     'letra común incompleta': 'Revisa la letra común: ¿puedes sacar un exponente más grande que esté en todos los términos?',
     'MCD equivocado': 'Revisa el MCD: ¿cuál es el número más grande que divide a todos los coeficientes?',
     'raíz mal sacada': 'Revisa las raíces: ¿cuál es la raíz de cada cuadrado perfecto? (la raíz de 4x² es 2x).',
+    'pareja no suma': 'Tus dos números sí multiplican el último término, pero sumados no dan el del medio. Busca otra pareja en el arbolito.',
+    'pareja no multiplica': 'Tus dos números suman el término del medio, pero multiplicados no dan el último. Revisa el arbolito.',
+    'signos de la pareja': 'Los números están bien; revisa los signos. Si el último es positivo, los dos llevan el signo del medio. Si es negativo, signos distintos y el mayor lleva el signo del medio.',
+    'pareja equivocada': 'Busca dos números que multiplicados den el último término y sumados den el del medio. ¡Haz el arbolito!',
     'no equivalente': 'Multiplica tu respuesta y compárala con la expresión. Si no da lo mismo, hay un error.'
   };
 
@@ -562,7 +586,7 @@ if (typeof module !== 'undefined') module.exports = ALG;
       factorizacion.html?codigo=1                   → el código de lista es obligatorio
       factorizacion.html?fijos=1                    → todos reciben los mismos ejercicios (sin generador)
    ========================================================= */
-const HOJA_URL = 'https://script.google.com/macros/s/AKfycbxSSp17gUAbCojBiHBI2q94tK4THChA3-klxtGmrKBMLJAFi3WrfTjqbYCHT_T-9JUw/exec';
+const HOJA_URL = 'https://script.google.com/macros/s/AKfycbwM2vnyJI2w1sFYy94ScK4PlUrqqrlzd1wAzAEUVgYu6kVXb63M4FDw8ZlyrVNsU4te/exec';
 const APP_NOMBRE = 'Factorización';
 const NIVELES = ['Inicial', 'Esperado básico', 'Esperado alto', 'Superior'];
 const NIVEL_COL = ['#7DB6F7', '#16A34A', '#F26B38', '#E11D48'];
@@ -587,7 +611,7 @@ function mascotSVG(mood = 'happy') {
 }
 
 /* ---------- Secciones y actividades ----------
-   Tipos: intro · aprende · pasofc · pasotcp · pasoag · baldosas · cuaderno · esono · cazador · contexto · ticket
+   Tipos: intro · aprende · pasofc · pasotri · pasoag · baldosas · pareja · cuaderno · cazador · contexto · ticket
    En "cuaderno" y en los retos: e = expresión, f = factorización esperada. */
 const SECCIONES = [
   { id: 0, titulo: '¿Qué es factorizar?', sub: 'Las gafas, el 12 y el rectángulo', color: '#14A3AE', icono: '👓',
@@ -609,23 +633,28 @@ const SECCIONES = [
         { t: 'cazador', e: 'x^2+x', intento: 'x(x)', ok: false, error: 'olvidó el 1', f: 'x(x+1)' },
         { t: 'cuaderno', e: 'x(a+b)+3(a+b)', f: '(a+b)(x+3)' }] }
     ] },
-  { id: 2, titulo: 'Trinomio cuadrado perfecto', sub: 'El rectángulo que resultó cuadrado', color: '#7C3AED', icono: '2',
+  { id: 2, titulo: 'Trinomio x² + bx + c', sub: 'La pareja que multiplica c y suma b', color: '#7C3AED', icono: '2',
     acts: [
-      { id: 's2-aprende', tipo: 'aprende', titulo: 'Aprende con un ejemplo', caso: 'tcp', e: 'x^2+6x+9' },
-      { id: 's2-paso', tipo: 'pasotcp', titulo: 'Paso a paso', gen: 'tcp-paso', items: ['x^2+6x+9', 'x^2+10x+25', 'x^2-8x+16', '4x^2+12x+9', '9a^2-30a+25', '25y^2+20y+4'] },
-      { id: 's2-baldosas', tipo: 'baldosas', titulo: 'Arma el cuadrado', gen: 'tcp-baldosas', items: [
-        { e: 'x^2+6x+9', p: { x2: 1, x: 6, u: 9 } }, { e: 'x^2+4x+4', p: { x2: 1, x: 4, u: 4 } }, { e: 'x^2+2x+1', p: { x2: 1, x: 2, u: 1 } }] },
-      { id: 's2-esono', tipo: 'esono', titulo: '¿Es o no es TCP?', gen: 'tcp-esono', items: [
-        { e: 'x^2+6x+9', si: true }, { e: 'x^2+5x+9', si: false }, { e: '4x^2+12x+9', si: true }, { e: 'x^2+9', si: false },
-        { e: 'x^2-10x+25', si: true }, { e: 'x^2+6x-9', si: false }, { e: '9y^2+6y+1', si: true }, { e: 'x^2+4x+16', si: false }] },
-      { id: 's2-cuaderno', tipo: 'cuaderno', titulo: 'En tu cuaderno', gen: 'tcp-cuaderno', items: [
-        { e: 'x^2+14x+49', f: '(x+7)^2' }, { e: 'm^2-12m+36', f: '(m-6)^2' }, { e: '16x^2+8x+1', f: '(4x+1)^2' },
-        { e: '4a^2-20a+25', f: '(2a-5)^2' }, { e: '49+14y+y^2', f: '(y+7)^2' }, { e: 'x^2+2xy+y^2', f: '(x+y)^2' }] },
-      { id: 's2-reto', tipo: 'reto', titulo: 'Reto de la sección', reto: true, gen: 'tcp-reto', items: [
-        { t: 'cazador', e: 'x^2+6x+9', intento: 'x^2+9', ok: false, error: 'linealización', f: '(x+3)^2', pregunta: '(x + 3)² = x² + 9' },
-        { t: 'cuaderno', e: '2x^2+12x+18', f: '2(x+3)^2' },
-        { t: 'cuaderno', e: '3a^2-30a+75', f: '3(a-5)^2' },
-        { t: 'cuaderno', e: '16x^4-40x^2y+25y^2', f: '(4x^2-5y)^2' }] }
+      { id: 's2-aprende', tipo: 'aprende', titulo: 'Aprende con un ejemplo', caso: 'tri', e: 'x^2+5x+6' },
+      { id: 's2-paso', tipo: 'pasotri', titulo: 'Paso a paso', gen: 'tri-paso', items: [
+        { e: 'x^2+5x+6', f: '(x+2)(x+3)', p: 2, q: 3, v: 'x' }, { e: 'x^2+7x+12', f: '(x+3)(x+4)', p: 3, q: 4, v: 'x' },
+        { e: 'x^2-7x+10', f: '(x-2)(x-5)', p: -2, q: -5, v: 'x' }, { e: 'x^2+x-12', f: '(x+4)(x-3)', p: 4, q: -3, v: 'x' },
+        { e: 'x^2-2x-15', f: '(x-5)(x+3)', p: -5, q: 3, v: 'x' }, { e: 'm^2-9m+20', f: '(m-4)(m-5)', p: -4, q: -5, v: 'm' }] },
+      { id: 's2-baldosas', tipo: 'baldosas', titulo: 'Arma el rectángulo', gen: 'tri-baldosas', items: [
+        { e: 'x^2+5x+6', p: { x2: 1, x: 5, u: 6 } }, { e: 'x^2+4x+3', p: { x2: 1, x: 4, u: 3 } }, { e: 'x^2+6x+8', p: { x2: 1, x: 6, u: 8 } }] },
+      { id: 's2-pareja', tipo: 'pareja', titulo: '¿Qué pareja es?', gen: 'tri-pareja', items: [
+        { e: 'x^2+7x+10', f: '(x+2)(x+5)', p: 2, q: 5, ops: [[2, 5], [1, 10], [-2, -5]] },
+        { e: 'x^2-8x+12', f: '(x-2)(x-6)', p: -2, q: -6, ops: [[-2, -6], [-3, -4], [2, 6]] },
+        { e: 'x^2+x-6', f: '(x+3)(x-2)', p: 3, q: -2, ops: [[3, -2], [-3, 2], [6, -1]] },
+        { e: 'x^2-3x-10', f: '(x-5)(x+2)', p: -5, q: 2, ops: [[-5, 2], [5, -2], [-10, 1]] }] },
+      { id: 's2-cuaderno', tipo: 'cuaderno', titulo: 'En tu cuaderno', gen: 'tri-cuaderno', items: [
+        { e: 'x^2+8x+15', f: '(x+3)(x+5)' }, { e: 'a^2-9a+14', f: '(a-2)(a-7)' }, { e: 'x^2+2x-24', f: '(x+6)(x-4)' },
+        { e: 'y^2-y-20', f: '(y-5)(y+4)' }, { e: 'x^2+10x+25', f: '(x+5)(x+5)' }, { e: '2x^2+10x+12', f: '2(x+2)(x+3)' }] },
+      { id: 's2-reto', tipo: 'reto', titulo: 'Reto de la sección', reto: true, gen: 'tri-reto', items: [
+        { t: 'cazador', e: 'x^2+7x+12', intento: '(x+2)(x+6)', ok: false, error: 'pareja no suma', f: '(x+3)(x+4)' },
+        { t: 'cuaderno', e: '3x^2+21x+30', f: '3(x+2)(x+5)' },
+        { t: 'cazador', e: 'x^2+3x-10', intento: '(x-5)(x+2)', ok: false, error: 'signos de la pareja', f: '(x+5)(x-2)' },
+        { t: 'cuaderno', e: 'x^2-2xy-15y^2', f: '(x-5y)(x+3y)' }] }
     ] },
   { id: 3, titulo: 'Agrupación y mezcla', sub: 'Nivel Superior: combina los casos', color: '#E11D48', icono: '3',
     acts: [
@@ -634,16 +663,16 @@ const SECCIONES = [
         { e: '2mx+2my+3x+3y', g: ['2mx+2my', '3x+3y'], f: '(x+y)(2m+3)' },
         { e: 'x^2-3x+2x-6', g: ['x^2-3x', '2x-6'], f: '(x-3)(x+2)' }] },
       { id: 's3-cuaderno', tipo: 'cuaderno', titulo: '¿Qué caso es? En tu cuaderno', gen: 'mix-cuaderno', items: [
-        { e: '5x^2+20x+20', f: '5(x+2)^2' }, { e: '7ab+14a', f: '7a(b+2)' }, { e: 'mx+nx+my+ny', f: '(m+n)(x+y)' },
-        { e: '2x^3+12x^2+18x', f: '2x(x+3)^2' }, { e: 'a^2-2ab+b^2', f: '(a-b)^2' }] },
+        { e: '5x^2+25x+30', f: '5(x+2)(x+3)' }, { e: '7ab+14a', f: '7a(b+2)' }, { e: 'mx+nx+my+ny', f: '(m+n)(x+y)' },
+        { e: '2x^3+14x^2+24x', f: '2x(x+3)(x+4)' }, { e: 'a^2-ab-6b^2', f: '(a-3b)(a+2b)' }] },
       { id: 's3-reto', tipo: 'reto', titulo: 'Gran reto final', reto: true, gen: 'mix-reto', items: [
-        { t: 'cazador', e: '4x^2+12x+9', intento: '(4x+9)^2', ok: false, error: 'raíz mal sacada', f: '(2x+3)^2' },
-        { t: 'cuaderno', e: '3x^3-12x^2+12x', f: '3x(x-2)^2' },
+        { t: 'cazador', e: 'x^2+x-20', intento: '(x-5)(x+4)', ok: false, error: 'signos de la pareja', f: '(x+5)(x-4)' },
+        { t: 'cuaderno', e: '3x^3-15x^2+18x', f: '3x(x-2)(x-3)' },
         { t: 'cazador', e: '6x^2+9x', intento: '3x(2x+3)', ok: true, f: '3x(2x+3)' },
         { t: 'cuaderno', e: '2ax+2ay+bx+by', f: '(x+y)(2a+b)' }] }
     ] },
   { id: 4, titulo: 'Problemas con contexto', sub: 'Imágenes, videos y la vida real', color: '#F26B38', icono: '🖼️',
-    acts: [{ id: 's4-contexto', tipo: 'contexto', titulo: 'La huerta, el patio y más' }] },
+    acts: [{ id: 's4-contexto', tipo: 'contexto', titulo: 'La huerta, el patio y más', gen: 'contextos' }] },
   { id: 5, titulo: 'Ticket de salida', sub: 'Cuéntale a tu profe cómo te fue', color: '#12304A', icono: '🎟️',
     acts: [{ id: 'ticket', tipo: 'ticket', titulo: 'Ticket de salida' }] }
 ];
@@ -656,32 +685,35 @@ const SECCIONES = [
    · Dibujo incluido: tipo:'svg', svg:'huerta' | 'patio' | 'parcelas' | 'cartel'
    modo: 'fact' (respuesta = factorización), 'expr' (expresión equivalente), 'num' (número). */
 const CONTEXTOS = [
+  { titulo: 'El camino del jardín', tipo: 'svg', svg: 'camino',
+    texto: 'Un camino rectangular del jardín del Liceo tiene un área de <span class="m">6x + 18</span> m² y mide 6 m de ancho. ¿Cuánto mide de largo?',
+    modo: 'expr', respuesta: 'x+3', pista: 'Saca el factor común 6: 6x + 18 = 6( ? ). Lo que queda en el paréntesis es el largo.' },
   { titulo: 'La huerta del colegio', tipo: 'svg', svg: 'huerta',
-    texto: 'La huerta del colegio es cuadrada y su área es <span class="m">x<sup>2</sup> + 6x + 9</span> m². ¿Cuánto mide cada lado?',
-    modo: 'expr', respuesta: 'x+3', pista: 'Factoriza el área. ¿Es un trinomio cuadrado perfecto? El lado es lo que va dentro del paréntesis.' },
+    texto: 'La huerta rectangular tiene un área de <span class="m">x<sup>2</sup> + 7x + 12</span> m². Uno de sus lados mide <span class="m">x + 3</span>. ¿Cuánto mide el otro lado?',
+    modo: 'expr', respuesta: 'x+4', pista: 'Busca dos números que multiplicados den 12 y sumados den 7. Uno ya lo tienes: el 3.' },
   { titulo: 'El cartel de la Feria', tipo: 'svg', svg: 'cartel',
     texto: 'Un cartel rectangular tiene un área de <span class="m">6x<sup>2</sup> + 9x</span> y su altura mide <span class="m">3x</span>. ¿Cuánto mide la base?',
     modo: 'expr', respuesta: '2x+3', pista: 'Saca el factor común 3x: lo que queda dentro del paréntesis es la base.' },
-  { titulo: 'El patio cuadrado', tipo: 'svg', svg: 'patio',
-    texto: 'El patio cuadrado tiene un área de <span class="m">x<sup>2</sup> + 14x + 49</span> m². Si <span class="m">x = 3</span> m, ¿cuál es el área en m²?',
-    modo: 'num', respuesta: '100', pista: 'El lado es x + 7. Si x = 3, el lado mide 10 m. ¿Cuánto es 10 × 10?' },
-  { titulo: 'La plantilla roja: dos parcelas', tipo: 'svg', svg: 'parcelas',
-    texto: 'La huerta mide <span class="m">2x<sup>2</sup> + 12x + 18</span> m² y está formada por 2 parcelas cuadradas iguales. Si <span class="m">x = 2</span> m, ¿cuántos metros de malla se necesitan para cercar UNA parcela?',
-    modo: 'num', respuesta: '20', pista: '2x² + 12x + 18 = 2(x + 3)². Cada parcela tiene lado x + 3 = 5 m. El perímetro es 4 × 5.' }
+  { titulo: 'El patio del Liceo', tipo: 'svg', svg: 'patio',
+    texto: 'El patio rectangular tiene un área de <span class="m">x<sup>2</sup> + 9x + 20</span> m². Si <span class="m">x = 3</span> m, ¿cuál es el área en m²?',
+    modo: 'num', respuesta: '56', pista: '4 · 5 = 20 y 4 + 5 = 9: los lados son x + 4 y x + 5. Si x = 3, miden 7 m y 8 m. ¿Cuánto es 7 × 8?' },
+  { titulo: 'El panel solar de robótica', tipo: 'svg', svg: 'panel',
+    texto: 'El equipo de robótica diseña un panel solar cuadrado de área <span class="m">x<sup>2</sup> + 10x + 25</span> cm². Si <span class="m">x = 15</span> cm, ¿cuántos centímetros de marco de aluminio rodean el panel?',
+    modo: 'num', respuesta: '80', pista: '5 · 5 = 25 y 5 + 5 = 10: el lado es x + 5 = 20 cm. El marco rodea los 4 lados: 4 × 20.' }
   // Ejemplo para tus propios recursos (quita las barras // para activarlo):
   // ,{ titulo:'Mi video: el área de la cancha', tipo:'youtube', src:'https://www.youtube.com/embed/CODIGO',
-  //    texto:'Mira el video y factoriza el área de la cancha: x² + 8x + 16', modo:'fact', respuesta:'(x+4)^2', pista:'¿Es un TCP?' }
+  //    texto:'Mira el video y factoriza el área de la cancha: x² + 8x + 15', modo:'fact', respuesta:'(x+3)(x+5)', pista:'¿Qué pareja multiplica 15 y suma 8?' }
 ];
 
 /* ---------- Dibujos incluidos ---------- */
 const DIBUJOS = {
   huerta: `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="260" fill="#E0F2FE"/>
     <circle cx="360" cy="50" r="28" fill="#FFC145"/><rect y="190" width="420" height="70" fill="#86EFAC"/>
-    <rect x="110" y="40" width="200" height="200" rx="6" fill="#A16207" stroke="#12304A" stroke-width="4"/>
-    ${[0, 1, 2, 3].map(i => [0, 1, 2, 3].map(j => `<g transform="translate(${140 + i * 45},${70 + j * 45})"><path d="M0 14 q-10 -14 0 -24 q10 10 0 24" fill="#16A34A"/><path d="M0 14 q12 -8 14 -20 q-12 2 -14 20" fill="#22C55E"/></g>`).join('')).join('')}
+    <rect x="80" y="40" width="260" height="200" rx="6" fill="#A16207" stroke="#12304A" stroke-width="4"/>
+    ${[0, 1, 2, 3, 4].map(i => [0, 1, 2, 3].map(j => `<g transform="translate(${110 + i * 50},${70 + j * 45})"><path d="M0 14 q-10 -14 0 -24 q10 10 0 24" fill="#16A34A"/><path d="M0 14 q12 -8 14 -20 q-12 2 -14 20" fill="#22C55E"/></g>`).join('')).join('')}
     <text x="210" y="30" text-anchor="middle" font-family="Cambria,serif" font-size="22" font-weight="700" fill="#E11D48">¿ ?</text>
-    <text x="330" y="146" font-family="Cambria,serif" font-size="22" font-weight="700" fill="#E11D48">¿ ?</text>
-    <text x="210" y="146" text-anchor="middle" font-family="Cambria,serif" font-size="20" font-weight="700" fill="#fff">x² + 6x + 9</text></svg>`,
+    <text x="352" y="146" font-family="Cambria,serif" font-size="20" font-weight="700" fill="#E11D48">x + 3</text>
+    <text x="210" y="146" text-anchor="middle" font-family="Cambria,serif" font-size="20" font-weight="700" fill="#fff">x² + 7x + 12</text></svg>`,
   cartel: `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="260" fill="#FFF7E6"/>
     <rect x="40" y="200" width="10" height="60" fill="#5B6B7A"/><rect x="370" y="200" width="10" height="60" fill="#5B6B7A"/>
     <rect x="30" y="40" width="360" height="160" rx="10" fill="#0E7C86" stroke="#12304A" stroke-width="4"/>
@@ -690,11 +722,12 @@ const DIBUJOS = {
     <text x="400" y="126" font-family="Cambria,serif" font-size="20" font-weight="700" fill="#E11D48" transform="rotate(90 400 126)">3x</text>
     <text x="210" y="228" text-anchor="middle" font-family="Cambria,serif" font-size="22" font-weight="700" fill="#E11D48">base = ¿ ?</text></svg>`,
   patio: `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="260" fill="#F1F5F9"/>
-    <rect x="100" y="25" width="220" height="220" fill="#E2E8F0" stroke="#12304A" stroke-width="4"/>
-    ${[...Array(36)].map((_, k) => `<rect x="${100 + (k % 6) * 36.6}" y="${25 + Math.floor(k / 6) * 36.6}" width="36.6" height="36.6" fill="${(k + Math.floor(k / 6)) % 2 ? '#CBD5E1' : '#E2E8F0'}" stroke="#94A3B8"/>`).join('')}
-    <circle cx="210" cy="135" r="34" fill="none" stroke="#fff" stroke-width="5"/>
-    <text x="210" y="142" text-anchor="middle" font-family="Cambria,serif" font-size="19" font-weight="700" fill="#12304A">x² + 14x + 49</text>
-    <text x="340" y="140" font-family="Cambria,serif" font-size="22" font-weight="700" fill="#E11D48">x + ?</text></svg>`,
+    <rect x="60" y="35" width="280" height="200" fill="#E2E8F0" stroke="#12304A" stroke-width="4"/>
+    ${[...Array(35)].map((_, k) => `<rect x="${60 + (k % 7) * 40}" y="${35 + Math.floor(k / 7) * 40}" width="40" height="40" fill="${(k + Math.floor(k / 7)) % 2 ? '#CBD5E1' : '#E2E8F0'}" stroke="#94A3B8"/>`).join('')}
+    <circle cx="200" cy="135" r="34" fill="none" stroke="#fff" stroke-width="5"/>
+    <text x="200" y="142" text-anchor="middle" font-family="Cambria,serif" font-size="19" font-weight="700" fill="#12304A">x² + 9x + 20</text>
+    <text x="350" y="140" font-family="Cambria,serif" font-size="20" font-weight="700" fill="#E11D48">x + ?</text>
+    <text x="200" y="26" text-anchor="middle" font-family="Cambria,serif" font-size="20" font-weight="700" fill="#E11D48">x + ?</text></svg>`,
   parcelas: `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="260" fill="#ECFDF5"/>
     <rect x="40" y="50" width="160" height="160" fill="#BBF7D0" stroke="#16A34A" stroke-width="4"/>
     <rect x="220" y="50" width="160" height="160" fill="#BBF7D0" stroke="#16A34A" stroke-width="4"/>
@@ -702,8 +735,61 @@ const DIBUJOS = {
     <text x="120" y="136" text-anchor="middle" font-family="Cambria,serif" font-size="22" font-weight="700" fill="#12304A">Parcela 1</text>
     <text x="300" y="136" text-anchor="middle" font-family="Cambria,serif" font-size="22" font-weight="700" fill="#12304A">Parcela 2</text>
     <text x="120" y="36" text-anchor="middle" font-family="Nunito,Segoe UI,sans-serif" font-size="15" font-weight="800" fill="#A16207">malla</text>
-    <text x="210" y="245" text-anchor="middle" font-family="Cambria,serif" font-size="20" font-weight="700" fill="#E11D48">Área total: 2x² + 12x + 18</text></svg>`
+    <text x="210" y="245" text-anchor="middle" font-family="Cambria,serif" font-size="20" font-weight="700" fill="#E11D48">Área total: 2x² + 12x + 18</text></svg>`,
+  camino: `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="260" fill="#ECFDF5"/>
+    <rect x="0" y="0" width="420" height="80" fill="#BBF7D0"/><rect x="0" y="180" width="420" height="80" fill="#BBF7D0"/>
+    <rect x="60" y="90" width="300" height="80" fill="#E7D3B0" stroke="#A16207" stroke-width="4"/>
+    ${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${85 + i * 50}" cy="130" r="9" fill="#D6BC8F"/>`).join('')}
+    <text x="210" y="138" text-anchor="middle" font-family="Cambria,serif" font-size="22" font-weight="700" fill="#12304A">6x + 18</text>
+    <text x="40" y="138" text-anchor="middle" font-family="Cambria,serif" font-size="20" font-weight="700" fill="#F26B38">6</text>
+    <text x="210" y="80" text-anchor="middle" font-family="Cambria,serif" font-size="22" font-weight="700" fill="#E11D48">largo = ¿ ?</text></svg>`,
+  panel: `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="260" fill="#E0F2FE"/>
+    <circle cx="370" cy="45" r="26" fill="#FFC145"/>
+    <rect x="95" y="30" width="200" height="200" fill="#1E3A8A" stroke="#94A3B8" stroke-width="8"/>
+    ${[...Array(25)].map((_, k) => `<rect x="${103 + (k % 5) * 37.6}" y="${38 + Math.floor(k / 5) * 37.6}" width="34" height="34" fill="#2563EB" stroke="#93C5FD" stroke-width="1"/>`).join('')}
+    <text x="195" y="137" text-anchor="middle" font-family="Cambria,serif" font-size="20" font-weight="700" fill="#fff">x² + 10x + 25</text>
+    <text x="345" y="140" font-family="Nunito,Segoe UI,sans-serif" font-size="14" font-weight="800" fill="#475569">marco de</text>
+    <text x="345" y="158" font-family="Nunito,Segoe UI,sans-serif" font-size="14" font-weight="800" fill="#475569">aluminio</text></svg>`
 };
+
+/* ---------- Dibujos automáticos para los problemas generados ---------- */
+const TEMAS = {
+  huerta: { bg: '#E0F2FE', fill: '#A16207', ico: '🌱', sol: 1, piso: '#86EFAC' }, patio: { bg: '#F1F5F9', fill: '#E2E8F0', baldosa: 1 },
+  cancha: { bg: '#DCFCE7', fill: '#16A34A', lineas: 1 }, carroza: { bg: '#FEF3C7', fill: '#7C3AED', ico: '🎭', piso: '#FDE68A' },
+  panel: { bg: '#E0F2FE', fill: '#1E3A8A', celdas: 1, sol: 1 }, piscina: { bg: '#F0F9FF', fill: '#38BDF8', ico: '🌊' },
+  sillas: { bg: '#FFF7ED', fill: '#FED7AA', ico: '🪑' }, tabla: { bg: '#FFF7E6', fill: '#B45309', ico: '🌺' },
+  ventana: { bg: '#EEF2FF', fill: '#BFDBFE', cruz: 1 }, tapete: { bg: '#FDF2F8', fill: '#DB2777', ico: '⭐' },
+  foto: { bg: '#F8FAFC', fill: '#FDE68A', ico: '🙂', marco: 1 }, invernadero: { bg: '#ECFDF5', fill: '#BBF7D0', ico: '🌷', sol: 1 },
+  libro: { bg: '#FFF1F2', fill: '#E11D48', ico: '📖' }, mural: { bg: '#FFF7E6', fill: '#0E7C86', ico: '🎨' },
+  jardin: { bg: '#ECFDF5', fill: '#E7D3B0', ico: '🪨', piso: '#BBF7D0' }, semillero: { bg: '#F0FDF4', fill: '#854D0E', ico: '🌱' }
+};
+const t0 = tema => (TEMAS[tema] || {}).marco ? 56 : 48;
+function escenaSVG(tema, area, arriba, lado) {
+  const t = TEMAS[tema] || TEMAS.mural, X = 70, Y = t0(tema), W = 250, H = 170, B = s => GEN.bonito(s);
+  let deco = '';
+  if (t.ico) for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) deco += `<text x="${X + 25 + i * 50}" y="${Y + 40 + j * 52}" text-anchor="middle" font-size="24" opacity=".7">${t.ico}</text>`;
+  if (t.baldosa) for (let k = 0; k < 40; k++) { const i = k % 8, j = Math.floor(k / 8); deco += `<rect x="${X + i * W / 8}" y="${Y + j * H / 5}" width="${W / 8}" height="${H / 5}" fill="${(i + j) % 2 ? '#CBD5E1' : '#E2E8F0'}" stroke="#94A3B8"/>`; }
+  if (t.celdas) for (let k = 0; k < 24; k++) { const i = k % 6, j = Math.floor(k / 6); deco += `<rect x="${X + 6 + i * (W - 12) / 6}" y="${Y + 6 + j * (H - 12) / 4}" width="${(W - 12) / 6 - 4}" height="${(H - 12) / 4 - 4}" fill="#2563EB" stroke="#93C5FD"/>`; }
+  if (t.lineas) deco += `<rect x="${X + 10}" y="${Y + 10}" width="${W - 20}" height="${H - 20}" fill="none" stroke="#fff" stroke-width="3"/><line x1="${X + W / 2}" y1="${Y + 10}" x2="${X + W / 2}" y2="${Y + H - 10}" stroke="#fff" stroke-width="3"/><circle cx="${X + W / 2}" cy="${Y + H / 2}" r="28" fill="none" stroke="#fff" stroke-width="3"/>`;
+  if (t.cruz) deco += `<line x1="${X + W / 2}" y1="${Y}" x2="${X + W / 2}" y2="${Y + H}" stroke="#7C3AED" stroke-width="6"/><line x1="${X}" y1="${Y + H / 2}" x2="${X + W}" y2="${Y + H / 2}" stroke="#7C3AED" stroke-width="6"/><circle cx="${X + W / 4}" cy="${Y + H / 4}" r="16" fill="#FDE68A"/><circle cx="${X + 3 * W / 4}" cy="${Y + 3 * H / 4}" r="16" fill="#FCA5A5"/>`;
+  const marco = t.marco ? `<rect x="${X - 10}" y="${Y - 10}" width="${W + 20}" height="${H + 20}" rx="4" fill="#92400E"/>` : '';
+  const aw = Math.max(120, B(area).length * 11 + 24);
+  return `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="260" fill="${t.bg}"/>
+    ${t.piso ? `<rect y="200" width="420" height="60" fill="${t.piso}"/>` : ''}${t.sol ? '<circle cx="380" cy="34" r="22" fill="#FFC145"/>' : ''}
+    ${marco}<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="6" fill="${t.fill}" stroke="#12304A" stroke-width="4"/>${deco}
+    <rect x="${X + W / 2 - aw / 2}" y="${Y + H / 2 - 20}" width="${aw}" height="40" rx="12" fill="#fff" opacity=".94"/>
+    <text x="${X + W / 2}" y="${Y + H / 2 + 8}" text-anchor="middle" font-family="Cambria,serif" font-size="21" font-weight="700" fill="#12304A">${B(area)}</text>
+    <text x="${X + W / 2}" y="${Y - (t.marco ? 20 : 16)}" text-anchor="middle" font-family="Cambria,serif" font-size="20" font-weight="700" fill="#E11D48">${B(arriba)}</text>
+    <text x="${X + W + (t.marco ? 16 : 12)}" y="${Y + H / 2 + 7}" font-family="Cambria,serif" font-size="19" font-weight="700" fill="#E11D48">${B(lado)}</text></svg>`;
+}
+function gruposSVG(ico, k, total) {
+  const n = Math.min(k, 9), w = 420 / (n + 1);
+  return `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="260" fill="#FFF7E6"/>
+    <rect x="60" y="22" width="300" height="54" rx="14" fill="#12304A"/>
+    <text x="210" y="58" text-anchor="middle" font-family="Cambria,serif" font-size="23" font-weight="700" fill="#FFC145">${GEN.bonito(total)}</text>
+    ${[...Array(n)].map((_, i) => `<line x1="210" y1="76" x2="${w * (i + 1)}" y2="140" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 4"/><text x="${w * (i + 1)}" y="${180}" text-anchor="middle" font-size="${n > 6 ? 34 : 42}">${ico}</text>`).join('')}
+    <text x="210" y="236" text-anchor="middle" font-family="Nunito,Segoe UI,sans-serif" font-size="20" font-weight="800" fill="#E11D48">${k} partes iguales · ¿cuánto a cada una?</text></svg>`;
+}
 /* =========================================================
    GENERADOR DE EJERCICIOS (cada estudiante recibe ejercicios distintos)
    ========================================================= */
@@ -736,14 +822,31 @@ const GEN = (() => {
     const k = ri(2, 7), s = sg();
     return { e: join([T(k * p, 'a^2b'), T(s * k * q, 'ab^2')]), f: `${k}ab(${join([T(p, 'a'), T(s * q, 'b')])})` };
   }
-  /* ---------- Trinomio cuadrado perfecto ---------- */
-  function tcp(n, v = pick(['x', 'x', 'a', 'm', 'y'])) {
-    const s = sg();
-    if (n <= 1) { const b = ri(2, 9); return { e: join([T(1, pw(v, 2)), T(s * 2 * b, v), T(b * b, '')]), f: `(${join([T(1, v), T(s * b, '')])})^2` }; }
-    if (n === 2) { let a, b; do { a = ri(2, 5); b = ri(1, 7); } while (g2(a, b) !== 1); return { e: join([T(a * a, pw(v, 2)), T(s * 2 * a * b, v), T(b * b, '')]), f: `(${join([T(a, v), T(s * b, '')])})^2` }; }
-    if (n === 3) { const k = ri(2, 5), b = ri(1, 6); return { e: join([T(k, pw(v, 2)), T(s * 2 * k * b, v), T(k * b * b, '')]), f: `${k}(${join([T(1, v), T(s * b, '')])})^2` }; }
-    let a, b; do { a = ri(2, 4); b = ri(1, 5); } while (g2(a, b) !== 1);
-    return { e: join([T(a * a, 'x^4'), T(s * 2 * a * b, 'x^2y'), T(b * b, 'y^2')]), f: `(${join([T(a, 'x^2'), T(s * b, 'y')])})^2` };
+  /* ---------- Trinomio x² + bx + c ---------- */
+  const bin = (v, p) => `(${v}${p < 0 ? '-' : '+'}${Math.abs(p)})`;
+  const triDe = (p, q, v) => ({ e: join([T(1, pw(v, 2)), T(p + q, v), T(p * q, '')].filter(t => t.c !== 0)), f: bin(v, p) + bin(v, q), p, q, v });
+  function tri(n, v = pick(['x', 'x', 'a', 'm', 'y'])) {
+    let p, q;
+    if (n <= 1) { p = ri(1, 7); q = ri(1, 8); }                                     // los dos positivos
+    else if (n === 2) { p = -ri(1, 7); q = -ri(1, 8); }                             // los dos negativos
+    else if (n === 3) { do { p = ri(1, 9); q = -ri(1, 9); } while (p + q === 0); if (Math.random() < .5) { p = -p; q = -q; } } // c negativo
+    else if (n === 4) { const k = ri(2, 4); do { p = ri(1, 6) * sg(); q = ri(1, 6) * sg(); } while (p + q === 0);
+      return { e: join([T(k, pw(v, 2)), T(k * (p + q), v), T(k * p * q, '')]), f: `${k}${bin(v, p)}${bin(v, q)}`, p, q, v, k }; }
+    else { do { p = ri(1, 6) * sg(); q = ri(1, 6) * sg(); } while (p + q === 0);
+      return { e: join([T(1, 'x^2'), T(p + q, 'xy'), T(p * q, 'y^2')]), f: `(x${p < 0 ? '-' : '+'}${Math.abs(p) === 1 ? '' : Math.abs(p)}y)(x${q < 0 ? '-' : '+'}${Math.abs(q) === 1 ? '' : Math.abs(q)}y)`, p, q, v: 'x' }; }
+    return triDe(p, q, v);
+  }
+  const shuffleA = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // todas las parejas (r, s) con r·s = c
+  function parejasDe(c) { const out = [], a = Math.abs(c); for (let d = 1; d <= a; d++) if (a % d === 0) { const e2 = a / d; if (c > 0) out.push([d, e2], [-d, -e2]); else out.push([d, -e2], [-d, e2]); } return out; }
+  // ¿Qué pareja sirve? (opciones: la correcta, una que multiplica pero no suma, la de signos cambiados)
+  function pareja() {
+    const t = tri(pick([1, 1, 2, 3, 3]), 'x'), b = t.p + t.q, c = t.p * t.q;
+    const key = o => [...o].sort((m, n2) => m - n2).join(',');
+    const malas = shuffleA(parejasDe(c).filter(o => o[0] + o[1] !== b));
+    const ops = [[t.p, t.q], [-t.p, -t.q]].concat(malas);
+    const uniq = ops.filter((o, i) => ops.findIndex(z => key(z) === key(o)) === i).slice(0, 3);
+    return { e: t.e, f: t.f, p: t.p, q: t.q, ops: uniq };
   }
   /* ---------- Agrupación ---------- */
   function ag() {
@@ -760,30 +863,23 @@ const GEN = (() => {
     if (Math.random() < .5) { const a = ri(2, 4), b = ri(2, 5); return { e: `${a}x+${a * b}`, p: { x2: 0, x: a, u: a * b } }; }
     const b = ri(2, 6); return { e: `x^2+${b}x`, p: { x2: 1, x: b, u: 0 } };
   }
-  function baltcp() { const b = ri(1, 4); return { e: join([T(1, 'x^2'), T(2 * b, 'x'), T(b * b, '')]), p: { x2: 1, x: 2 * b, u: b * b } }; }
-  /* ---------- ¿Es o no es TCP? ---------- */
-  function esono() {
-    const t = tcp(pick([1, 1, 2]), 'x');
-    if (Math.random() < .45) return { e: t.e, si: true };
-    const ts = ALG.P(t.e).terms(); const [a2, mid, b2] = ts;
-    const lit = m => ALG.vkey(m.v).replace(/\*/g, '');
-    const tipo = pick(['medio', 'medio', 'negativo', 'sinmedio', 'noCuadrado']);
-    if (tipo === 'medio') { let d; do { d = pick([-2, -1, 1, 2]); } while (Math.abs(mid.c) + d <= 0); return { e: join([T(a2.c, lit(a2)), T(Math.sign(mid.c) * (Math.abs(mid.c) + d), lit(mid)), T(b2.c, '')]), si: false }; }
-    if (tipo === 'negativo') return { e: join([T(a2.c, lit(a2)), T(mid.c, lit(mid)), T(-b2.c, '')]), si: false };
-    if (tipo === 'sinmedio') return { e: join([T(a2.c, lit(a2)), T(b2.c, '')]), si: false };
-    return { e: join([T(a2.c, lit(a2)), T(mid.c, lit(mid)), T(b2.c + pick([1, 2, 3]), '')]), si: false };
-  }
+  function baltri() { const p = ri(1, 4), q = ri(1, 4); return { e: join([T(1, 'x^2'), T(p + q, 'x'), T(p * q, '')]), p: { x2: 1, x: p + q, u: p * q } }; }
   /* ---------- Cazador de errores ---------- */
   const bonito = s => s.replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/\^4/g, '⁴').replace(/\+/g, ' + ').replace(/-/g, ' − ');
   function cazador(tipos) {
-    const t = pick(tipos || ['olvidó el 1', 'MCD incompleto', 'linealización', 'raíz mal sacada', 'signos', 'bien']);
+    const t = pick(tipos || ['olvidó el 1', 'MCD incompleto', 'pareja no suma', 'signos de la pareja', 'bien']);
     if (t === 'olvidó el 1') { const k = ri(2, 9), v = pick(['x', 'a', 'm']); return { t: 'cazador', e: `${k}${v}^2+${k}${v}`, intento: `${k}${v}(${v})`, ok: false, error: t, f: `${k}${v}(${v}+1)` }; }
     if (t === 'MCD incompleto') { const a = pick([4, 6, 8, 9, 10, 12, 15]), b = ri(1, 7), ds = [2, 3, 4, 5, 6].filter(d => a % d === 0 && d < a), d = pick(ds), v = pick(['x', 'a', 'y']);
       return { t: 'cazador', e: `${a}${v}+${a * b}`, intento: `${d}(${body(a / d, v)}+${a * b / d})`, ok: false, error: t, f: `${a}(${v}+${b})` }; }
-    if (t === 'linealización') { const b = ri(2, 9); return { t: 'cazador', e: `x^2+${2 * b}x+${b * b}`, intento: `x^2+${b * b}`, pregunta: `(x + ${b})² = x² + ${b * b}`, ok: false, error: t, f: `(x+${b})^2` }; }
-    if (t === 'raíz mal sacada') { let a, b; do { a = ri(2, 4); b = ri(2, 5); } while (g2(a, b) !== 1); return { t: 'cazador', e: `${a * a}x^2+${2 * a * b}x+${b * b}`, intento: `(${a * a}x+${b * b})^2`, ok: false, error: t, f: `(${a}x+${b})^2` }; }
-    if (t === 'signos') { const b = ri(2, 9); return { t: 'cazador', e: `x^2-${2 * b}x+${b * b}`, intento: `(x+${b})^2`, ok: false, error: t, f: `(x-${b})^2` }; }
-    const r = Math.random() < .5 ? fc(2) : tcp(1); return { t: 'cazador', e: r.e, intento: r.f, ok: true, f: r.f };
+    if (t === 'pareja no suma') { // la pareja multiplica c pero no suma b
+      for (let k = 0; k < 80; k++) { const r = tri(pick([1, 1, 2]), 'x'), c = r.p * r.q, b = r.p + r.q;
+        const m = parejasDe(c).filter(o => o[0] + o[1] !== b && Math.sign(o[0]) === Math.sign(r.p));
+        if (m.length) { const o = pick(m); return { t: 'cazador', e: r.e, intento: bin('x', o[0]) + bin('x', o[1]), ok: false, error: t, f: r.f }; } } }
+    if (t === 'signos de la pareja') { // c negativo y le puso el signo de b al número pequeño
+      let p, q; do { p = ri(2, 9); q = ri(1, 8); } while (p <= q);
+      const s2 = pick([1, -1]), P1 = s2 * p, Q1 = -s2 * q; // el mayor lleva el signo de b
+      const r = triDe(P1, Q1, 'x'); return { t: 'cazador', e: r.e, intento: bin('x', -P1) + bin('x', -Q1), ok: false, error: t, f: r.f }; }
+    const r = Math.random() < .5 ? fc(2) : tri(pick([1, 2, 3])); return { t: 'cazador', e: r.e, intento: r.f, ok: true, f: r.f };
   }
   const cu = r => ({ t: 'cuaderno', e: r.e, f: r.f });
   // Arma una lista sin ejercicios repetidos (vuelve a sortear el que salga igual a otro)
@@ -794,26 +890,139 @@ const GEN = (() => {
     'fc-cuaderno': () => serie([1, 1, 2, 2, 2, 3, 3, 4].map(n => () => fc(n))),
     'fc-baldosas': () => serie([0, 1, 2, 3].map(() => balfc)),
     'fc-reto': () => serie([() => cazador(['MCD incompleto', 'olvidó el 1']), () => cu(fc(3)), () => cazador(['olvidó el 1', 'MCD incompleto', 'bien']), () => cu(fc(4))]),
-    'tcp-paso': () => serie([1, 1, 1, 2, 2, 4].map(n => () => tcp(n).e)),
-    'tcp-cuaderno': () => serie([1, 1, 2, 2, 2, 4].map(n => () => tcp(n))),
-    'tcp-baldosas': () => serie([0, 1, 2].map(() => baltcp)),
-    'tcp-esono': () => serie([...Array(8)].map(() => esono)),
-    'tcp-reto': () => serie([() => cazador(['linealización']), () => cu(tcp(3)), () => cu(tcp(3)), () => cazador(['raíz mal sacada', 'signos']), () => cu(tcp(4))]),
+    'tri-paso': () => serie([1, 1, 2, 3, 3, 2].map(n => () => tri(n))),
+    'tri-baldosas': () => serie([0, 1, 2].map(() => baltri)),
+    'tri-pareja': () => serie([...Array(6)].map(() => pareja)),
+    'tri-cuaderno': () => serie([1, 1, 2, 2, 3, 3, 4].map(n => () => cu(tri(n)))),
+    'tri-reto': () => serie([() => cazador(['pareja no suma']), () => cu(tri(4)), () => cazador(['signos de la pareja']), () => cu(tri(3)), () => cu(tri(5))]),
     'ag-paso': () => serie([ag, ag, ag]),
-    'mix-cuaderno': () => serie([() => cu(tcp(3)), () => cu(fc(4)), () => cu(ag()), () => cu((() => { const k = ri(2, 4), b = ri(1, 5); return { e: join([T(k, 'x^3'), T(2 * k * b, 'x^2'), T(k * b * b, 'x')]), f: `${k}x(x+${b})^2` }; })()), () => cu(tcp(2))]),
-    'mix-reto': () => serie([() => cazador(['linealización', 'raíz mal sacada', 'signos']), () => cu(tcp(3)), () => cazador(['olvidó el 1', 'MCD incompleto', 'bien']), () => cu(ag())])
+    'mix-cuaderno': () => serie([() => cu(tri(4)), () => cu(fc(4)), () => cu(ag()), () => cu((() => { const k = ri(2, 4), p = ri(1, 5), q = ri(1, 5); return { e: join([T(k, 'x^3'), T(k * (p + q), 'x^2'), T(k * p * q, 'x')]), f: `${k}x(x+${p})(x+${q})` }; })()), () => cu(tri(3))]),
+    'mix-reto': () => serie([() => cazador(['pareja no suma', 'signos de la pareja']), () => cu(tri(4)), () => cazador(['olvidó el 1', 'MCD incompleto', 'bien']), () => cu(ag())])
   };
+  /* ---------- PROBLEMAS CON CONTEXTO (banco de plantillas con números al azar) ---------- */
+  const M_ = s => `<span class="m">${bonito(s)}</span>`;
+  const triPos = (pmax = 6, qmax = 7) => { let p, q; do { p = ri(1, pmax); q = ri(1, qmax); } while (p === q); return [Math.min(p, q), Math.max(p, q)]; };
+  const triE = (p, q, v = 'x') => triDe(p, q, v).e;
+  const lin = (v, p) => join([T(1, v), T(p, '')]);
+  const CTX_FC = [
+    () => { const k = ri(2, 9), b = ri(2, 9); return { titulo: 'El camino del jardín', esc: ['jardin', join([T(k, 'x'), T(k * b, '')]) + ' m²', 'largo = ¿ ?', k + ' m'],
+      texto: `Un camino rectangular del jardín del Liceo tiene un área de ${M_(join([T(k, 'x'), T(k * b, '')]))} m² y mide ${k} m de ancho. ¿Cuánto mide de largo?`, modo: 'expr', respuesta: lin('x', b),
+      pista: `Saca el factor común ${k}: ${bonito(join([T(k, 'x'), T(k * b, '')]))} = ${k}( ? ). Lo que queda en el paréntesis es el largo.` }; },
+    () => { const k = ri(3, 8), b = ri(2, 9); return { titulo: 'Dulces para la Novena', grupos: ['🧒', k, join([T(k, 'x'), T(k * b, '')]) + ' dulces'],
+      texto: `Para la Novena de Navidad, la profe reparte ${M_(join([T(k, 'x'), T(k * b, '')]))} dulces entre ${k} grupos, a todos por igual. ¿Cuántos dulces recibe cada grupo?`, modo: 'expr', respuesta: lin('x', b),
+      pista: `Repartir en ${k} grupos es dividir entre ${k}: saca el factor común ${k}.` }; },
+    () => { const k = ri(3, 7), b = ri(1, 6); return { titulo: 'Útiles escolares', grupos: ['📒', k, '$' + join([T(k, 'x'), T(k * b, '')]) + ' mil'],
+      texto: `Pagaste ${M_(join([T(k, 'x'), T(k * b, '')]))} mil pesos por ${k} cuadernos iguales en la papelería. ¿Cuánto cuesta cada cuaderno (en miles de pesos)?`, modo: 'expr', respuesta: lin('x', b),
+      pista: `El total es ${k} × (precio de un cuaderno). Saca el factor común ${k}.` }; },
+    () => { const k = ri(2, 5), b = ri(2, 9); return { titulo: 'Salida a la Laguna de la Cocha', grupos: ['🚌', k, join([T(k, 'x'), T(k * b, '')]) + ' estudiantes'],
+      texto: `${k} buses llevan ${M_(join([T(k, 'x'), T(k * b, '')]))} estudiantes a la Laguna de la Cocha, todos con la misma cantidad. ¿Cuántos estudiantes van en cada bus?`, modo: 'expr', respuesta: lin('x', b),
+      pista: `Saca el factor común ${k}: lo que queda en el paréntesis es lo que va en cada bus.` }; },
+    () => { const k = ri(2, 4), p = ri(1, 3), q = ri(1, 7); const e = join([T(k * p, 'x^2'), T(k * q, 'x')]); return { titulo: 'El cartel de la Feria de la Ciencia', esc: ['mural', e, 'base = ¿ ?', k + 'x'],
+      texto: `Un cartel rectangular para la Feria de la Ciencia tiene un área de ${M_(e)} y su altura mide ${M_(k + 'x')}. ¿Cuánto mide la base?`, modo: 'expr', respuesta: join([T(p, 'x'), T(q, '')]),
+      pista: `Saca el factor común ${k}x: lo que queda dentro del paréntesis es la base.` }; },
+    () => { const b = ri(2, 9); const e = join([T(1, 'x^2'), T(b, 'x')]); return { titulo: 'La carroza del Carnaval', esc: ['carroza', e + ' m²', 'largo = ¿ ?', 'x'],
+      texto: `La plataforma rectangular de una carroza del Carnaval de Negros y Blancos tiene un área de ${M_(e)} m² y su ancho mide ${M_('x')} m. ¿Cuánto mide de largo?`, modo: 'expr', respuesta: lin('x', b),
+      pista: 'Saca el factor común x: x(… + …). Lo que queda en el paréntesis es el largo.' }; },
+    () => { const k = ri(2, 6), b = ri(2, 8), v = ri(3, 10); return { titulo: 'El mural del colegio', esc: ['mural', join([T(k, 'x'), T(k * b, '')]) + ' m²', 'largo = ¿ ?', k + ' m'],
+      texto: `Un mural rectangular tiene un área de ${M_(join([T(k, 'x'), T(k * b, '')]))} m² y ${k} m de alto. Si ${M_('x = ' + v)}, ¿cuántos metros mide de largo?`, modo: 'num', respuesta: String(v + b),
+      pista: `Saca el factor común ${k}: el largo es x + ${b}. Ahora cambia x por ${v}.` }; },
+    () => { const b = ri(3, 9); const e = join([T(1, 'x^2'), T(b, 'x')]); return { titulo: 'El semillero de la huerta', esc: ['semillero', e + ' semillas', 'por fila = ¿ ?', 'x filas'],
+      texto: `En la huerta se siembran ${M_(e)} semillas en un semillero rectangular con ${M_('x')} filas iguales. ¿Cuántas semillas van en cada fila?`, modo: 'expr', respuesta: lin('x', b),
+      pista: 'Saca el factor común x. Lo que queda en el paréntesis son las semillas de cada fila.' }; }
+  ];
+  const CTX_TRI = [
+    () => { const [p, q] = triPos(); const e = triE(p, q); return { titulo: 'La huerta del colegio', esc: ['huerta', e + ' m²', '¿ ?', lin('x', p)],
+      texto: `La huerta rectangular tiene un área de ${M_(e)} m². Uno de sus lados mide ${M_(lin('x', p))} m. ¿Cuánto mide el otro lado?`, modo: 'expr', respuesta: lin('x', q),
+      pista: `Busca dos números que multiplicados den ${p * q} y sumados den ${p + q}. Uno ya lo tienes: el ${p}.` }; },
+    () => { const [p, q] = triPos(), v = ri(2, 8); const e = triE(p, q); return { titulo: 'El patio del Liceo', esc: ['patio', e + ' m²', 'x + ?', 'x + ?'],
+      texto: `El patio rectangular tiene un área de ${M_(e)} m². Si ${M_('x = ' + v)} m, ¿cuál es el área en m²?`, modo: 'num', respuesta: String((v + p) * (v + q)),
+      pista: `Factoriza: (x + ${p})(x + ${q}). Si x = ${v}, los lados miden ${v + p} m y ${v + q} m. Multiplícalos.` }; },
+    () => { const [p, q] = triPos(5, 8); const e = triE(p, q); return { titulo: 'Sillas para la eucaristía', esc: ['sillas', e + ' sillas', 'por fila = ¿ ?', lin('x', p) + ' filas'],
+      texto: `Para la eucaristía de fin de año se ubican ${M_(e)} sillas en un arreglo rectangular con ${M_(lin('x', p))} filas. ¿Cuántas sillas hay en cada fila?`, modo: 'expr', respuesta: lin('x', q),
+      pista: `¿Qué número multiplicado por ${p} da ${p * q} y sumado con ${p} da ${p + q}?` }; },
+    () => { const [p, q] = triPos(); const e = triE(p, q); return { titulo: 'La tarima del Carnaval', esc: ['carroza', e + ' m²', '¿ ?', '¿ ?'],
+      texto: `La tarima rectangular para el desfile del Carnaval de Negros y Blancos tiene un área de ${M_(e)} m². Escribe el área como el producto de sus dos lados.`, modo: 'fact', respuesta: `(x+${p})(x+${q})`,
+      pista: `Busca dos números que multiplicados den ${p * q} y sumados den ${p + q}.` }; },
+    () => { const p = ri(3, 8), v = ri(5, 20); const e = triE(p, p); return { titulo: 'El panel solar de robótica', esc: ['panel', e + ' cm²', 'lado', 'lado'],
+      texto: `El equipo de robótica diseña un panel solar cuadrado de área ${M_(e)} cm². Si ${M_('x = ' + v)} cm, ¿cuántos centímetros de marco de aluminio rodean el panel?`, modo: 'num', respuesta: String(4 * (v + p)),
+      pista: `${p} · ${p} = ${p * p} y ${p} + ${p} = ${2 * p}: el lado es x + ${p} = ${v + p} cm. El marco rodea los 4 lados.` }; },
+    () => { const [p, q] = triPos(), v = ri(10, 25); const e = triE(p, q); return { titulo: 'La cancha de microfútbol', esc: ['cancha', e + ' m²', 'x + ?', 'x + ?'],
+      texto: `La cancha rectangular tiene un área de ${M_(e)} m². Si ${M_('x = ' + v)} m, ¿cuántos metros hay que caminar para darle una vuelta completa (perímetro)?`, modo: 'num', respuesta: String(2 * (2 * v + p + q)),
+      pista: `Los lados son x + ${p} y x + ${q}. Con x = ${v} miden ${v + p} y ${v + q}. Perímetro = 2 · (largo + ancho).` }; },
+    () => { let p, q; do { p = ri(2, 6); q = ri(1, 9); } while (p === q); const e = triE(-p, q); return { titulo: 'La tabla de barniz de Pasto', esc: ['tabla', e + ' cm²', '¿ ?', lin('x', -p)],
+      texto: `Un artesano decora con barniz de Pasto una tabla rectangular de área ${M_(e)} cm². Uno de sus lados mide ${M_(lin('x', -p))} cm. ¿Cuánto mide el otro lado?`, modo: 'expr', respuesta: lin('x', q),
+      pista: `Usa los signos: c es negativo, así que los signos son diferentes. Buscas dos números que multiplicados den ${p * q} y restados den ${Math.abs(q - p)}.` }; },
+    () => { const [p, q] = triPos(5, 7); const e = triE(-p, -q); return { titulo: 'La piscina del club', esc: ['piscina', e + ' m²', '¿ ?', '¿ ?'],
+      texto: `Una piscina rectangular tiene un área de ${M_(e)} m² (con x mayor que ${q}). Escribe el área como el producto de sus dos lados.`, modo: 'fact', respuesta: `(x-${p})(x-${q})`,
+      pista: `Signos: (+)(−) = − y (−)(+) = −. Son iguales: buscas dos números que multiplicados den ${p * q} y sumados den ${p + q}.` }; },
+    () => { const [p, q] = triPos(); const e = triE(p, q); return { titulo: 'El vitral de la capilla', esc: ['ventana', e + ' dm²', lin('x', q), '¿ ?'],
+      texto: `El vitral rectangular de la capilla del Liceo tiene un área de ${M_(e)} dm² y su base mide ${M_(lin('x', q))} dm. ¿Cuánto mide su altura?`, modo: 'expr', respuesta: lin('x', p),
+      pista: `Busca el número que multiplicado por ${q} da ${p * q}.` }; },
+    () => { const [p, q] = triPos(), v = ri(2, 9); const e = triE(p, q); return { titulo: 'El tapete del preescolar', esc: ['tapete', e + ' dm²', 'x + ?', 'x + ?'],
+      texto: `El tapete rectangular del salón de preescolar tiene un área de ${M_(e)} dm². Si ${M_('x = ' + v)} dm, ¿cuántos decímetros mide su lado más largo?`, modo: 'num', respuesta: String(v + q),
+      pista: `Factoriza: (x + ${p})(x + ${q}). El lado más largo es x + ${q}.` }; },
+    () => { const [p, q] = triPos(); const e = triE(p, q); return { titulo: 'El invernadero de flores', esc: ['invernadero', e + ' m²', '¿ ?', lin('x', q)],
+      texto: `Un invernadero de flores en las afueras de Pasto tiene un área de ${M_(e)} m². Uno de sus lados mide ${M_(lin('x', q))} m. ¿Cuánto mide el otro?`, modo: 'expr', respuesta: lin('x', p),
+      pista: `Dos números que multiplicados den ${p * q} y sumados den ${p + q}. Uno es el ${q}.` }; },
+    () => { let p, q; do { p = ri(2, 9); q = ri(1, 6); } while (p <= q); const e = triE(p, -q); return { titulo: 'La foto del grado', esc: ['foto', e + ' cm²', '¿ ?', '¿ ?'],
+      texto: `La foto rectangular del grado tiene un área de ${M_(e)} cm² (con x mayor que ${q}). Escribe el área como el producto de sus dos lados.`, modo: 'fact', respuesta: `(x+${p})(x-${q})`,
+      pista: `Signos: (+)(+) = + y (+)(−) = −. Son diferentes: dos números que multiplicados den ${p * q} y restados den ${p - q}. El mayor va en el primer paréntesis.` }; },
+    () => { const [p, q] = triPos(), v = ri(5, 15); const e = triE(p, q); return { titulo: 'La portada del libro', esc: ['libro', e + ' cm²', 'x + ?', 'x + ?'],
+      texto: `La portada rectangular de un libro de la biblioteca tiene un área de ${M_(e)} cm². Si ${M_('x = ' + v)} cm, ¿cuál es su perímetro en cm?`, modo: 'num', respuesta: String(2 * (2 * v + p + q)),
+      pista: `Los lados son x + ${p} y x + ${q}. Con x = ${v} miden ${v + p} y ${v + q}. Perímetro = 2 · (largo + ancho).` }; }
+  ];
+  function contextos(nfc = 2, ntri = 4) {
+    const elegir = (arr, n) => shuffleA(arr.slice()).slice(0, n).map(f => f());
+    return elegir(CTX_FC, nfc).concat(elegir(CTX_TRI, ntri));
+  }
+  /* ---------- Banco del ticket de salida: 4 preguntas sacadas de 24 plantillas ---------- */
+  const opcion = (q, ok, malas) => { const u = [ok]; malas.forEach(m => { if (!u.includes(m)) u.push(m); }); const o = shuffleA(u.slice(0, 3)); return { t: 'o', q, o, a: o.indexOf(ok) }; };
+  const sgn = n => n < 0 ? '−' : '+';
+  const T1 = [ // factor común
+    () => ({ t: 'c', ...fc(1) }), () => ({ t: 'c', ...fc(2) }), () => ({ t: 'c', ...fc(3) }), () => ({ t: 'c', ...fc(4) }),
+    () => { const k = pick([4, 6, 8, 9, 10, 12]), p = ri(1, 3), q = ri(1, 7), v = pick(['x', 'a', 'm']); if (g2(p, q) !== 1) return T1[1]();
+      const e = join([T(k * p, pw(v, 2)), T(k * q, v)]), d = pick([2, 3].filter(z => k % z === 0 && z < k)) || 2;
+      return opcion(`¿Cuál es el factor común (el máximo) de ${M_(e)}?`, bonito(k + v), [bonito(String(k)), bonito(d + v), bonito(k + pw(v, 2))]); },
+    () => { const k = pick([6, 8, 10, 12, 15]), b = ri(1, 7), d = pick([2, 3, 5].filter(z => k % z === 0 && z < k)), v = pick(['x', 'y', 'a']); const e = join([T(k, v), T(k * b, '')]);
+      return opcion(`Ana factorizó ${M_(e)} = ${M_(`${d}(${join([T(k / d, v), T(k * b / d, '')])})`)}. ¿Qué opinas?`, `Le faltó: el factor común máximo es ${k}`, ['Está completa y correcta', `Está mal: debía sacar ${v}`]); }
+  ];
+  const T2 = [ // trinomio x² + bx + c
+    () => ({ t: 'c', ...tri(1) }), () => ({ t: 'c', ...tri(2) }), () => ({ t: 'c', ...tri(3, 'x') }), () => ({ t: 'c', ...tri(3, pick(['a', 'm', 'y'])) }),
+    () => { const r = tri(pick([1, 2, 3, 3]), 'x'), b = r.p + r.q, c = r.p * r.q; const s1 = sgn(b), s2 = sgn(b * c);
+      const ok = `(x ${s1} __)(x ${s2} __)`, todas = ['(x + __)(x + __)', '(x − __)(x − __)', '(x + __)(x − __)', '(x − __)(x + __)'];
+      return opcion(`Con la estrategia de los signos, ¿qué signos llevan los paréntesis de ${M_(r.e)}?`, ok, shuffleA(todas.filter(t => t !== ok))); },
+    () => { const r = tri(pick([1, 2, 3]), 'x'), b = r.p + r.q, c = r.p * r.q; const malas = parejasDe(c).filter(o => o[0] + o[1] !== b).map(o => `${o[0]} y ${o[1]}`);
+      const N = t => String(t).replace(/-/g, '−'); return opcion(`¿Qué pareja de números multiplicados da ${N(c)} y sumados da ${N(b)}?`, N(`${r.p} y ${r.q}`), shuffleA(malas.concat([`${-r.p} y ${-r.q}`])).map(N)); }
+  ];
+  const T3 = [ // razonamiento
+    () => { let r, ops = []; do { r = tri(1, 'x'); ops = parejasDe(r.p * r.q).filter(o => o[0] > 0 && o[0] <= o[1] && o[0] + o[1] !== r.p + r.q); } while (!ops.length);
+      const [u, w] = pick(ops); return { t: 'o', q: `Sofía dice que ${M_(r.e)} = ${M_(`(x+${u})(x+${w})`)}. ¿Tiene razón?`, o: ['Sí, tiene razón', `No: ${u} y ${w} multiplican ${u * w}, pero suman ${u + w}`, `No: es ${bonito(`(x-${u})(x-${w})`)}`], a: 1 }; },
+    () => { let P, Q; do { P = ri(3, 9); Q = ri(1, 8); } while (P <= Q); const s = pick([1, -1]), r = triDe(s * P, -s * Q, 'x'), mal = bin('x', -s * P) + bin('x', s * Q);
+      return opcion(`Juan escribió ${M_(r.e)} = ${M_(mal)}. ¿Qué opinas?`, `Se equivocó en los signos: es ${bonito(r.f)}`, ['Está bien', `Se equivocó en los números: es ${bonito(bin('x', s * (P + 1)) + bin('x', -s * Q))}`]); },
+    () => { const k = ri(2, 9), v = pick(['x', 'a', 'm']); return opcion(`Pedro factorizó ${M_(`${k}${v}^2+${k}${v}`)} = ${M_(`${k}${v}(${v})`)}. ¿Qué opinas?`, `Le faltó el 1: es ${bonito(`${k}${v}(${v}+1)`)}`, ['Está bien', `Está mal: es ${bonito(`${k}(${v}^2+${v})`)}`]); },
+    () => { const [p, q] = triPos(); return opcion(`Un rectángulo tiene un área de ${M_(triE(p, q))} y uno de sus lados mide ${M_(lin('x', p))}. ¿Cuánto mide el otro lado?`, bonito(lin('x', q)), [bonito(lin('x', p * q)), bonito(lin('x', p + q)), bonito(lin('x', q + 1))]); },
+    () => { let p, q; do { p = ri(2, 8); q = ri(1, 7); } while (p === q); const r = triDe(p, -q, 'x');
+      return opcion(`¿Cuál es el resultado de multiplicar ${M_(r.f)}?`, bonito(r.e), [bonito(triDe(p, q, 'x').e), bonito(join([T(1, 'x^2'), T(p + q, 'x'), T(-p * q, '')])), bonito(join([T(1, 'x^2'), T(-p * q, '')]))]); },
+    () => { const [p, q] = triPos(), v = ri(2, 9); return opcion(`El área de un salón es ${M_(triE(p, q))} m². Si ${M_('x = ' + v)}, ¿cuánto mide el área?`, `${(v + p) * (v + q)} m²`, [`${(v + p) + (v + q)} m²`, `${v * v + p * q} m²`, `${(v + p) * (v + q) + v} m²`]); },
+    () => { const [p, q] = triPos(); const e = triE(p, q), ok = bonito(`(x+${p})(x+${q})`);
+      return opcion(`¿Cuál expresión es la factorización de ${M_(e)}?`, ok, [bonito(`(x+${p * q})(x+1)`), bonito(`(x-${p})(x-${q})`), bonito(`(x+${p + q})(x+${p * q})`)]); }
+  ];
+  const T4 = [ // pregunta Superior (bonificación)
+    () => ({ t: 'd', p: ri(1, 4), q: ri(1, 4), bonus: true }),
+    () => ({ t: 'c', ...tri(4), bonus: true }),
+    () => ({ t: 'c', ...tri(5), bonus: true }),
+    () => { const k = ri(2, 4), [p, q] = triPos(5, 5); return { t: 'c', e: join([T(k, 'x^3'), T(k * (p + q), 'x^2'), T(k * p * q, 'x')]), f: `${k}x(x+${p})(x+${q})`, bonus: true }; },
+    () => { const p = ri(3, 7), v = ri(5, 20); return { ...opcion(`Un panel solar cuadrado tiene un área de ${M_(triE(p, p))} cm². Si ${M_('x = ' + v)} cm, ¿cuántos cm de marco lo rodean?`, `${4 * (v + p)} cm`, [`${v + p} cm`, `${2 * (v + p)} cm`, `${(v + p) * (v + p)} cm`]), bonus: true }; }
+  ];
   /* ---------- Ticket de salida (distinto para cada estudiante) ---------- */
   function ticket() {
-    const a = ri(2, 9), b = ri(1, 9), n = ri(2, 9), m = ri(3, 9), k = pick([2, 3, 4]);
-    return [
-      { t: 'c', e: `${a}x+${a * b}`, f: `${a}(x+${b})` },
-      { t: 'c', e: `x^2+${2 * n}x+${n * n}`, f: `(x+${n})^2` },
-      { t: 'o', q: `Sofía dice que <span class="m">(x + ${m})<sup>2</sup> = x<sup>2</sup> + ${m * m}</span>. ¿Tiene razón?`, o: ['Sí, tiene razón', `No: le falta el término ${2 * m}x`, `No: es x² + ${m}x + ${m * m}`], a: 1 },
-      { t: 'd', k, q: `Pregunta Superior: ¿cuál dibujo representa <span class="m">(x + ${k})<sup>2</sup></span>?` }
-    ];
+    const una = arr => { for (let k = 0; k < 20; k++) { try { const x = pick(arr)(); if (x && (x.e || x.q || x.t === 'd')) return x; } catch (e) {} } return { t: 'c', ...fc(1) }; };
+    const it = [una(T1), una(T2), una(T3), una(T4)];
+    const d = it[3]; if (d.t === 'd') d.q2 = `Pregunta Superior: ¿cuál dibujo representa ${M_(`(x+${d.p})(x+${d.q})`)}?`;
+    return it;
   }
-  return { fc, tcp, ag, balfc, baltcp, esono, cazador, LISTAS, ticket, bonito, ri, pick };
+  LISTAS.contextos = () => contextos();
+  return { fc, tri, triDe, parejasDe, pareja, ag, balfc, baltri, cazador, LISTAS, ticket, contextos, CTX_FC, CTX_TRI, T1, T2, T3, T4, bonito, ri, pick };
 })();
 /* =========================================================
    UTILIDADES
@@ -1155,7 +1364,7 @@ function renderMap() {
     const acts = $('.acts', card);
     sec.acts.forEach(a => {
       const lock = retoLocked(sec, a) || (BLOQUEAR && !inRoute);
-      const ic = isDone(a.id) ? '✓' : lock ? '🔒' : { intro: '👓', aprende: '💡', pasofc: '🪜', pasotcp: '🪜', pasoag: '🪜', baldosas: '🧩', cuaderno: '📒', esono: '❓', reto: '🏆', contexto: '🖼️', ticket: '🎟️' }[a.tipo] || '•';
+      const ic = isDone(a.id) ? '✓' : lock ? '🔒' : { intro: '👓', aprende: '💡', pasofc: '🪜', pasotri: '🪜', pasoag: '🪜', baldosas: '🧩', cuaderno: '📒', pareja: '🤝', reto: '🏆', contexto: '🖼️', ticket: '🎟️' }[a.tipo] || '•';
       const b = el(`<button class="act ${isDone(a.id) ? 'done' : ''} ${lock ? 'lock' : ''}"><span class="ic">${ic}</span>${a.titulo}${a.reto ? '<span class="tag">reto</span>' : ''}</button>`);
       b.onclick = () => {
         if (lock) { say(BLOQUEAR && !inRoute ? 'Hoy tu profe pidió trabajar otra sección. ¡Mira la ruta de hoy! 🧭' : 'El reto se abre cuando termines las actividades de esta sección. ¡Tú puedes! 💪', 'warn'); return; }
@@ -1361,7 +1570,10 @@ ENGINES.intro = function () {
    2) APRENDE CON UN EJEMPLO (paso a paso animado)
    ========================================================= */
 ENGINES.aprende = function (act) {
-  const e = act.e, T = splitTerms(e);
+  // Ejemplo resuelto: distinto para cada estudiante (con ?fijos=1 sale el del docente)
+  let P = 2, Qn = 3;
+  if (!FIJOS && act.caso === 'tri') { do { P = GEN.ri(1, 4); Qn = GEN.ri(2, 5); } while (P >= Qn); }
+  const e = FIJOS ? act.e : act.caso === 'fc' ? GEN.fc(GEN.pick([2, 2, 3])).e : act.caso === 'tri' ? GEN.triDe(P, Qn, 'x').e : act.e, T = splitTerms(e);
   let steps;
   if (act.caso === 'fc') {
     const G = gcfOf(T), Qs = T.map(t => divMono(t.m, G)), cs = T.map(t => Math.abs(t.m.c));
@@ -1375,13 +1587,16 @@ ENGINES.aprende = function (act) {
       ['5. Compruebo multiplicando', Qs.map((q, i) => `<div class="line">${ALG.fmt(monoStr(G))} · ${ALG.fmt(monoStr(q))} = ${ALG.fmt(T[i].str)} <span style="color:#16A34A">✓</span></div>`).join('') + `<div class="fb ok">¡Da lo mismo! La factorización es correcta.</div>`]
     ];
   } else {
+    const c = P * Qn, b = P + Qn, Eb = GEN.bonito(e), pares = [];
+    for (let d = 1; d * d <= c; d++) if (c % d === 0) pares.push([d, c / d]);
     steps = [
-      ['Las piezas', `<p>Tenemos 1 cuadrado x², 6 barras x y 9 unidades.</p><div class="expr">x² + 6x + 9</div>`],
-      ['1. Las armo en un rectángulo…', `<div class="center">${tilesSVG(1, 3, 1, 3)}</div><p>¡Salió un <b>cuadrado</b>! Su lado mide x + 3.</p>`],
-      ['2. Escribo el área como producto', `<div class="expr" style="color:#F26B38">x² + 6x + 9 = (x + 3)²</div><p>Por eso se llama <b>trinomio cuadrado perfecto</b>.</p>`],
-      ['3. Sin piezas: tres preguntas', `<div class="line">√(x²) = <span style="color:#0E7C86">x</span> &nbsp; √9 = <span style="color:#0E7C86">3</span></div><div class="line">2 · x · 3 = 6x <span style="color:#16A34A">✓ es el término del medio</span></div><div class="line">Signo del medio: + → (x + 3)²</div>`],
-      ['4. ¡Cuidado con el error famoso!', `<div class="center">${tilesSVG(1, 3, 1, 3, { missing: true })}</div><div class="fb no">(x + 3)² ≠ x² + 9: ¡faltan los dos rectángulos de 3x! Es como un sándwich sin relleno 🥪</div>`],
-      ['5. Compruebo', `<div class="line">(x + 3)² = x² + 2·x·3 + 3² = x² + 6x + 9 <span style="color:#16A34A">✓</span></div>`]
+      ['Las piezas', `<p>Tenemos 1 cuadrado x², ${b} barras x y ${c} unidades. ¿Qué rectángulo forman?</p><div class="expr">${Eb}</div>`],
+      ['1. Las armo en un rectángulo', `<div class="center">${tilesSVG(1, P, 1, Qn)}</div><p>¡Salió un rectángulo! Alto <b>x + ${P}</b> y base <b>x + ${Qn}</b>.</p>`],
+      [`2. ¿De dónde salen el ${P} y el ${Qn}?`, `<div class="line">Las unidades: ${P} · ${Qn} = <span style="color:#E11D48">${c}</span> ← el último término (se <b>multiplican</b>)</div><div class="line">Las barras: ${P} + ${Qn} = <span style="color:#0E7C86">${b}</span> ← el término del medio (se <b>suman</b>)</div>`],
+      [`3. El arbolito del ${c}`, `<p>Parejas que multiplicadas dan ${c}:</p>` + pares.map(([u, w]) => `<div class="line">${u} · ${w} → ${u} + ${w} = ${u + w} ${u + w === b ? '<span style="color:#16A34A">✓ ¡esta es!</span>' : '<span style="color:#E11D48">✗</span>'}</div>`).join('')],
+      ['4. Escribo los dos paréntesis', `<div class="expr" style="color:#F26B38">${Eb} = (x + ${P})(x + ${Qn})</div>`],
+      ['5. ¿Y los signos? La estrategia', `<div class="line">1.er signo = signo de x² · signo de b</div><div class="line">2.º signo = signo de b · signo de c</div><div class="line">Signos iguales → los números se <b>suman</b></div><div class="line">Signos diferentes → se <b>restan</b> y el mayor va en el 1.er paréntesis</div><p class="muted small">Ejemplo: x² + x − 6 → (+)(+) = + y (+)(−) = − → (x + 3)(x − 2), porque 3 · 2 = 6 y 3 − 2 = 1.</p>`],
+      ['6. Compruebo multiplicando', `<div class="line">(x + ${P})(x + ${Qn}) = x² + ${Qn}x + ${P}x + ${c} = ${Eb} <span style="color:#16A34A">✓</span></div>`]
     ];
   }
   let k = 0; const s = stage(`<div class="card"><div class="small muted center">Ejemplo resuelto</div><div class="expr">${ALG.fmt(e)}</div></div><div id="ap"></div><div class="actions" style="justify-content:center"><button class="btn orange" id="ap-next">Siguiente paso →</button></div>`);
@@ -1497,66 +1712,77 @@ function pasoFC(e, i, done) {
 }
 
 /* =========================================================
-   4) TRINOMIO CUADRADO PERFECTO PASO A PASO
+   4) TRINOMIO x² + bx + c PASO A PASO
    ========================================================= */
-ENGINES.pasotcp = act => runItems(itemsFor(act), pasoTCP);
-function pasoTCP(e, i, done) {
-  setVars(e);
-  const T = splitTerms(e), A = sqrtMono(T[0].m), B = sqrtMono(T[2].m), mid = T[1].m, sg = mid.c < 0 ? '-' : '+';
-  const aS = monoStr(A), bS = monoStr(B), fact = `(${aS}${sg}${bS})^2`, dp = ALG.Poly.num(2).mul(monoP(A)).mul(monoP(B)).toStr().replace(/\s/g, '');
-  const errs = [];
-  const s = stage(`<div class="card"><div class="small muted center">Ejercicio ${i + 1} · Trinomio cuadrado perfecto</div><div class="expr">${termsHTML(T)}</div></div>`);
-  say(i === 0 ? 'Tres preguntas: raíces, doble producto y signo. ¡Vamos! 🔎' : '¿El primero y el último son cuadrados perfectos? 🤔');
-  const s1 = stepCard(1, 'Saca la raíz del primer y del último término', `<div class="line">√( ${ALG.fmt(T[0].str)} ) = ${mi('', '?')}</div><div class="line">√( ${ALG.fmt(T[2].str.replace(/^\+/, ''))} ) = ${mi('', '?')}</div>${btns()}`);
+ENGINES.pasotri = act => runItems(itemsFor(act), pasoTri);
+const fmtN = n => n < 0 ? '−' + Math.abs(n) : String(n);
+const num = inp => { const t = val(inp).replace(/[−–]/g, '-').replace(/\s/g, ''); return /^[-+]?\d+$/.test(t) ? parseInt(t, 10) : NaN; };
+function arbolito(c, b) {
+  const a = Math.abs(c), rows = [];
+  for (let d = 1; d * d <= a; d++) if (a % d === 0) {
+    const e2 = a / d, prs = c > 0 ? [[d, e2], [-d, -e2]] : [[d, -e2], [-d, e2]];
+    prs.forEach(([p, q]) => rows.push(`<div class="line" style="font-size:18px">${fmtN(p)} · ${q < 0 ? `(${fmtN(q)})` : q} = ${fmtN(c)} → ${fmtN(p)} ${q < 0 ? '−' : '+'} ${Math.abs(q)} = ${fmtN(p + q)} ${p + q === b ? '<span style="color:#16A34A">✓</span>' : '<span style="color:#E11D48">✗</span>'}</div>`));
+  }
+  return `<p>Parejas que multiplicadas dan ${fmtN(c)} (el arbolito de ${Math.abs(c)}):</p>${rows.join('')}`;
+}
+function pasoTri(it, i, done) {
+  const e = it.e; setVars(e);
+  const v = it.v || 'x', b = it.p + it.q, c = it.p * it.q, fact = it.f;
+  const T = splitTerms(e), errs = [];
+  const s = stage(`<div class="card"><div class="small muted center">Ejercicio ${i + 1} · Trinomio x² + bx + c</div><div class="expr">${termsHTML(T)}</div></div>`);
+  say(i === 0 ? 'Busca la pareja: dos números que <b>multiplicados</b> den el último y <b>sumados</b> den el del medio 🤝' : 'Primero el producto, luego la suma. ¡Y ojo con los signos! 🔎');
+  // Paso 1: abrir los paréntesis
+  const s1 = stepCard(1, 'Abre dos paréntesis: ¿qué va al inicio de cada uno?', `<div class="line">√( ${ALG.fmt(v + '^2')} ) = ${mi('', '?')}</div><div class="line muted small">Por eso escribo: ( ${v} &nbsp;&nbsp; )( ${v} &nbsp;&nbsp; )</div>${btns()}`);
   s.appendChild(s1);
-  $('[data-hint]', s1).onclick = () => fb(s1, `¿Qué multiplicado por sí mismo da ${M(T[0].str)}? Por ejemplo, √(4x²) = 2x porque 2x · 2x = 4x². Y √9 = 3 porque 3 · 3 = 9.`, 'info');
+  $('[data-hint]', s1).onclick = () => fb(s1, `¿Qué multiplicado por sí mismo da ${M(v + '^2')}? ${M(v)} · ${M(v)} = ${M(v + '^2')}.`, 'info');
   $('[data-check]', s1).onclick = () => {
-    const ins = $$('input', s1); let ok = true;
-    [A, B].forEach((R, k) => { const a = ALG.tryP(val(ins[k])); if (a && (a.equals(monoP(R)) || a.equals(monoP(R).neg()))) ins[k].classList.add('good'); else { ok = false; ins[k].classList.add('bad'); bad(ins[k]); } });
-    if (ok) { okStep(s1); fb(s1, `Raíces: ${M(aS)} y ${M(bS)} 👍`, 'ok'); step2(); }
-    else { errs.push('raíz mal sacada'); fb(s1, ALG.HINTS['raíz mal sacada'], 'no'); }
+    const inp = $('input', s1), a = ALG.tryP(val(inp));
+    if (a && a.equals(ALG.P(v))) { inp.classList.add('good'); okStep(s1); fb(s1, `Los dos paréntesis empiezan con ${M(v)}: (${ALG.fmt(v)} &nbsp; )(${ALG.fmt(v)} &nbsp; )`, 'ok'); step2(); }
+    else { inp.classList.add('bad'); bad(inp); errs.push('raíz del primer término'); fb(s1, `La raíz de ${M(v + '^2')} es ${M(v)}.`, 'no'); }
   };
+  // Paso 2: la pareja
   function step2() {
-    const s2 = stepCard(2, 'Calcula el doble producto de las raíces', `<div class="line">2 · ${ALG.fmt(aS)} · ${ALG.fmt(bS)} = ${mi('w', '?')}</div>${btns()}`);
+    const s2 = stepCard(2, `Busca la pareja: multiplicados dan ${fmtN(c)} y sumados dan ${fmtN(b)}`, `<div class="line">${mi('xs', '?')} · ${mi('xs', '?')} = ${fmtN(c)}</div><div class="line">y sumados: ${fmtN(b)}</div><p class="muted small">Usa el signo − del teclado si un número es negativo.</p>${btns()}`);
     s.appendChild(s2); s2.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    $('[data-hint]', s2).onclick = () => fb(s2, `Multiplica 2 por las dos raíces: primero los números (2 · ${A.c} · ${B.c}) y luego las letras.`, 'info');
+    let t2 = 0;
+    $('[data-hint]', s2).onclick = () => { fb(s2, arbolito(c, b), 'info'); logEvent('pista', { ejercicio: e }); };
     $('[data-check]', s2).onclick = () => {
-      const inp = $('input', s2), a = ALG.tryP(val(inp));
-      if (a && a.equals(ALG.P(dp))) { inp.classList.add('good'); okStep(s2); fb(s2, `${M(dp)} es igual al término del medio ${M(monoStr(absMono(mid)))} ✓ ¡Sí es un trinomio cuadrado perfecto!`, 'ok'); step3(); }
-      else { inp.classList.add('bad'); bad(inp); errs.push('doble producto'); fb(s2, 'Revisa: multiplica 2 × primera raíz × segunda raíz.', 'no'); }
+      const ins = $$('input', s2), p = num(ins[0]), q = num(ins[1]);
+      if (isNaN(p) || isNaN(q)) { ins.forEach(x => bad(x)); return fb(s2, 'Escribe un número en cada casilla.', 'info'); }
+      if (p * q === c && p + q === b) { ins.forEach(x => x.classList.add('good')); okStep(s2); fb(s2, `${fmtN(p)} · ${q < 0 ? `(${fmtN(q)})` : q} = ${fmtN(c)} <span style="color:#16A34A">✓</span> &nbsp; y &nbsp; ${fmtN(p)} ${q < 0 ? '−' : '+'} ${Math.abs(q)} = ${fmtN(b)} <span style="color:#16A34A">✓</span>`, 'ok'); step3(p, q); return; }
+      t2++; ins.forEach(x => { x.classList.add('bad'); bad(x); });
+      let tipo, msg;
+      if (p * q !== c) { tipo = 'pareja no multiplica'; msg = `${fmtN(p)} · ${q < 0 ? `(${fmtN(q)})` : q} = ${fmtN(p * q)}, pero necesitas ${fmtN(c)}.`; }
+      else if (p + q === -b) { tipo = 'signos de la pareja'; msg = `¡Casi! Multiplican ${fmtN(c)}, pero suman ${fmtN(p + q)} y necesitas ${fmtN(b)}. Cambia los signos.`; }
+      else { tipo = 'pareja no suma'; msg = `Multiplican ${fmtN(c)} ✓, pero suman ${fmtN(p + q)} y necesitas ${fmtN(b)}. Busca otra pareja.`; }
+      errs.push(tipo); fb(s2, msg + (t2 >= 2 ? '<br>' + arbolito(c, b) : ' Toca 💡 Pista para ver el arbolito.'), 'no');
     };
   }
-  function step3() {
-    const s3 = stepCard(3, '¿Qué signo lleva el binomio?', `<p>El término del medio es ${M((sg === '-' ? '-' : '+') + monoStr(absMono(mid)))}.</p><div class="opts"><button class="opt" data-o="+" style="font-size:28px;width:70px">+</button><button class="opt" data-o="-" style="font-size:28px;width:70px">−</button></div>${btns(false)}`);
+  // Paso 3: escribir la factorización
+  function step3(p, q) {
+    const s3 = stepCard(3, 'Escribe la factorización', `<div class="line"><span class="paren">(</span>${mi('w', `${v} ? ?`)}<span class="paren">)</span><span class="paren">(</span>${mi('w', `${v} ? ?`)}<span class="paren">)</span></div>${btns()}`);
     s.appendChild(s3); s3.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    let sel = null; $$('[data-o]', s3).forEach(b => b.onclick = () => { sel = b.dataset.o; $$('[data-o]', s3).forEach(x => x.classList.toggle('sel', x === b)); });
+    $('[data-hint]', s3).onclick = () => fb(s3, `En cada paréntesis: ${M(v)} y un número de la pareja con su signo. Por ejemplo: (${ALG.fmt(v)} ${p < 0 ? '−' : '+'} ${Math.abs(p)}).`, 'info');
     $('[data-check]', s3).onclick = () => {
-      if (!sel) return fb(s3, 'Toca + o −.', 'info');
-      if (sel === sg) { $(`[data-o="${sel}"]`, s3).classList.add('good'); okStep(s3); fb(s3, 'El signo del binomio es el signo del término del medio. ✓', 'ok'); step4(); }
-      else { bad($(`[data-o="${sel}"]`, s3)); errs.push('signo del binomio'); fb(s3, ALG.HINTS['signo del binomio'], 'no'); }
+      const ins = $$('input', s3), ans = `(${val(ins[0]) || '?'})(${val(ins[1]) || '?'})`, r = ALG.check(ans, fact);
+      if (r.ok) { ins.forEach(x => x.classList.add('good')); okStep(s3); step4(p, q); }
+      else { ins.forEach(x => bad(x)); errs.push(r.tipo); fb(s3, ALG.HINTS[r.tipo] || ALG.HINTS['no equivalente'], 'no'); }
     };
   }
-  function step4() {
-    const s4 = stepCard(4, 'Escribe el binomio al cuadrado', `<div class="line"><span class="paren">(</span>${mi('', '?')}<span class="sign">${SIGN(sg)}</span>${mi('', '?')}<span class="paren">)</span><span class="sq">2</span></div>${btns()}`);
+  // Paso 4: comprobar multiplicando
+  function step4(p, q) {
+    const tile = p > 0 && q > 0 && p <= 6 && q <= 6;
+    const s4 = stepCard(4, 'Comprueba multiplicando', `<div class="expr" style="font-size:30px;color:#F26B38">${ALG.fmt(e)} = ${ALG.fmt(fact)}</div><div id="ck"></div><div class="actions"><button class="btn orange" id="ckb">✨ Comprobar multiplicando</button></div>`);
     s.appendChild(s4); s4.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    $('[data-hint]', s4).onclick = () => fb(s4, 'Adentro van las dos raíces del paso 1, con el signo del paso 3.', 'info');
-    $('[data-check]', s4).onclick = () => {
-      const ins = $$('input', s4); const ans = `(${val(ins[0]) || '?'}${sg}${val(ins[1]) || '?'})^2`; const r = ALG.check(ans, fact);
-      if (r.ok) { ins.forEach(x => x.classList.add('good')); okStep(s4); step5(); }
-      else { ins.forEach(x => bad(x)); errs.push(r.tipo); fb(s4, ALG.HINTS[r.tipo] || ALG.HINTS['no equivalente'], 'no'); }
-    };
-  }
-  function step5() {
-    const tile = A.c === 1 && ALG.vkey(A.v) === 'x' && !Object.keys(B.v).length && B.c <= 6;
-    const s5 = stepCard(5, 'Comprueba', `<div class="expr" style="font-size:30px;color:#F26B38">${ALG.fmt(e)} = ${ALG.fmt(fact)}</div><div id="ck"></div><div class="actions"><button class="btn orange" id="ckb">✨ Comprobar</button></div>`);
-    s.appendChild(s5); s5.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    $('#ckb', s5).onclick = async () => {
-      $('#ckb', s5).remove(); const ck = $('#ck', s5);
-      ck.appendChild(el(`<div class="line" style="animation:slideIn .4s both">(${ALG.fmt(aS)} ${SIGN(sg)} ${ALG.fmt(bS)})² = (${ALG.fmt(aS)})² ${SIGN(sg)} 2·${ALG.fmt(aS)}·${ALG.fmt(bS)} + (${ALG.fmt(bS)})²</div>`)); await sleep(600);
+    $('#ckb', s4).onclick = async () => {
+      $('#ckb', s4).remove(); const ck = $('#ck', s4);
+      const sp = n => (n < 0 ? ' − ' : ' + ') + Math.abs(n);
+      ck.appendChild(el(`<div class="line" style="animation:slideIn .4s both">${ALG.fmt(fact)} = ${ALG.fmt(v + '^2')}${sp(q)}${ALG.fmt(v)}${sp(p)}${ALG.fmt(v)}${sp(c)}</div>`)); await sleep(600);
       ck.appendChild(el(`<div class="line" style="animation:slideIn .4s both">= ${ALG.fmt(e)} <span style="color:#16A34A">✓</span></div>`)); await sleep(400);
-      if (tile) ck.appendChild(el(`<div class="center">${tilesSVG(1, B.c, 1, B.c, { X: 100, U: 26 })}</div>`));
-      okStep(s5); s5.classList.add('glow'); confetti(errs.length ? 40 : 90);
-      fb(s5, errs.length ? '¡Lo lograste! Revisa en qué paso te equivocaste. 💪' : '¡Perfecto! Un cuadrado perfecto. 🟦', 'ok');
+      if (tile) ck.appendChild(el(`<div class="center">${tilesSVG(1, p, 1, q, { X: 100, U: 26 })}</div>`));
+      okStep(s4); s4.classList.add('glow'); confetti(errs.length ? 40 : 90);
+      fb(s4, errs.length ? '¡Lo lograste! Revisa en qué paso te equivocaste. 💪' : '¡Perfecto! Encontraste la pareja a la primera. 🤝', 'ok');
+      say(errs.length ? '¡Bien! Corregiste tus errores. Eso es aprender. 👏' : '¡Excelente! Multiplican c, suman b y lo comprobaste. 🌟', 'good');
       done({ ok: !errs.length, errores: [...new Set(errs)], ejercicio: e, respuesta: fact, resultado: errs.length ? `Correcto con ${errs.length} error(es)` : 'Correcto' });
     };
   }
@@ -1612,14 +1838,14 @@ function pasoAG(it, i, done) {
 ENGINES.baldosas = act => runItems(itemsFor(act), baldosas);
 function baldosas(it, i, done) {
   const H = it.p; const D = { a: 0, p: 1, b: 1, q: 0 }; const errs = []; let tries = 0;
-  const isTCP = H.x2 && H.u;
-  const s = stage(`<div class="card"><div class="small muted center">Ejercicio ${i + 1} · ${isTCP ? 'Arma el cuadrado' : 'Arma el rectángulo'} con TODAS las piezas</div><div class="expr">${ALG.fmt(it.e)}</div>
+  const isTri = H.x2 && H.u;
+  const s = stage(`<div class="card"><div class="small muted center">Ejercicio ${i + 1} · Arma el rectángulo con TODAS las piezas</div><div class="expr">${ALG.fmt(it.e)}</div>
     <div class="tiles-wrap"><div class="inv" id="inv"></div><div><div class="mat" id="mat"></div>
     <div class="row" style="justify-content:center;margin-top:10px">
       <div class="stepper"><span class="small">Alto:</span><button class="tog" data-t="a">x</button><button data-d="p" data-v="-1">−</button><span class="v" id="v-alto"></span><button data-d="p" data-v="1">+</button></div>
       <div class="stepper"><span class="small">Base:</span><button class="tog" data-t="b">x</button><button data-d="q" data-v="-1">−</button><span class="v" id="v-base"></span><button data-d="q" data-v="1">+</button></div>
     </div></div></div>${btns()}<div id="bfb"></div></div>`);
-  say(isTCP ? 'Usa todas las piezas. Pista: pon el cuadrado x² en una esquina 🟦' : 'Cambia el alto y la base hasta usar exactamente todas las piezas 🧩');
+  say(isTri ? 'Usa todas las piezas. Pista: pon el cuadrado x² en una esquina 🟦' : 'Cambia el alto y la base hasta usar exactamente todas las piezas 🧩');
   const dimStr = (x, n) => x ? (n ? `x+${n}` : 'x') : `${n}`;
   const need = () => ({ x2: D.a * D.b, x: D.a * D.q + D.b * D.p, u: D.p * D.q });
   const draw = () => {
@@ -1632,18 +1858,19 @@ function baldosas(it, i, done) {
   };
   $$('[data-t]', s).forEach(t => t.onclick = () => { D[t.dataset.t] = D[t.dataset.t] ? 0 : 1; if (!D.a && !D.p) D.p = 1; if (!D.b && !D.q) D.q = 1; draw(); });
   $$('[data-d]', s).forEach(b => b.onclick = () => { const k = b.dataset.d; D[k] = Math.max(0, Math.min(12, D[k] + +b.dataset.v)); if (k === 'p' && !D.a && !D.p) D.p = 1; if (k === 'q' && !D.b && !D.q) D.q = 1; draw(); });
-  $('[data-hint]', s).onclick = () => { $('#bfb').innerHTML = `<div class="fb info">${isTCP ? 'Las barras x se reparten: la mitad arriba a la derecha y la mitad abajo. Prueba alto = x + algo y base = x + algo.' : H.x2 ? 'El cuadrado x² y las barras quedan en una sola fila de alto x. ¿Cuántas barras van al lado?' : `Cada fila tiene una barra x. Si tienes ${H.x} barras, ¿cuántas filas hay?`}</div>`; };
+  $('[data-hint]', s).onclick = () => { $('#bfb').innerHTML = `<div class="fb info">${isTri ? `Pon el x² en una esquina. El alto es x + un número y la base es x + otro: esos dos números multiplicados dan ${H.u} (las unidades) y sumados dan ${H.x} (las barras).` : H.x2 ? 'El cuadrado x² y las barras quedan en una sola fila de alto x. ¿Cuántas barras van al lado?' : `Cada fila tiene una barra x. Si tienes ${H.x} barras, ¿cuántas filas hay?`}</div>`; };
   $('[data-check]', s).onclick = () => {
     const n = need();
     if (n.x2 === H.x2 && n.x === H.x && n.u === H.u) {
       const al = dimStr(D.a, D.p), ba = dimStr(D.b, D.q);
       const wrap = t => t.includes('+') ? `(${t})` : t;
       let f;
-      if (al === ba) f = `(${al})^2`;
+      if (al === ba && al.includes('+')) f = `(${al})(${ba})`;
+      else if (al === ba) f = `(${al})^2`;
       else if (!al.includes('+')) f = `${al}${wrap(ba)}`;
       else if (!ba.includes('+')) f = `${ba}${wrap(al)}`;
       else f = `${wrap(al)}${wrap(ba)}`;
-      $('#bfb').innerHTML = `<div class="fb ok">${al === ba ? '¡Salió un cuadrado! 🟦' : '¡Armaste el rectángulo! 🧩'}<div class="expr" style="font-size:30px">${ALG.fmt(it.e)} = ${ALG.fmt(f)}</div>Alto ${M(al)} × base ${M(ba)}</div>`;
+      $('#bfb').innerHTML = `<div class="fb ok">${al === ba ? '¡Armaste el rectángulo! Y como los dos lados son iguales, es un cuadrado 🟦' : '¡Armaste el rectángulo! 🧩'}<div class="expr" style="font-size:30px">${ALG.fmt(it.e)} = ${ALG.fmt(f)}</div>Alto ${M(al)} × base ${M(ba)}</div>`;
       $('[data-check]', s).remove(); const hb = $('[data-hint]', s); if (hb) hb.remove(); $$('[data-t],[data-d]', s).forEach(b => b.disabled = true);
       confetti(tries ? 40 : 90); say('¡Las piezas encajan! El área escrita como producto es la factorización ✨', 'good');
       done({ ok: !tries, errores: errs, ejercicio: it.e, respuesta: f });
@@ -1663,8 +1890,8 @@ function baldosas(it, i, done) {
 ENGINES.cuaderno = act => runItems(itemsFor(act), cuadernoItem);
 function pistaPara(e) {
   const T = splitTerms(e), G = gcfOf(T);
-  if (G.c > 1 || Object.keys(G.v).length) return `Empieza por el <b>factor común</b>: el MCD de los números es ${G.c}${Object.keys(G.v).length ? ' y también se repite ' + M(monoStr({ c: 1, v: G.v })) : ''}. Después mira si lo que queda es un cuadrado perfecto.`;
-  if (T.length === 3) return 'Ordena los términos. ¿El primero y el último son cuadrados perfectos? Saca sus raíces y revisa el doble producto.';
+  if (G.c > 1 || Object.keys(G.v).length) return `Empieza por el <b>factor común</b>: el MCD de los números es ${G.c}${Object.keys(G.v).length ? ' y también se repite ' + M(monoStr({ c: 1, v: G.v })) : ''}. Después mira si lo que queda es un trinomio x² + bx + c.`;
+  if (T.length === 3) return 'Abre dos paréntesis y busca la pareja: dos números que <b>multiplicados</b> den el último término y <b>sumados</b> den el del medio. Haz el arbolito del último número.';
   if (T.length === 4) return 'Agrupa de a dos términos, saca factor común en cada grupo y busca el paréntesis que se repite.';
   return 'Busca lo que se repite en todos los términos.';
 }
@@ -1708,28 +1935,25 @@ function cuadernoItem(it, i, done, opt = {}) {
 }
 
 /* =========================================================
-   8) ¿ES O NO ES TCP?
+   8) ¿QUÉ PAREJA ES? (multiplican c y suman b)
    ========================================================= */
-ENGINES.esono = act => runItems(itemsFor(act), esono);
-function explicaTCP(e) {
-  const ts = ALG.P(e).terms();
-  if (ts.length !== 3) return `Tiene ${ts.length} términos: le falta el término del medio (el doble producto).`;
-  const a = sqrtMono(ts[0]), b = sqrtMono(ts[2]);
-  if (!a || !b) return `${M(monoStr(!a ? ts[0] : ts[2]))} no es un cuadrado perfecto${(!b && ts[2].c < 0) ? ' (ningún número al cuadrado da negativo)' : ''}.`;
-  const dp = ALG.Poly.num(2).mul(monoP(a)).mul(monoP(b)), ok = dp.equals(monoP(absMono(ts[1])));
-  return `Raíces: ${M(monoStr(a))} y ${M(monoStr(b))}. Doble producto: 2·${M(monoStr(a))}·${M(monoStr(b))} = ${M(dp.toStr().replace(/\s/g, ''))}, ${ok ? 'igual al' : 'pero el'} término del medio es ${M(monoStr(absMono(ts[1])))} ${ok ? '✓' : '✗'}`;
-}
-function esono(it, i, done) {
-  const s = stage(`<div class="card center"><div class="small muted">¿Es un trinomio cuadrado perfecto?</div><div class="expr" style="font-size:44px">${ALG.fmt(it.e)}</div>
-    <div class="row" style="justify-content:center"><button class="btn green" data-r="1" style="font-size:20px">✅ Sí es TCP</button><button class="btn orange" data-r="0" style="font-size:20px">❌ No es TCP</button></div><div id="efb"></div></div>`);
-  if (i === 0) say('Mira el primero y el último: ¿son cuadrados? Luego revisa el del medio. 👀');
-  $$('[data-r]', s).forEach(b => b.onclick = () => {
-    const ok = (b.dataset.r === '1') === it.si;
-    $$('[data-r]', s).forEach(x => x.disabled = true);
-    b.classList.add(ok ? 'glow' : 'shake');
-    $('#efb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? '¡Correcto! ' : 'Uy, no. '} ${it.si ? 'Sí es TCP: ' : 'No es TCP: '}${explicaTCP(it.e)}</div>`;
+ENGINES.pareja = act => runItems(itemsFor(act), parejaItem);
+const parTxt = ([p, q]) => `${p < 0 ? '−' + Math.abs(p) : p} y ${q < 0 ? '−' + Math.abs(q) : q}`;
+function parejaItem(it, i, done) {
+  const c = it.p * it.q, b = it.p + it.q, ops = shuffle(it.ops.map(o => o.slice()));
+  const s = stage(`<div class="card center"><div class="small muted">¿Qué pareja de números sirve para factorizar?</div><div class="expr" style="font-size:42px">${ALG.fmt(it.e)}</div>
+    <p class="muted">Deben <b>multiplicar ${fmtN(c)}</b> y <b>sumar ${fmtN(b)}</b>.</p>
+    <div class="opts" style="justify-content:center">${ops.map((o, k) => `<button class="opt txt" data-k="${k}" style="font-size:22px;min-width:120px">${parTxt(o)}</button>`).join('')}</div><div id="pfb"></div></div>`);
+  if (i === 0) say('Revisa las dos condiciones: ¿multiplican el último? ¿suman el del medio? 🤝');
+  $$('[data-k]', s).forEach(btn => btn.onclick = () => {
+    const [p, q] = ops[+btn.dataset.k], ok = p * q === c && p + q === b;
+    $$('[data-k]', s).forEach(x => x.disabled = true);
+    btn.classList.add(ok ? 'good' : 'bad'); if (!ok) bad(btn);
+    const err = ok ? '' : p * q !== c ? 'pareja no multiplica' : p + q === -b ? 'signos de la pareja' : 'pareja no suma';
+    const why = `${parTxt([p, q])}: multiplicados dan ${fmtN(p * q)} ${p * q === c ? '✓' : '✗'} y sumados dan ${fmtN(p + q)} ${p + q === b ? '✓' : '✗'}.`;
+    $('#pfb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? '¡Correcto! ' : 'Uy, no. '}${why}<div class="expr" style="font-size:26px">${ALG.fmt(it.e)} = ${ALG.fmt(it.f)}</div></div>`;
     if (ok) confetti(30);
-    done({ ok, errores: ok ? [] : ['reconocer TCP'], ejercicio: it.e, respuesta: b.dataset.r === '1' ? 'Sí' : 'No' });
+    done({ ok, errores: ok ? [] : [err], ejercicio: it.e, respuesta: parTxt([p, q]) });
   });
 }
 
@@ -1737,8 +1961,9 @@ function esono(it, i, done) {
    9) CAZADOR DE ERRORES y RETOS
    ========================================================= */
 const ERR_TXT = {
-  'MCD incompleto': 'No sacó el factor común más grande', 'olvidó el 1': 'Se le olvidó el 1', 'linealización': 'Olvidó el término del medio (2ab)',
-  'raíz mal sacada': 'Sacó mal la raíz', 'signos': 'Se equivocó en los signos', 'no dividió todos los términos': 'No dividió todos los términos'
+  'MCD incompleto': 'No sacó el factor común más grande', 'olvidó el 1': 'Se le olvidó el 1',
+  'pareja no suma': 'Su pareja multiplica el último término, pero no suma el del medio', 'signos de la pareja': 'Puso mal los signos de la pareja',
+  'no dividió todos los términos': 'No dividió todos los términos'
 };
 const NOMBRES = ['Sofía', 'Mateo', 'Valentina', 'Samuel', 'Isabella', 'Juan José'];
 function cazador(it, i, done) {
@@ -1786,9 +2011,10 @@ ENGINES.reto = act => {
    10) PROBLEMAS CON CONTEXTO (imágenes y videos)
    ========================================================= */
 ENGINES.contexto = () => {
-  const items = CONTEXTOS.filter(c => c.tipo === 'svg' ? DIBUJOS[c.svg] : !!c.src);
+  const fijos = CONTEXTOS.filter(c => c.tipo === 'svg' ? DIBUJOS[c.svg] : !!c.src);
+  const items = FIJOS ? fijos : GEN.contextos();
   runItems(items, (c, i, done) => {
-    const media = c.tipo === 'svg' ? DIBUJOS[c.svg] : c.tipo === 'imagen' ? `<img src="${esc(c.src)}" alt="${esc(c.titulo)}">` :
+    const media = c.esc ? escenaSVG(...c.esc) : c.grupos ? gruposSVG(...c.grupos) : c.tipo === 'svg' ? DIBUJOS[c.svg] : c.tipo === 'imagen' ? `<img src="${esc(c.src)}" alt="${esc(c.titulo)}">` :
       c.tipo === 'video' ? `<video src="${esc(c.src)}" controls playsinline></video>` : `<iframe src="${esc(c.src)}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
     setVars(c.respuesta + 'x'); let tries = 0; const errs = [];
     const s = stage(`<div class="card"><div class="small muted center">Problema ${i + 1} de ${items.length}</div><h2 class="center">${c.titulo}</h2><div class="media">${media}</div>
@@ -1819,22 +2045,23 @@ ENGINES.contexto = () => {
 ENGINES.ticket = () => {
   const items = FIJOS ? [
     { t: 'c', e: '4x+12', f: '4(x+3)' },
-    { t: 'c', e: 'x^2+8x+16', f: '(x+4)^2' },
-    { t: 'o', q: 'Sofía dice que <span class="m">(x + 4)<sup>2</sup> = x<sup>2</sup> + 16</span>. ¿Tiene razón?', o: ['Sí, tiene razón', 'No: le falta el término 8x', 'No: es x² + 4x + 16'], a: 1 },
-    { t: 'd', k: 4, q: 'Pregunta Superior: ¿cuál dibujo representa <span class="m">(x + 4)<sup>2</sup></span>?' }
+    { t: 'c', e: 'x^2+7x+10', f: '(x+2)(x+5)' },
+    { t: 'o', q: 'Sofía dice que <span class="m">x<sup>2</sup> + 7x + 12 = (x + 2)(x + 6)</span>. ¿Tiene razón?', o: ['Sí, tiene razón', 'No: 2 y 6 multiplican 12, pero suman 8', 'No: es (x − 2)(x − 6)'], a: 1 },
+    { t: 'd', p: 2, q: 3, q2: 'Pregunta Superior: ¿cuál dibujo representa <span class="m">(x + 2)(x + 3)</span>?' }
   ] : GEN.ticket();
   let score = 0, bonus = false;
   say('🎟️ Ticket de salida: un solo intento por pregunta y sin pistas. ¡Muéstrale a tu profe lo que aprendiste!', 'good', 8000);
   runItems(items, (it, i, done) => {
-    if (it.t === 'c') return cuadernoItem(it, i, r => { if (r.ok) score++; done(r); }, { titulo: `Pregunta ${i + 1} de 4`, sinPista: true, unIntento: true, silencio: true, sinCuaderno: true });
+    const tit = `Pregunta ${i + 1} de 4${it.bonus || it.t === 'd' ? ' · Bonificación ⭐' : ''}`;
+    if (it.t === 'c') return cuadernoItem(it, i, r => { if (it.bonus) bonus = !!r.ok; else if (r.ok) score++; done(r); }, { titulo: tit, sinPista: true, unIntento: true, silencio: true, sinCuaderno: true });
     if (it.t === 'o') {
-      const s = stage(`<div class="card"><div class="small muted center">Pregunta 3 de 4</div><p style="font-size:20px" class="center">${it.q}</p><div class="opts" style="flex-direction:column;align-items:stretch">${it.o.map((o, k) => `<button class="opt txt" data-k="${k}">${o}</button>`).join('')}</div></div>`);
-      $$('[data-k]', s).forEach(b => b.onclick = () => { const ok = +b.dataset.k === it.a; if (ok) score++; $$('[data-k]', s).forEach(x => x.disabled = true); b.classList.add(ok ? 'good' : 'bad'); $$('[data-k]', s)[it.a].classList.add('good'); done({ ok, ejercicio: 'Ticket: ' + plain(it.q), respuesta: it.o[+b.dataset.k] }); });
+      const s = stage(`<div class="card"><div class="small muted center">${tit}</div><p style="font-size:20px" class="center">${it.q}</p><div class="opts" style="flex-direction:column;align-items:stretch">${it.o.map((o, k) => `<button class="opt txt" data-k="${k}">${o}</button>`).join('')}</div></div>`);
+      $$('[data-k]', s).forEach(b => b.onclick = () => { const ok = +b.dataset.k === it.a; if (it.bonus) bonus = ok; else if (ok) score++; $$('[data-k]', s).forEach(x => x.disabled = true); b.classList.add(ok ? 'good' : 'bad'); $$('[data-k]', s)[it.a].classList.add('good'); done({ ok, ejercicio: 'Ticket: ' + plain(it.q), respuesta: it.o[+b.dataset.k] }); });
       return;
     }
-    const kk = it.k || 4; const opts = shuffle([['ok', tilesSVG(1, kk, 1, kk, { X: 70, U: 15 })], ['no1', tilesSVG(1, kk, 1, kk, { X: 70, U: 15, missing: true })], ['no2', tilesSVG(1, kk - 1, 1, kk - 1, { X: 70, U: 15 })]]);
-    const s = stage(`<div class="card center"><div class="small muted">Pregunta 4 de 4 · Bonificación</div><p style="font-size:19px">${it.q}</p><div class="row" style="justify-content:center">${opts.map(([k, svg]) => `<button class="opt" data-k="${k}" style="padding:6px;width:170px">${svg}</button>`).join('')}</div></div>`);
-    $$('[data-k]', s).forEach(b => b.onclick = () => { const ok = b.dataset.k === 'ok'; bonus = ok; $$('[data-k]', s).forEach(x => x.disabled = true); b.classList.add(ok ? 'good' : 'bad'); $('[data-k="ok"]', s).classList.add('good'); done({ ok, ejercicio: 'Ticket: dibujo de (x+' + kk + ')^2', respuesta: b.dataset.k }); });
+    const pp = it.p, qq = it.q, q3 = qq === pp ? qq + 1 : qq; const opts = shuffle([['ok', tilesSVG(1, pp, 1, qq, { X: 70, U: 15 })], ['no1', tilesSVG(1, pp, 1, qq, { X: 70, U: 15, missing: true })], ['no2', tilesSVG(1, pp + 1, 1, q3 === qq ? qq + 1 : q3, { X: 70, U: 15 })]]);
+    const s = stage(`<div class="card center"><div class="small muted">Pregunta 4 de 4 · Bonificación</div><p style="font-size:19px">${it.q2}</p><div class="row" style="justify-content:center">${opts.map(([k, svg]) => `<button class="opt" data-k="${k}" style="padding:6px;width:170px">${svg}</button>`).join('')}</div></div>`);
+    $$('[data-k]', s).forEach(b => b.onclick = () => { const ok = b.dataset.k === 'ok'; bonus = ok; $$('[data-k]', s).forEach(x => x.disabled = true); b.classList.add(ok ? 'good' : 'bad'); $('[data-k="ok"]', s).classList.add('good'); done({ ok, ejercicio: `Ticket: dibujo de (x+${pp})(x+${qq})`, respuesta: b.dataset.k }); });
   });
   // al terminar: nivel del ticket
   const fin = finishAct;
@@ -1863,7 +2090,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!MON.url) $('#notice').innerHTML = '🔎 Tu avance se guarda en este dispositivo. (La conexión con tu profe no está activada en este enlace).';
   $('#btn-start').onclick = startApp;
   $('#in-name').addEventListener('keydown', e => { if (e.key === 'Enter') startApp(); });
-  $('#dock-mascot').onclick = () => say(['¡Lo que se repite en todos, sale! 👓', '¿Cómo lo compruebo? ¡Multiplicando! ✖️', '(a + b)² no es a² + b²: ¡falta el 2ab! 🥪', 'Si te equivocas, ¡mejor! Así aprendemos. 💪'][Math.floor(Math.random() * 4)]);
+  $('#dock-mascot').onclick = () => say(['¡Lo que se repite en todos, sale! 👓', '¿Cómo lo compruebo? ¡Multiplicando! ✖️', 'x² + bx + c: una pareja que multiplica c y suma b 🤝', 'Si te equivocas, ¡mejor! Así aprendemos. 💪'][Math.floor(Math.random() * 4)]);
   buildKeypad();
   setTimeout(() => say('¡Hola! Soy <b>Gafitas</b> 👓. Escribe tu nombre y empecemos.'), 600);
 });
